@@ -28,7 +28,7 @@ test_that("partial correlations use n - 2 - k df (#181)", {
 
   for (i in seq_len(nrow(out))) {
     ref <- lm_test(mtcars[1:4], out$Parameter1[i], out$Parameter2[i])
-    expect_equal(out$df_error[i], 28)
+    expect_identical(out$df_error[i], 28)
     expect_equal(out$t[i], ref$t, tolerance = 1e-8)
     expect_equal(out$p[i], ref$p, tolerance = 1e-8)
     expect_equal(
@@ -56,7 +56,7 @@ test_that("a factor covariate counts once per dummy column (#181)", {
   out <- cor_test(iris, "Sepal.Length", "Sepal.Width", partial = TRUE)
   ref <- lm_test(iris, "Sepal.Length", "Sepal.Width")
 
-  expect_equal(out$df_error, 144)
+  expect_identical(out$df_error, 144)
   expect_equal(out$t, ref$t, tolerance = 1e-8)
   expect_equal(out$p, ref$p, tolerance = 1e-8)
   expect_equal(
@@ -72,7 +72,7 @@ test_that("the df of a partial row count only the rows used (#181)", {
   out <- cor_test(d, "mpg", "disp", partial = TRUE)
 
   expect_identical(out$n_Obs, 31L)
-  expect_equal(out$df_error, 27)
+  expect_identical(out$df_error, 27)
   expect_equal(out$t, lm_test(d, "mpg", "disp")$t, tolerance = 1e-8)
 })
 
@@ -119,7 +119,13 @@ test_that("one-sided partial tests follow the alternative cor.test() used (#181)
 
   # arguments that cor.test() does not use are not evaluated
   expect_no_error(
-    cor_test(mtcars[1:4], "mpg", "disp", partial = TRUE, unused = stop("no"))
+    cor_test(
+      mtcars[1:4],
+      "mpg",
+      "disp",
+      partial = TRUE,
+      unused = stop("no", call. = FALSE)
+    )
   )
 })
 
@@ -155,5 +161,5 @@ test_that("Spearman partial rows keep the rank test on the residuals (#181)", {
 
 test_that("zero-order rows keep n - 2 df (#181)", {
   out <- cor_test(mtcars, "mpg", "disp")
-  expect_equal(out$df_error, 30)
+  expect_identical(out$df_error, 30L)
 })

@@ -364,20 +364,17 @@ cor_test <- function(
     out <- .cor_test_frequentist(data, x, y, ci = ci, method = method, ...)
 
     # the test of a partial correlation loses one df per covariate parameter
-    if (
-      isTRUE(partial) &&
-        !multilevel &&
-        !partial_bayesian &&
-        !invalid &&
-        x != y &&
-        method %in% .partial_t_methods
-    ) {
-      k <- .partial_n_covariates(data_before_chain, data, x, y, cluster)
-      out <- .partial_t_test(
+    if (isTRUE(partial) && !multilevel && !partial_bayesian && !invalid) {
+      out <- .partial_df(
         out,
+        data_before_chain,
+        data,
+        x,
+        y,
         n = n_obs,
-        k = k,
-        ci = ci
+        ci = ci,
+        method = method,
+        cluster = cluster
       )
     }
 
@@ -621,6 +618,25 @@ cor_test <- function(
   qr(stats::model.matrix(~., data = covariates))$rank - 1L
 }
 
+# Recompute the test of a partial pair from a method in `.partial_t_methods`
+.partial_df <- function(
+  out,
+  data_before_chain,
+  data,
+  x,
+  y,
+  n,
+  ci = 0.95,
+  method = "pearson",
+  cluster = NULL
+) {
+  if (x == y || !method %in% .partial_t_methods) {
+    return(out)
+  }
+  k <- .partial_n_covariates(data_before_chain, data, x, y, cluster)
+  .partial_t_test(out, n = n, k = k, ci = ci)
+}
+
 # t, p, and Fisher's z CI of a partial correlation with k covariate parameters,
 # with the formulas of stats::cor.test() for n - k observations
 .partial_t_test <- function(out, n, k, ci = 0.95) {
@@ -634,27 +650,27 @@ cor_test <- function(
   } else {
     "two.sided"
   }
-  df <- n - 2 - k
-  if (df < 1) {
+  df_resid <- n - 2 - k
+  if (df_resid < 1) {
     out[c("t", "p", "CI_low", "CI_high")] <- NA
-    out$df_error <- df
+    out$df_error <- df_resid
     return(out)
   }
-  statistic <- r * sqrt(df / (1 - r^2))
+  statistic <- r * sqrt(df_resid / (1 - r^2))
   out$t <- statistic
-  out$df_error <- df
+  out$df_error <- df_resid
   out$p <- switch(
     alternative,
-    less = stats::pt(statistic, df),
-    greater = stats::pt(statistic, df, lower.tail = FALSE),
-    2 * stats::pt(-abs(statistic), df)
+    less = stats::pt(statistic, df_resid),
+    greater = stats::pt(statistic, df_resid, lower.tail = FALSE),
+    2 * stats::pt(-abs(statistic), df_resid)
   )
-  if (df < 2) {
+  if (df_resid < 2) {
     out$CI_low <- NA
     out$CI_high <- NA
   } else {
     z <- atanh(r)
-    se <- 1 / sqrt(df - 1)
+    se <- 1 / sqrt(df_resid - 1)
     ci_vals <- switch(
       alternative,
       less = c(-Inf, z + stats::qnorm(ci) * se),

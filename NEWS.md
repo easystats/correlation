@@ -37,8 +37,8 @@
   covariate parameters (a factor covariate counts one per level after the
   first). Previously, they used n - 2, as if there were no covariates, so
   two-sided p-values were too small and confidence intervals too narrow. For
-  example, `correlation(mtcars[1:4], partial = TRUE)` reported df = 30
-  instead of 28. This affects the Pearson, Gaussian rank, biweight, percentage
+  example, `correlation(mtcars[1:4], partial = TRUE)` reported 30 degrees of
+  freedom instead of 28. This affects the Pearson, Gaussian rank, biweight, percentage
   bend, Blomqvist and gamma methods. For Pearson with complete data, the
   t-value and unadjusted p-value now match `ppcor` and the coefficient test
   of `lm()`. Spearman, Kendall, Bayesian and multilevel partial correlations
