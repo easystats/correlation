@@ -147,12 +147,11 @@ distributed continuous latent variables, from two observed ordinal variables.
 applicable when both observed variables are dichotomous.
 
 - **Partial correlation**: Correlation between two variables after adjusting for
-the (linear) effect of one or more variables. The correlation test is 
-run after having partialized the dataset, independently from it. In other words,
-it considers partialization as an independent step generating a different
-dataset, rather than belonging to the same model. This is why some discrepancies
-are to be expected for the *t*- and the *p*-values (but not the correlation
-coefficient) compared to other implementations such as `ppcor`. Let $e_{x.z}$ be
+the (linear) effect of one or more variables. The correlation test is run on
+the residuals, with the degrees of freedom reduced by the number of covariate
+parameters for methods tested with a *t*-statistic, so the *t*- and *p*-values of
+Pearson partial correlations match other implementations such as `ppcor`. Let
+$e_{x.z}$ be
 the residuals from the linear prediction of $x$ by $z$ (note that this can be
 expanded to a multivariate $z$):
 

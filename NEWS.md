@@ -32,6 +32,18 @@
 
 ## Bug Fixes
 
+- `cor_test()` and `correlation()` with `partial = TRUE` now test partial
+  correlations with n - 2 - k degrees of freedom, where k is the number of
+  covariate parameters (a factor covariate counts one per level after the
+  first). Previously, they used n - 2, as if there were no covariates, so the
+  p-values were too small and the confidence intervals too narrow. For example,
+  `correlation(mtcars[1:4], partial = TRUE)` reported df = 30 instead of 28.
+  This applies to the methods tested with a t-statistic: Pearson, Gaussian
+  rank, biweight, percentage bend, Blomqvist and gamma. For Pearson, the
+  t-value and p-value now match `ppcor` and the coefficient test of `lm()`.
+  Spearman, Kendall, Bayesian and multilevel partial correlations are
+  unchanged, as are bootstrapped intervals (#181).
+
 - `cor_sort()` no longer fails with `NA/NaN/Inf in foreign function call` when
   the matrix contains undefined correlations.
 
