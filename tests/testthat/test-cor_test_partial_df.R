@@ -130,7 +130,11 @@ test_that("one-sided partial tests follow the alternative cor.test() used (#181)
 })
 
 test_that("other t-based methods use n - 2 - k df when partial (#181)", {
-  for (m in c("biweight", "percentage", "blomqvist", "gamma", "gaussian")) {
+  methods <- c("biweight", "percentage", "gamma", "gaussian")
+  if (requireNamespace("wdm", quietly = TRUE)) {
+    methods <- c(methods, "blomqvist")
+  }
+  for (m in methods) {
     out <- cor_test(mtcars[1:4], "mpg", "disp", method = m, partial = TRUE)
     expect_equal(out$df_error, 28, info = m)
     expect_equal(
