@@ -89,11 +89,11 @@
 
 - `cor_test()` and `correlation()` with `method = "auto"` now compute a
   Spearman correlation when an ordered factor with three or more levels is
-  paired with a numeric variable or another ordered factor. Previously, these
-  pairs did not get the polychoric correlation that the documentation
-  described, so earlier results used a different method than documented.
-  For partial and Bayesian correlations, `"auto"` does not use Spearman
-  (#260).
+  paired with a numeric or logical variable, a factor with two levels, or
+  another ordered factor. Previously, these pairs did not get the polychoric
+  correlation that the documentation described, so earlier results used a
+  different method than documented. For partial and Bayesian correlations,
+  `"auto"` does not use Spearman (#260).
 
 - `correlation()` with `partial_bayesian = TRUE` now computes full Bayesian
   partial correlations, as `cor_test()` does. Previously, the argument was

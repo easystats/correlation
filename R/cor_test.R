@@ -16,12 +16,12 @@
 #'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
 #'   method: Spearman when an ordered factor with three or more levels is paired
-#'   with a numeric variable or another ordered factor, point-biserial if one
-#'   variable is dichotomous and the other continuous, and Pearson otherwise,
-#'   which gives the phi coefficient for two dichotomous variables. Partial
-#'   correlations never use Spearman, and Bayesian correlations always use
-#'   Pearson. See below the **details** section for a description of these
-#'   indices.
+#'   with a numeric or logical variable, a factor with two levels, or another
+#'   ordered factor, point-biserial if one variable is dichotomous and the other
+#'   continuous, and Pearson otherwise, which gives the phi coefficient for two
+#'   dichotomous variables. Partial correlations never use Spearman, and
+#'   Bayesian correlations always use Pearson. See below the **details** section
+#'   for a description of these indices.
 #' @param bayesian If `TRUE`, will run the correlations under a Bayesian
 #'   framework.
 #' @param partial_bayesian If partial correlations under a Bayesian framework
@@ -208,7 +208,10 @@ cor_test <- function(
       any(vapply(data[vars], .is_ordinal, logical(1))) &&
       all(vapply(
         data[vars],
-        function(v) is.numeric(v) || is.ordered(v),
+        # a two-level factor or a logical is a 0/1 column, as in `correlation()`
+        function(v) {
+          is.numeric(v) || is.logical(v) || is.ordered(v) || nlevels(v) == 2
+        },
         logical(1)
       ))
   ) {

@@ -26,12 +26,12 @@ coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gau
 (for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
 correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
-with a numeric variable or another ordered factor, point-biserial if one
-variable is dichotomous and the other continuous, and Pearson otherwise,
-which gives the phi coefficient for two dichotomous variables. Partial
-correlations never use Spearman, and Bayesian correlations always use
-Pearson. See below the \strong{details} section for a description of these
-indices.}
+with a numeric or logical variable, a factor with two levels, or another
+ordered factor, point-biserial if one variable is dichotomous and the other
+continuous, and Pearson otherwise, which gives the phi coefficient for two
+dichotomous variables. Partial correlations never use Spearman, and
+Bayesian correlations always use Pearson. See below the \strong{details} section
+for a description of these indices.}
 
 \item{correction}{Only used if method is 'spearman' or 'kendall'. Can be
 'fieller' (default; Fieller et al., 1957), 'bw' (only for Spearman) or

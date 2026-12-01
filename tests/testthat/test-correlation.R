@@ -329,8 +329,22 @@ test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
   expect_identical(out$Parameter1, c("x", "x", "o1"))
   expect_false(any(grepl("Spearman", out$Method)))
 
-  # an ordered factor with an unordered factor is handled as before
+  # an ordered factor with an unordered factor of three or more levels is
+  # handled as before
   expect_identical(cor_test(d, "o1", "u", method = "auto")$Method, "Pearson")
+
+  # a two-level factor or a logical with an ordered factor gives Spearman, as
+  # the dummy column does in `correlation()`
+  d$f <- factor(ifelse(d$b == levels(d$b)[1], "m", "n"))
+  d$l <- d$f == "n"
+  expect_identical(cor_test(d, "o1", "f", method = "auto")$Method, "Spearman")
+  expect_identical(cor_test(d, "o1", "l", method = "auto")$Method, "Spearman")
+  out <- correlation(d[c("o1", "f")], method = "auto", include_factors = TRUE)
+  expect_equal(
+    out$r[out$Parameter1 == "o1" & out$Parameter2 == "f.n"],
+    cor_test(d, "o1", "f", method = "auto")$rho,
+    tolerance = 1e-10
+  )
 
   # Bayesian correlations are handled as before
   skip_if_not_or_load_if_installed("BayesFactor")
