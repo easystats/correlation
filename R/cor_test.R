@@ -15,10 +15,12 @@
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
 #'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
-#'   method (polychoric when ordinal factors involved, tetrachoric when
-#'   dichotomous factors involved, point-biserial if one dichotomous and one
-#'   continuous and pearson otherwise). See below the **details** section for a
-#'   description of these indices.
+#'   method: Spearman when an ordered factor with three or more levels is paired
+#'   with a numeric variable or another ordered factor, point-biserial if one
+#'   variable is dichotomous and the other continuous, and Pearson otherwise,
+#'   which gives the phi coefficient for two dichotomous variables. With partial
+#'   or Bayesian correlations, `"auto"` does not select Spearman. See below the
+#'   **details** section for a description of these indices.
 #' @param bayesian If `TRUE`, will run the correlations under a Bayesian
 #'   framework.
 #' @param partial_bayesian If partial correlations under a Bayesian framework

@@ -30,6 +30,12 @@
   maximum-entropy positive-definite completion). The sorted matrix that is
   returned keeps its `NA` values.
 
+- `cor_test()` and `correlation()` with `method = "auto"` now compute a
+  Pearson correlation (the phi coefficient) for two dichotomous variables,
+  instead of a tetrachoric correlation. This changes the results for such
+  pairs, for example the dummy-coded factor levels that
+  `correlation(..., include_factors = TRUE)` creates (#390).
+
 ## Bug Fixes
 
 - `cor_sort()` no longer fails with `NA/NaN/Inf in foreign function call` when
@@ -81,8 +87,12 @@
 - Fixed `correlation()` with `multilevel = TRUE` for `select2`, `data2`, and
   grouped data. The `Method` column now shows the requested method (#207).
 
-- `method = "auto"` now selects a polychoric (or polyserial) correlation for
-  ordered factors with three or more levels, instead of Pearson (#260).
+- `cor_test()` and `correlation()` with `method = "auto"` now compute a
+  Spearman correlation when an ordered factor with three or more levels is
+  paired with a numeric variable or another ordered factor. Previously, these
+  pairs did not get the polychoric correlation that the documentation
+  described, so earlier results used a different method than documented.
+  Partial and Bayesian correlations are unchanged (#260).
 
 - `correlation()` with `partial_bayesian = TRUE` now computes full Bayesian
   partial correlations, as `cor_test()` does. Previously, the argument was
