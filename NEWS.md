@@ -12,6 +12,9 @@
   and is `NA` for distance correlation and Hoeffding's D, whose bootstrap
   cannot test independence (#14, #167, #168).
 
+- The bootstrap and cluster bootstrap now work with `partial = TRUE`. Each
+  resample is partialled again (#63).
+
 ## Changes
 
 - `cor_test()` and `correlation()` with `method = "kendall"` and
@@ -85,6 +88,12 @@
   partial correlations, as `cor_test()` does. Previously, the argument was
   ignored: the variables were partialled out with frequentist regressions, or
   not at all when `partial = FALSE` (#301).
+
+- `cor_test()` and `correlation()` with `method = "biweight"` or
+  `method = "tetrachoric"` now compute the p-value and confidence interval
+  from the number of complete pairs. Previously, they used the number of rows,
+  so with missing values the p-values were too small and the confidence
+  intervals too narrow.
 
 # correlation 0.8.8
 
