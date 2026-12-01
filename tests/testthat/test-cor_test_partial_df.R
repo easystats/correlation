@@ -38,6 +38,19 @@ test_that("partial correlations use n - 2 - k df (#181)", {
   }
 })
 
+test_that("Pearson partial p-values match ppcor (#181)", {
+  skip_if_not_installed("ppcor")
+  out <- correlation(mtcars[1:4], partial = TRUE, p_adjust = "none")
+  ref <- ppcor::pcor(mtcars[1:4])
+
+  for (i in seq_len(nrow(out))) {
+    a <- out$Parameter1[i]
+    b <- out$Parameter2[i]
+    expect_equal(out$t[i], ref$statistic[a, b], tolerance = 1e-8)
+    expect_equal(out$p[i], ref$p.value[a, b], tolerance = 1e-8)
+  }
+})
+
 test_that("a factor covariate counts once per dummy column (#181)", {
   out <- cor_test(iris, "Sepal.Length", "Sepal.Width", partial = TRUE)
   ref <- lm_test(iris, "Sepal.Length", "Sepal.Width")

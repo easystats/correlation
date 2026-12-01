@@ -363,6 +363,29 @@ cor_test <- function(
   if (!bayesian) {
     out <- .cor_test_frequentist(data, x, y, ci = ci, method = method, ...)
 
+    # the test of a partial correlation loses one df per covariate parameter
+    if (
+      isTRUE(partial) &&
+        !multilevel &&
+        !partial_bayesian &&
+        !invalid &&
+        x != y &&
+        method %in% .partial_t_methods
+    ) {
+      k <- .partial_n_covariates(data_before_chain, data, x, y, cluster)
+      out <- .partial_t_test(
+        out,
+        n = n_obs,
+        k = k,
+        ci = ci,
+        alternative = if (method %in% c("pearson", "gaussian")) {
+          .dots_alternative(...)
+        } else {
+          "two.sided"
+        }
+      )
+    }
+
     # Bootstrap: replace the analytic CI, SE, and p by resampled ones
     if (bootstrap && !invalid) {
       out <- .cor_test_bootstrap(
@@ -559,6 +582,97 @@ cor_test <- function(
   }
 
   data
+}
+
+# Methods whose test is the t on r with n - 2 df, which drops to n - 2 - k for a
+# partial correlation with k covariate parameters
+.partial_t_methods <- c(
+  "pearson",
+  "gaussian",
+  "biweight",
+  "percentage",
+  "percentage_bend",
+  "percentagebend",
+  "pb",
+  "blomqvist",
+  "median",
+  "medial",
+  "gamma"
+)
+
+# Number of parameters the covariates of a partial pair add to the regression:
+# the rank of their model matrix (without the intercept) on the rows of the
+# coefficient, as lm() would count them
+.partial_n_covariates <- function(data_before_chain, data, x, y, cluster = NULL) {
+  covariates <- setdiff(names(data_before_chain), c(x, y, cluster))
+  rows <- stats::complete.cases(data[c(x, y)])
+  covariates <- data_before_chain[rows, covariates, drop = FALSE]
+  # a column with one value is collinear with the intercept
+  varies <- vapply(
+    covariates,
+    function(v) length(unique(v[!is.na(v)])) > 1L,
+    FUN.VALUE = logical(1)
+  )
+  covariates <- covariates[varies]
+  if (ncol(covariates) == 0L) {
+    return(0L)
+  }
+  qr(stats::model.matrix(~., data = covariates))$rank - 1L
+}
+
+# t, p, and Fisher's z CI of a partial correlation with k covariate parameters,
+# with the formulas of stats::cor.test() for n - k observations
+.partial_t_test <- function(out, n, k, ci = 0.95, alternative = "two.sided") {
+  r <- out$r
+  df <- n - 2 - k
+  if (df < 1) {
+    out[c("t", "p", "CI_low", "CI_high")] <- NA
+    out$df_error <- df
+    return(out)
+  }
+  statistic <- r * sqrt(df / (1 - r^2))
+  out$t <- statistic
+  out$df_error <- df
+  out$p <- switch(
+    alternative,
+    less = stats::pt(statistic, df),
+    greater = stats::pt(statistic, df, lower.tail = FALSE),
+    2 * stats::pt(-abs(statistic), df)
+  )
+  if (df < 2) {
+    out$CI_low <- NA
+    out$CI_high <- NA
+  } else {
+    z <- atanh(r)
+    se <- 1 / sqrt(df - 1)
+    ci_vals <- switch(
+      alternative,
+      less = c(-Inf, z + stats::qnorm(ci) * se),
+      greater = c(z - stats::qnorm(ci) * se, Inf),
+      z + c(-1, 1) * stats::qnorm((1 + ci) / 2) * se
+    )
+    ci_vals <- tanh(ci_vals)
+    out$CI_low <- ci_vals[1]
+    out$CI_high <- ci_vals[2]
+  }
+  out
+}
+
+# The `alternative` passed on to stats::cor.test(), matched as it matches it
+.dots_alternative <- function(...) {
+  dots <- list(...)
+  dots_names <- names(dots)
+  if (is.null(dots_names)) {
+    return("two.sided")
+  }
+  is_alternative <- nzchar(dots_names) & startsWith("alternative", dots_names)
+  if (!any(is_alternative)) {
+    return("two.sided")
+  }
+  match.arg(
+    dots[[which(is_alternative)[1]]],
+    c("two.sided", "less", "greater")
+  )
 }
 
 # Rows of the partial point estimate: `coefficient` (rows with both values)
