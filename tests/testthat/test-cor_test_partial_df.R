@@ -109,7 +109,13 @@ test_that("other t-based methods use n - 2 - k df when partial (#181)", {
 })
 
 test_that("Spearman partial rows keep the rank test on the residuals (#181)", {
-  out <- cor_test(mtcars[1:4], "mpg", "disp", method = "spearman", partial = TRUE)
+  out <- cor_test(
+    mtcars[1:4],
+    "mpg",
+    "disp",
+    method = "spearman",
+    partial = TRUE
+  )
   res_x <- stats::residuals(stats::lm(mpg ~ cyl + hp, data = mtcars))
   res_y <- stats::residuals(stats::lm(disp ~ cyl + hp, data = mtcars))
   ref <- stats::cor.test(res_x, res_y, method = "spearman", exact = FALSE)

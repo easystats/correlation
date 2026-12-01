@@ -603,7 +603,13 @@ cor_test <- function(
 # Number of parameters the covariates of a partial pair add to the regression:
 # the rank of their model matrix (without the intercept) on the rows of the
 # coefficient, as lm() would count them
-.partial_n_covariates <- function(data_before_chain, data, x, y, cluster = NULL) {
+.partial_n_covariates <- function(
+  data_before_chain,
+  data,
+  x,
+  y,
+  cluster = NULL
+) {
   covariates <- setdiff(names(data_before_chain), c(x, y, cluster))
   rows <- stats::complete.cases(data[c(x, y)])
   covariates <- data_before_chain[rows, covariates, drop = FALSE]
