@@ -18,9 +18,10 @@
 #'   method: Spearman when an ordered factor with three or more levels is paired
 #'   with a numeric variable or another ordered factor, point-biserial if one
 #'   variable is dichotomous and the other continuous, and Pearson otherwise,
-#'   which gives the phi coefficient for two dichotomous variables. With partial
-#'   or Bayesian correlations, `"auto"` does not select Spearman. See below the
-#'   **details** section for a description of these indices.
+#'   which gives the phi coefficient for two dichotomous variables. Partial
+#'   correlations never use Spearman, and Bayesian correlations always use
+#'   Pearson. See below the **details** section for a description of these
+#'   indices.
 #' @param bayesian If `TRUE`, will run the correlations under a Bayesian
 #'   framework.
 #' @param partial_bayesian If partial correlations under a Bayesian framework

@@ -66,9 +66,10 @@ correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric variable or another ordered factor, point-biserial if one
 variable is dichotomous and the other continuous, and Pearson otherwise,
-which gives the phi coefficient for two dichotomous variables. With partial
-or Bayesian correlations, \code{"auto"} does not select Spearman. See below the
-\strong{details} section for a description of these indices.}
+which gives the phi coefficient for two dichotomous variables. Partial
+correlations never use Spearman, and Bayesian correlations always use
+Pearson. See below the \strong{details} section for a description of these
+indices.}
 
 \item{missing}{How should missing values be treated? If \code{"keep_pairwise"}
 (default) then the correlation between each pair of variables is computed

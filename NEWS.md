@@ -92,7 +92,8 @@
   paired with a numeric variable or another ordered factor. Previously, these
   pairs did not get the polychoric correlation that the documentation
   described, so earlier results used a different method than documented.
-  Partial and Bayesian correlations are unchanged (#260).
+  For partial and Bayesian correlations, `"auto"` does not use Spearman
+  (#260).
 
 - `correlation()` with `partial_bayesian = TRUE` now computes full Bayesian
   partial correlations, as `cor_test()` does. Previously, the argument was
