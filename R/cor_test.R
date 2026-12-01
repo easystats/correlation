@@ -377,12 +377,7 @@ cor_test <- function(
         out,
         n = n_obs,
         k = k,
-        ci = ci,
-        alternative = if (method %in% c("pearson", "gaussian")) {
-          .dots_alternative(...)
-        } else {
-          "two.sided"
-        }
+        ci = ci
       )
     }
 
@@ -628,8 +623,17 @@ cor_test <- function(
 
 # t, p, and Fisher's z CI of a partial correlation with k covariate parameters,
 # with the formulas of stats::cor.test() for n - k observations
-.partial_t_test <- function(out, n, k, ci = 0.95, alternative = "two.sided") {
+.partial_t_test <- function(out, n, k, ci = 0.95) {
   r <- out$r
+  # stats::cor.test() sets the bound of a one-sided interval to -1 or 1, so its
+  # interval tells which `alternative` it tested
+  alternative <- if (isTRUE(out$CI_low == -1)) {
+    "less"
+  } else if (isTRUE(out$CI_high == 1)) {
+    "greater"
+  } else {
+    "two.sided"
+  }
   df <- n - 2 - k
   if (df < 1) {
     out[c("t", "p", "CI_low", "CI_high")] <- NA
@@ -662,23 +666,6 @@ cor_test <- function(
     out$CI_high <- ci_vals[2]
   }
   out
-}
-
-# The `alternative` passed on to stats::cor.test(), matched as it matches it
-.dots_alternative <- function(...) {
-  dots <- list(...)
-  dots_names <- names(dots)
-  if (is.null(dots_names)) {
-    return("two.sided")
-  }
-  is_alternative <- nzchar(dots_names) & startsWith("alternative", dots_names)
-  if (!any(is_alternative)) {
-    return("two.sided")
-  }
-  match.arg(
-    dots[[which(is_alternative)[1]]],
-    c("two.sided", "less", "greater")
-  )
 }
 
 # Rows of the partial point estimate: `coefficient` (rows with both values)

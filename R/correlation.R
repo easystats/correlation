@@ -148,12 +148,12 @@
 #' tested with a t-statistic on n - 2 degrees of freedom (Pearson, Gaussian
 #' rank, biweight, percentage bend, Blomqvist, gamma), the degrees of freedom
 #' are reduced by the number of covariate parameters (a factor counts one per
-#' level after the first), so the t- and p-values and CIs of Pearson partial
-#' correlations match `ppcor` and the coefficient test of a linear model. Other
-#' methods, and Bayesian and multilevel partial correlations, treat the
-#' residuals as a new dataset, so their test statistics, p-values, CIs and BFs
-#' (but *not* the correlation coefficient) can differ from other
-#' implementations. Such partial
+#' level after the first). With complete data, the t- and p-values of Pearson
+#' partial correlations (before `p_adjust`) then match `ppcor` and the
+#' coefficient test of a linear model. Other methods, and Bayesian and
+#' multilevel partial correlations, treat the residuals as a new dataset, so
+#' their test statistics, p-values, CIs and BFs (but *not* the correlation
+#' coefficient) can differ from other implementations. Such partial
 #' correlations can be represented as Gaussian Graphical Models (GGM), an
 #' increasingly popular tool in psychology. A GGM traditionally include a set of
 #' variables depicted as circles ("nodes"), and a set of lines that visualize

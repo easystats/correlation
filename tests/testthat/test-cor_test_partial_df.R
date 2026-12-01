@@ -1,8 +1,9 @@
 # Degrees of freedom of partial correlations (#181) ---------------------------
 #
-# The test of a partial correlation between x and y given k covariates is the
-# test of y's coefficient in the regression of x on y and the covariates: t on
-# n - 2 - k df. Its CI is Fisher's z with SE 1 / sqrt(n - 3 - k).
+# With complete data, the test of a partial correlation between x and y given
+# k covariates is the test of y's coefficient in the regression of x on y and
+# the covariates: t on n - 2 - k df. Its CI is Fisher's z with SE
+# 1 / sqrt(n - 3 - k).
 
 lm_test <- function(data, x, y) {
   covariates <- setdiff(names(data), c(x, y))
@@ -91,6 +92,34 @@ test_that("one-sided partial tests use n - 2 - k df (#181)", {
     out$CI_high,
     tanh(atanh(out$r) + stats::qnorm(0.95) / sqrt(32 - 3 - 2)),
     tolerance = 1e-8
+  )
+})
+
+test_that("one-sided partial tests follow the alternative cor.test() used (#181)", {
+  ref <- lm_test(mtcars[1:4], "mpg", "disp")
+
+  # cor.test() takes the exact name over a partial match
+  out <- cor_test(
+    mtcars[1:4],
+    "mpg",
+    "disp",
+    partial = TRUE,
+    alt = "greater",
+    alternative = "less"
+  )
+  expect_equal(out$p, stats::pt(ref$t, df = 28), tolerance = 1e-8)
+
+  out <- cor_test(mtcars[1:4], "mpg", "disp", partial = TRUE, alt = "greater")
+  expect_equal(
+    out$p,
+    stats::pt(ref$t, df = 28, lower.tail = FALSE),
+    tolerance = 1e-8
+  )
+  expect_identical(out$CI_high, 1)
+
+  # arguments that cor.test() does not use are not evaluated
+  expect_no_error(
+    cor_test(mtcars[1:4], "mpg", "disp", partial = TRUE, unused = stop("no"))
   )
 })
 
