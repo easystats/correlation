@@ -327,7 +327,7 @@ test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
     partial = TRUE
   )
   expect_identical(out$Parameter1, c("x", "x", "o1"))
-  expect_false(any(grepl("Spearman", out$Method)))
+  expect_false(any(grepl("Spearman", out$Method, fixed = TRUE)))
 
   # an ordered factor with an unordered factor of three or more levels is
   # handled as before
@@ -360,7 +360,7 @@ test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
       unique(c(out$Parameter1, out$Parameter2)),
       c("x", "o1")
     )
-    expect_false(any(grepl("Spearman", out$Method)))
+    expect_false(any(grepl("Spearman", out$Method, fixed = TRUE)))
   }
 })
 
