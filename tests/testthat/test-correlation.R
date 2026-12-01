@@ -249,42 +249,28 @@ test_that("specific types", {
   )
 })
 
-test_that("method = 'auto' uses polychoric for ordered factors", {
-  skip_if_not_or_load_if_installed("psych")
-  skip_if_not_or_load_if_installed("polycor")
-
-  # quantile cuts leave no empty cell in the o1 x o2 table, where psych and
-  # polycor would differ
-  qcut <- function(v, k) {
-    cut(
-      v,
-      stats::quantile(v, 0:k / k),
-      labels = paste0("L", 1:k),
-      include.lowest = TRUE,
-      ordered_result = TRUE
-    )
-  }
+test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
   set.seed(260)
-  n <- 200
+  n <- 100
   z <- rnorm(n)
   d <- data.frame(
     x = z + rnorm(n),
-    o1 = qcut(z + rnorm(n), 4),
-    o2 = qcut(z + rnorm(n), 3),
+    o1 = cut(z + rnorm(n), 4, labels = paste0("L", 1:4), ordered_result = TRUE),
+    o2 = cut(z + rnorm(n), 3, labels = paste0("L", 1:3), ordered_result = TRUE),
     b = factor(z + rnorm(n) > 0, ordered = TRUE),
     u = factor(sample(c("p", "q", "r"), n, TRUE))
   )
-  expect_gt(min(table(d$o1, d$o2)), 0)
-  polychoric_o1_o2 <- polycor::polychor(d$o1, d$o2)
-  polyserial_x_o1 <- polycor::polyserial(d$x, d$o1)
+  spearman <- function(a, b) {
+    stats::cor(as.numeric(a), as.numeric(b), method = "spearman")
+  }
 
   out <- cor_test(d, "o1", "o2", method = "auto")
-  expect_identical(out$Method, "Polychoric")
-  expect_equal(out$rho, polychoric_o1_o2, tolerance = 1e-3)
+  expect_identical(out$Method, "Spearman")
+  expect_equal(out$rho, spearman(d$o1, d$o2), tolerance = 1e-10)
 
   out <- cor_test(d, "x", "o1", method = "auto")
-  expect_identical(out$Method, "Polyserial")
-  expect_equal(out$rho, polyserial_x_o1, tolerance = 1e-6)
+  expect_identical(out$Method, "Spearman")
+  expect_equal(out$rho, spearman(d$x, d$o1), tolerance = 1e-10)
 
   out <- correlation(
     d[c("x", "o1", "o2")],
@@ -293,14 +279,11 @@ test_that("method = 'auto' uses polychoric for ordered factors", {
   )
   expect_identical(out$Parameter1, c("x", "x", "o1"))
   expect_identical(out$Parameter2, c("o1", "o2", "o2"))
-  expect_identical(
-    out$Method,
-    paste(c("Polyserial", "Polyserial", "Polychoric"), "correlation")
-  )
+  expect_identical(out$Method, rep("Spearman correlation", 3))
   expect_equal(
-    out$rho[c(1, 3)],
-    c(polyserial_x_o1, polychoric_o1_o2),
-    tolerance = 1e-3
+    out$rho,
+    c(spearman(d$x, d$o1), spearman(d$x, d$o2), spearman(d$o1, d$o2)),
+    tolerance = 1e-10
   )
 
   # two-level ordered factors become ranks and unordered factors are
@@ -333,7 +316,7 @@ test_that("method = 'auto' uses polychoric for ordered factors", {
     partial = TRUE
   )
   expect_identical(out$Parameter1, c("x", "x", "o1"))
-  expect_false(any(grepl("Poly", out$Method)))
+  expect_false(any(grepl("Spearman", out$Method)))
 
   # an ordered factor with an unordered factor is handled as before
   expect_identical(cor_test(d, "o1", "u", method = "auto")$Method, "Pearson")
@@ -352,7 +335,7 @@ test_that("method = 'auto' uses polychoric for ordered factors", {
       unique(c(out$Parameter1, out$Parameter2)),
       c("x", "o1")
     )
-    expect_false(any(grepl("Poly", out$Method)))
+    expect_false(any(grepl("Spearman", out$Method)))
   }
 })
 

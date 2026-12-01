@@ -801,7 +801,7 @@ correlation <- function(
 
   # Clean data and get combinations -------------
 
-  # with "auto", keep ordered factors for `cor_test()` to pick polychoric
+  # with "auto", keep ordered factors for `cor_test()` to pick Spearman
   keep_ordinal <- tolower(method) == "auto" &&
     isFALSE(partial) &&
     !isTRUE(partial_bayesian) &&

@@ -197,7 +197,7 @@ cor_test <- function(
   # one column when x == y
   vars <- unique(c(x, y))
 
-  # "auto" with ordered factors: pick polychoric before factors are converted
+  # "auto" with ordered factors: pick Spearman before factors are converted
   if (
     tolower(method) == "auto" &&
       !bayesian &&
@@ -209,7 +209,7 @@ cor_test <- function(
         logical(1)
       ))
   ) {
-    method <- "polychoric"
+    method <- "spearman"
   }
 
   # Bootstrap arguments
