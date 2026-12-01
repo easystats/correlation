@@ -16,7 +16,8 @@
       method <- "pointbiserial"
     }
   } else if (type_x$is_binary && type_y$is_binary) {
-    method <- "tetrachoric"
+    # phi coefficient
+    method <- "pearson"
   } else if (type_x$is_factor || type_y$is_factor) {
     method <- "polychoric"
   } else {

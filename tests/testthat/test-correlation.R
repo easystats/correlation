@@ -136,10 +136,7 @@ test_that("format checks", {
   )
   expect_identical(c(nrow(summary(out)), ncol(summary(out))), c(6L, 7L))
 
-  expect_message(
-    out <- correlation(iris, method = "auto", include_factors = TRUE),
-    "Check your data"
-  )
+  out <- correlation(iris, method = "auto", include_factors = TRUE)
   expect_identical(
     c(
       nrow(summary(out, redundant = TRUE)),
@@ -149,14 +146,11 @@ test_that("format checks", {
   )
   expect_identical(c(nrow(summary(out)), ncol(summary(out))), c(6L, 7L))
 
-  expect_true(all(
-    c(
-      "Pearson correlation",
-      "Point-biserial correlation",
-      "Tetrachoric correlation"
-    ) %in%
-      out$Method
-  ))
+  # two dummy-coded levels give the phi coefficient (Pearson)
+  expect_setequal(
+    out$Method,
+    c("Pearson correlation", "Point-biserial correlation")
+  )
 
   # X and Y
   out <- correlation(iris[1:2], iris[3:4])
@@ -337,6 +331,14 @@ test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
     )
     expect_false(any(grepl("Spearman", out$Method)))
   }
+})
+
+test_that("method = 'auto' uses Pearson for two binary variables", {
+  set.seed(390)
+  d <- data.frame(b1 = rbinom(50, 1, 0.5), b2 = rbinom(50, 1, 0.5))
+  out <- cor_test(d, "b1", "b2", method = "auto")
+  expect_identical(out$Method, "Pearson")
+  expect_equal(out$r, stats::cor(d$b1, d$b2), tolerance = 1e-10)
 })
 
 test_that("data2 and select2 keep dummy-coded factors (#277)", {
