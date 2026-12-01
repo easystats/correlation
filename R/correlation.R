@@ -875,8 +875,11 @@ correlation <- function(
           names(params)[names(params) %in% c("rho", "tau")] <- "r"
           names(result)[names(result) %in% c("rho", "tau")] <- "r"
         }
-        result[names(params)[!names(params) %in% names(result)]] <- NA
       }
+      # pad both sides, e.g., an `S` column from Spearman next to `t` from
+      # Pearson
+      result[names(params)[!names(params) %in% names(result)]] <- NA
+      params[names(result)[!names(result) %in% names(params)]] <- NA
       params <- rbind(params, result)
     }
   }

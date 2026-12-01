@@ -280,6 +280,23 @@ test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
     tolerance = 1e-10
   )
 
+  # Pearson and Spearman rows in one table
+  out <- correlation(
+    d[c("x", "u", "o1")],
+    method = "auto",
+    include_factors = TRUE
+  )
+  expect_identical(
+    out$Method[out$Parameter1 == "x"],
+    paste(c(rep("Point-biserial", 3), "Spearman"), "correlation")
+  )
+  expect_equal(
+    out$r[out$Parameter1 == "x" & out$Parameter2 == "o1"],
+    spearman(d$x, d$o1),
+    tolerance = 1e-10
+  )
+  expect_true(all(c("t", "S") %in% names(out)))
+
   # two-level ordered factors become ranks and unordered factors are
   # dummy-coded, as before
   expect_identical(
