@@ -142,7 +142,7 @@ test_that("auto keeps z rows and t rows in one table (#181)", {
   tetra <- out$Method == "Tetrachoric correlation"
   expect_true(any(tetra))
   expect_true(all(is.na(out$t[tetra])))
-  expect_true(all(!is.na(out$z[tetra])))
+  expect_false(anyNA(out$z[tetra]))
 })
 
 test_that("cor_text() reports z for z rows (#181)", {
