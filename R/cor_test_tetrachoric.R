@@ -29,7 +29,9 @@
   # tetrachoric is zero exactly when they are uncorrelated. The CI comes from
   # polycor's standard error on the table with psych's 0.5 in each empty
   # cell.
-  observed <- .cor_test_freq(dat, x, y, ci = ci, method = "pearson", ...)
+  codes <- data.frame(as.numeric(var_x), as.numeric(var_y))
+  names(codes) <- c(x, y)
+  observed <- .cor_test_freq(codes, x, y, ci = ci, method = "pearson", ...)
   se_z <- NA_real_
   if (uncertainty) {
     insight::check_if_installed("polycor", "for 'tetrachoric' correlations")

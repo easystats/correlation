@@ -86,9 +86,10 @@
 # where the observed test was.
 #' @keywords internal
 .cor_test_with_se <- function(observed, r, se_z, ci = 0.95, method = "") {
-  alternative <- if (observed$CI_low == -1 && observed$r > -1) {
+  # cor.test() gives no CI below four pairs; the interval is then two-sided
+  alternative <- if (isTRUE(observed$CI_low == -1 && observed$r > -1)) {
     "less"
-  } else if (observed$CI_high == 1 && observed$r < 1) {
+  } else if (isTRUE(observed$CI_high == 1 && observed$r < 1)) {
     "greater"
   } else {
     "two.sided"

@@ -200,3 +200,18 @@ test_that("bootstrap replicates skip polycor's standard error (#181)", {
   expect_true(is.finite(out$CI_low))
   expect_lte(n_calls, 1)
 })
+
+test_that("logical tetrachoric inputs and three pairs still work (#181)", {
+  skip_if_not_installed("psych")
+  skip_if_not_installed("polycor")
+  d <- data.frame(a = iris$Sepal.Width > 3, b = iris$Petal.Width > 1.2)
+  out <- cor_test(d, "a", "b", method = "tetrachoric")
+  expect_observed_test(out, d$a, d$b)
+
+  d <- data.frame(
+    x = factor(c(1, 2, 3), ordered = TRUE),
+    y = factor(c(1, 3, 2), ordered = TRUE)
+  )
+  out <- suppressWarnings(cor_test(d, "x", "y", method = "polychoric"))
+  expect_true(is.finite(out$p))
+})
