@@ -53,11 +53,14 @@ cor_test(
   `"blomqvist"` (for Blomqvist's coefficient), `"hoeffding"` (for
   Hoeffding's D), `"gamma"`, `"gaussian"` (for Gaussian Rank
   correlation) or `"shepherd"` (for Shepherd's Pi correlation). Setting
-  `"auto"` will attempt at selecting the most relevant method
-  (polychoric when ordinal factors involved, tetrachoric when
-  dichotomous factors involved, point-biserial if one dichotomous and
-  one continuous and pearson otherwise). See below the **details**
-  section for a description of these indices.
+  `"auto"` will attempt at selecting the most relevant method: Spearman
+  when an ordered factor with three or more levels is paired with a
+  numeric or logical variable, a factor with two levels, or another
+  ordered factor, point-biserial if one variable is dichotomous and the
+  other continuous, and Pearson otherwise, which gives the phi
+  coefficient for two dichotomous variables. Partial correlations never
+  use Spearman, and Bayesian correlations always use Pearson. See below
+  the **details** section for a description of these indices.
 
 - ci:
 

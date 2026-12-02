@@ -79,11 +79,14 @@ correlation(
   `"blomqvist"` (for Blomqvist's coefficient), `"hoeffding"` (for
   Hoeffding's D), `"gamma"`, `"gaussian"` (for Gaussian Rank
   correlation) or `"shepherd"` (for Shepherd's Pi correlation). Setting
-  `"auto"` will attempt at selecting the most relevant method
-  (polychoric when ordinal factors involved, tetrachoric when
-  dichotomous factors involved, point-biserial if one dichotomous and
-  one continuous and pearson otherwise). See below the **details**
-  section for a description of these indices.
+  `"auto"` will attempt at selecting the most relevant method: Spearman
+  when an ordered factor with three or more levels is paired with a
+  numeric or logical variable, a factor with two levels, or another
+  ordered factor, point-biserial if one variable is dichotomous and the
+  other continuous, and Pearson otherwise, which gives the phi
+  coefficient for two dichotomous variables. Partial correlations never
+  use Spearman, and Bayesian correlations always use Pearson. See below
+  the **details** section for a description of these indices.
 
 - missing:
 
@@ -668,7 +671,7 @@ correlation(mtcars[-2], method = "auto")
 #> qsec       |         am | -0.23 | [-0.54,  0.13] | -1.29 | > .999   
 #> qsec       |       gear | -0.21 | [-0.52,  0.15] | -1.19 | > .999   
 #> qsec       |       carb | -0.66 | [-0.82, -0.40] | -4.76 | 0.001**  
-#> vs         |         am |  0.26 | [-0.09,  0.56] |  1.50 | > .999   
+#> vs         |         am |  0.17 | [-0.19,  0.49] |  0.94 | > .999   
 #> vs         |       gear |  0.21 | [-0.15,  0.52] |  1.15 | > .999   
 #> vs         |       carb | -0.57 | [-0.77, -0.28] | -3.80 | 0.015*   
 #> am         |       gear |  0.79 | [ 0.62,  0.89] |  7.16 | < .001***

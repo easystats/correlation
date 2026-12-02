@@ -94,10 +94,13 @@ to be used for the test. One of <code>"pearson"</code> (default), <code>"kendall
 coefficient), <code>"hoeffding"</code> (for Hoeffding's D), <code>"gamma"</code>, <code>"gaussian"</code>
 (for Gaussian Rank correlation) or <code>"shepherd"</code> (for Shepherd's Pi
 correlation). Setting <code>"auto"</code> will attempt at selecting the most relevant
-method (polychoric when ordinal factors involved, tetrachoric when
-dichotomous factors involved, point-biserial if one dichotomous and one
-continuous and pearson otherwise). See below the <strong>details</strong> section for a
-description of these indices.</p></dd>
+method: Spearman when an ordered factor with three or more levels is paired
+with a numeric or logical variable, a factor with two levels, or another
+ordered factor, point-biserial if one variable is dichotomous and the other
+continuous, and Pearson otherwise, which gives the phi coefficient for two
+dichotomous variables. Partial correlations never use Spearman, and
+Bayesian correlations always use Pearson. See below the <strong>details</strong> section
+for a description of these indices.</p></dd>
 
 
 <dt id="arg-correction">correction<a class="anchor" aria-label="anchor" href="#arg-correction"></a></dt>

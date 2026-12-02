@@ -138,10 +138,13 @@ to be used for the test. One of <code>"pearson"</code> (default), <code>"kendall
 coefficient), <code>"hoeffding"</code> (for Hoeffding's D), <code>"gamma"</code>, <code>"gaussian"</code>
 (for Gaussian Rank correlation) or <code>"shepherd"</code> (for Shepherd's Pi
 correlation). Setting <code>"auto"</code> will attempt at selecting the most relevant
-method (polychoric when ordinal factors involved, tetrachoric when
-dichotomous factors involved, point-biserial if one dichotomous and one
-continuous and pearson otherwise). See below the <strong>details</strong> section for a
-description of these indices.</p></dd>
+method: Spearman when an ordered factor with three or more levels is paired
+with a numeric or logical variable, a factor with two levels, or another
+ordered factor, point-biserial if one variable is dichotomous and the other
+continuous, and Pearson otherwise, which gives the phi coefficient for two
+dichotomous variables. Partial correlations never use Spearman, and
+Bayesian correlations always use Pearson. See below the <strong>details</strong> section
+for a description of these indices.</p></dd>
 
 
 <dt id="arg-missing">missing<a class="anchor" aria-label="anchor" href="#arg-missing"></a></dt>
@@ -679,7 +682,7 @@ ordinal variables. American Sociological Review. 27 (6).</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> qsec       |         am | -0.23 | [-0.54,  0.13] | -1.29 | &gt; .999   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> qsec       |       gear | -0.21 | [-0.52,  0.15] | -1.19 | &gt; .999   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> qsec       |       carb | -0.66 | [-0.82, -0.40] | -4.76 | 0.001**  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> vs         |         am |  0.26 | [-0.09,  0.56] |  1.50 | &gt; .999   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> vs         |         am |  0.17 | [-0.19,  0.49] |  0.94 | &gt; .999   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> vs         |       gear |  0.21 | [-0.15,  0.52] |  1.15 | &gt; .999   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> vs         |       carb | -0.57 | [-0.77, -0.28] | -3.80 | 0.015*   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> am         |       gear |  0.79 | [ 0.62,  0.89] |  7.16 | &lt; .001***</span>
