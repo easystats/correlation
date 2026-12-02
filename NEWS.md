@@ -41,8 +41,8 @@
   Biserial intervals are the point-biserial interval scaled like the estimate,
   kept within -1 and 1; the others are Fisher-z intervals from the standard
   error of `polycor`. Tetrachoric and polychoric correlations now need
-  `polycor`, where `psych` was enough before. The estimates and output columns
-  do not change (#181).
+  `polycor`, where `psych` was enough before. The estimates and the names of
+  the output columns do not change (#181).
 
 - `cor_sort()` no longer fails with `NA/NaN/Inf in foreign function call` when
   the matrix contains undefined correlations.

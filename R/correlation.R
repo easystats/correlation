@@ -149,8 +149,11 @@
 #'   [polycor::polyserial()] (the two-step fit's, or the maximum likelihood
 #'   fit's when the two-step fit gives none). Their t and p-value are those of
 #'   the Pearson correlation of the observed codes, which is zero exactly when
-#'   the latent correlation is. With `bootstrap = TRUE`, the CI and p-value of
-#'   every method come from the resamples instead.
+#'   the latent correlation is. The test and the CI come from different
+#'   approximations, so near the 0.05 level the CI can include zero when
+#'   p < .05, or exclude it when p > .05. The CI is `NA` when polycor gives no
+#'   standard error. With `bootstrap = TRUE`, the CI and p-value of these
+#'   methods come from the resamples instead.
 #' }
 #'
 #' \subsection{Partial Correlation}{
