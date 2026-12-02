@@ -253,9 +253,9 @@ correlation(iris, include_factors = TRUE, method = "auto")
 ## Petal.Width        |     Species.setosa | -0.89 | [-0.92, -0.85] | -23.41 | < .001***
 ## Petal.Width        | Species.versicolor |  0.12 | [-0.04,  0.27] |   1.44 | 0.452    
 ## Petal.Width        |  Species.virginica |  0.77 | [ 0.69,  0.83] |  14.66 | < .001***
-## Species.setosa     | Species.versicolor | -0.88 | [-0.91, -0.84] | -22.43 | < .001***
-## Species.setosa     |  Species.virginica | -0.88 | [-0.91, -0.84] | -22.43 | < .001***
-## Species.versicolor |  Species.virginica | -0.88 | [-0.91, -0.84] | -22.43 | < .001***
+## Species.setosa     | Species.versicolor | -0.50 | [-0.61, -0.37] |  -7.02 | < .001***
+## Species.setosa     |  Species.virginica | -0.50 | [-0.61, -0.37] |  -7.02 | < .001***
+## Species.versicolor |  Species.virginica | -0.50 | [-0.61, -0.37] |  -7.02 | < .001***
 ## 
 ## p-value adjustment method: Holm (1979)
 ## Observations: 150

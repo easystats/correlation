@@ -63,10 +63,13 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
 (for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
 correlation). Setting \code{"auto"} will attempt at selecting the most relevant
-method (polychoric when ordinal factors involved, tetrachoric when
-dichotomous factors involved, point-biserial if one dichotomous and one
-continuous and pearson otherwise). See below the \strong{details} section for a
-description of these indices.}
+method: Spearman when an ordered factor with three or more levels is paired
+with a numeric or logical variable, a factor with two levels, or another
+ordered factor, point-biserial if one variable is dichotomous and the other
+continuous, and Pearson otherwise, which gives the phi coefficient for two
+dichotomous variables. Partial correlations never use Spearman, and
+Bayesian correlations always use Pearson. See below the \strong{details} section
+for a description of these indices.}
 
 \item{missing}{How should missing values be treated? If \code{"keep_pairwise"}
 (default) then the correlation between each pair of variables is computed

@@ -16,7 +16,8 @@
       method <- "pointbiserial"
     }
   } else if (type_x$is_binary && type_y$is_binary) {
-    method <- "tetrachoric"
+    # phi coefficient
+    method <- "pearson"
   } else if (type_x$is_factor || type_y$is_factor) {
     method <- "polychoric"
   } else {
@@ -62,4 +63,9 @@
   }
 
   out
+}
+
+#' @keywords internal
+.is_ordinal <- function(x) {
+  is.ordered(x) && nlevels(x) > 2
 }
