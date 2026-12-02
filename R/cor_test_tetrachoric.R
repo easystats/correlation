@@ -18,18 +18,22 @@
 
   junk <- utils::capture.output(r <- psych::tetrachoric(dat)$rho[2, 1]) # nolint
 
-  p <- cor_to_p(r, n = length(var_x))
-  ci_vals <- cor_to_ci(r, n = length(var_x), ci = ci)
+  # psych replaces an empty cell with 0.5, so the standard error is taken from
+  # the same table
+  insight::check_if_installed("polycor", "for 'tetrachoric' correlations")
+  tab <- table(var_x, var_y)
+  tab[tab == 0] <- 0.5
+  se <- .polycor_se(polycor::polychor, unclass(tab))
+  test <- .cor_test_se(r, se, ci = ci)
 
   data.frame(
     Parameter1 = x,
     Parameter2 = y,
     rho = r,
-    t = p$statistic,
-    df_error = length(var_x) - 2,
-    p = p$p,
-    CI_low = ci_vals$CI_low,
-    CI_high = ci_vals$CI_high,
+    z = test$z,
+    p = test$p,
+    CI_low = test$CI_low,
+    CI_high = test$CI_high,
     Method = "Tetrachoric",
     stringsAsFactors = FALSE
   )

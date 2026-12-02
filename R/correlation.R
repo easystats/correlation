@@ -855,7 +855,7 @@ correlation <- function(
     if (i == 1) {
       params <- result
     } else {
-      if (!all(names(result) %in% names(params))) {
+      if (!setequal(names(result), names(params))) {
         if ("r" %in% names(params) && !"r" %in% names(result)) {
           names(result)[names(result) %in% c("rho", "tau")] <- "r"
         }
@@ -869,6 +869,8 @@ correlation <- function(
           names(result)[names(result) %in% c("rho", "tau")] <- "r"
         }
         result[names(params)[!names(params) %in% names(result)]] <- NA
+        params[names(result)[!names(result) %in% names(params)]] <- NA
+        result <- result[names(params)]
       }
       params <- rbind(params, result)
     }
