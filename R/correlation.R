@@ -118,7 +118,10 @@
 #' (binary). Point-Biserial is equivalent to a Pearson's correlation, while
 #' Biserial should be used when the binary variable is assumed to have an
 #' underlying continuity. For example, anxiety level can be measured on a
-#' continuous scale, but can be classified dichotomously as high/low.
+#' continuous scale, but can be classified dichotomously as high/low. The
+#' biserial correlation is the point-biserial times a constant set by the
+#' split, so its CI is the point-biserial CI times that constant, and its t and
+#' p-value are those of the point-biserial (Schmidt & Hunter, 2015, ch. 3).
 #'
 #' - **Gamma correlation**: The Goodman-Kruskal gamma statistic is
 #' similar to Kendall's Tau coefficient. It is relatively robust to outliers and
@@ -139,6 +142,12 @@
 #'
 #' - **Tetrachoric correlation**: Special case of the polychoric
 #' correlation applicable when both observed variables are dichotomous.
+#'
+#'   The CIs of polychoric, polyserial and tetrachoric correlations are
+#'   Fisher-z intervals built from the two-step standard error of
+#'   [polycor::polychor()] or [polycor::polyserial()] (the maximum likelihood
+#'   one when the two-step fit gives none), and the p-value is the matching
+#'   z test. These rows report `z` instead of `t` and `df_error`.
 #' }
 #'
 #' \subsection{Partial Correlation}{
@@ -329,6 +338,10 @@
 #' - Bishara, A. J., & Hittner, J. B. (2017). Confidence intervals for
 #'   correlations when data are not normal. Behavior research methods, 49(1),
 #'   294-309.
+#'
+#' - Schmidt, F. L., & Hunter, J. E. (2015). Methods of meta-analysis:
+#'   Correcting error and bias in research findings (3rd ed.). SAGE.
+#'   \doi{10.4135/9781483398105}
 #'
 #' - Fieller, E. C., Hartley, H. O., & Pearson, E. S. (1957). Tests for
 #'   rank correlation coefficients. I. Biometrika, 44(3/4), 470-481.
