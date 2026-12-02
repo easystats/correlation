@@ -144,3 +144,21 @@ test_that("auto keeps z rows and t rows in one table (#181)", {
   expect_true(all(is.na(out$t[tetra])))
   expect_true(all(!is.na(out$z[tetra])))
 })
+
+test_that("cor_text() reports z for z rows (#181)", {
+  skip_if_not_installed("psych")
+  skip_if_not_installed("polycor")
+  d <- data.frame(
+    x = iris$Sepal.Length,
+    a = as.numeric(iris$Sepal.Width > 3),
+    b = as.numeric(iris$Petal.Width > 1.2)
+  )
+
+  expect_match(
+    cor_text(cor_test(d, "a", "b", method = "tetrachoric")),
+    "z = -4.11"
+  )
+  out <- cor_text(correlation(d, method = "auto"))
+  expect_match(out[1], "t(148)", fixed = TRUE)
+  expect_match(out[3], "z = -4.11", fixed = TRUE)
+})
