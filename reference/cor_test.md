@@ -292,20 +292,21 @@ neither the `SE` column nor these attributes are added.
 
 **Partial correlations** are estimated as the correlation between two
 variables after adjusting for the (linear) effect of one or more other
-variable. The correlation test is then run after having partialized the
-dataset, independently from it. In other words, it considers
-partialization as an independent step generating a different dataset,
-rather than belonging to the same model. This is why some discrepancies
-are to be expected for the t- and p-values, CIs, BFs etc (but *not* the
-correlation coefficient) compared to other implementations (e.g.,
-`ppcor`). (The size of these discrepancies depends on the number of
-covariates partialled-out and the strength of the linear association
-between all variables.) Such partial correlations can be represented as
-Gaussian Graphical Models (GGM), an increasingly popular tool in
-psychology. A GGM traditionally include a set of variables depicted as
-circles ("nodes"), and a set of lines that visualize relationships
-between them, which thickness represents the strength of association
-(see Bhushan et al., 2019).
+variable. The correlation test is then run on the residuals. For methods
+tested with a t-statistic on n - 2 degrees of freedom (Pearson, Gaussian
+rank, biweight, percentage bend, Blomqvist, gamma), the degrees of
+freedom are reduced by the number of covariate parameters (a factor
+counts one per level after the first). With complete data, the t- and
+p-values of Pearson partial correlations (before `p_adjust`) then match
+`ppcor` and the coefficient test of a linear model. Other methods, and
+Bayesian and multilevel partial correlations, treat the residuals as a
+new dataset, so their test statistics, p-values, CIs and BFs (but *not*
+the correlation coefficient) can differ from other implementations. Such
+partial correlations can be represented as Gaussian Graphical Models
+(GGM), an increasingly popular tool in psychology. A GGM traditionally
+include a set of variables depicted as circles ("nodes"), and a set of
+lines that visualize relationships between them, which thickness
+represents the strength of association (see Bhushan et al., 2019).
 
 **Multilevel correlations** are a special case of partial correlations
 where the variable to be adjusted for is a factor and is included as a
@@ -639,9 +640,9 @@ if (require("psych", quietly = TRUE) && require("rstanarm", quietly = TRUE)) {
 
 # Partial
 cor_test(iris, "Sepal.Length", "Sepal.Width", partial = TRUE)
-#> Parameter1   |  Parameter2 |    r |       95% CI | t(148) |         p
+#> Parameter1   |  Parameter2 |    r |       95% CI | t(144) |         p
 #> ---------------------------------------------------------------------
-#> Sepal.Length | Sepal.Width | 0.43 | [0.29, 0.55] |   5.84 | < .001***
+#> Sepal.Length | Sepal.Width | 0.43 | [0.29, 0.56] |   5.76 | < .001***
 #> 
 #> Observations: 150
 if (require("lme4", quietly = TRUE)) {

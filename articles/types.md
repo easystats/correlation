@@ -131,14 +131,14 @@ sign(y_i - y_j)
 
 - **Partial correlation**: Correlation between two variables after
   adjusting for the (linear) effect of one or more variables. The
-  correlation test is run after having partialized the dataset,
-  independently from it. In other words, it considers partialization as
-  an independent step generating a different dataset, rather than
-  belonging to the same model. This is why some discrepancies are to be
-  expected for the *t*- and the *p*-values (but not the correlation
-  coefficient) compared to other implementations such as `ppcor`. Let
-  e\_{x.z} be the residuals from the linear prediction of x by z (note
-  that this can be expanded to a multivariate z):
+  correlation test is run on the residuals, with the degrees of freedom
+  reduced by the number of covariate parameters for the methods tested
+  with a *t*-statistic (Pearson, Gaussian rank, biweight, percentage
+  bend, Blomqvist and gamma). With complete data, the *t*- and
+  *p*-values of Pearson partial correlations then match other
+  implementations such as `ppcor`. Let e\_{x.z} be the residuals from
+  the linear prediction of x by z (note that this can be expanded to a
+  multivariate z):
 
 r\_{xy.z} = r\_{e\_{x.z},e\_{y.z}}
 
