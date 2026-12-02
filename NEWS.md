@@ -33,19 +33,16 @@
 ## Bug Fixes
 
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
-  for biserial, tetrachoric, polychoric and polyserial correlations, because
-  they used the Pearson formulas. For all four, the intervals were too narrow
-  and the p-values too small, and a biserial above 1 gave `NaN` intervals.
-  Biserial rows now take the point-biserial test and its interval scaled to the
-  biserial, kept within -1 and 1. Tetrachoric, polychoric and polyserial rows
-  now use the standard error from `polycor` with a z test, and report a `z`
-  column instead of `t` and `df_error`. Tetrachoric and polychoric correlations
-  now need `polycor`, where `psych` was enough before. The estimates do not
-  change (#181).
-
-- `cor_text()` now works for results with a `z` statistic, such as Kendall
-  correlations. Previously, it failed with the error "object of type 'closure'
-  is not subsettable".
+  for biserial, tetrachoric, polychoric and polyserial correlations. The
+  intervals were usually too narrow and the p-values too small, and a biserial
+  above 1 gave `NaN` intervals. The `t`, `df_error` and p-value now test the
+  Pearson correlation of the observed variables (the point-biserial, or the
+  category codes), which is zero exactly when the corrected correlation is.
+  Biserial intervals are the point-biserial interval scaled like the estimate,
+  kept within -1 and 1; the others are Fisher-z intervals from the standard
+  error of `polycor`. Tetrachoric and polychoric correlations now need
+  `polycor`, where `psych` was enough before. The estimates and output columns
+  do not change (#181).
 
 - `cor_sort()` no longer fails with `NA/NaN/Inf in foreign function call` when
   the matrix contains undefined correlations.
