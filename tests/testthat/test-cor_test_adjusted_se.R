@@ -4,7 +4,7 @@
 # depends only on the split, so its CI is the point-biserial CI divided by that
 # constant, and its test of zero is the point-biserial test.
 
-test_that("biserial CI is the point-biserial CI divided by the correction (#181)", {
+test_that("biserial CI is the point-biserial CI scaled like the estimate (#181)", {
   d <- iris
   d$wide <- as.numeric(d$Petal.Width > 1.2)
 
