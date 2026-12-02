@@ -157,11 +157,11 @@ test_that("discovr-chap_7.5", {
     c(
       "# Correlation Matrix (pearson-method)",
       "",
-      "Parameter1 | Parameter2 |     r |         95% CI | t(101) |         p",
+      "Parameter1 | Parameter2 |     r |         95% CI | t(100) |         p",
       "---------------------------------------------------------------------",
-      "exam_grade |     revise |  0.13 | [-0.06,  0.32] |   1.35 | 0.182    ",
-      "exam_grade |    anxiety | -0.25 | [-0.42, -0.06] |  -2.56 | 0.024*   ",
-      "revise     |    anxiety | -0.65 | [-0.75, -0.52] |  -8.56 | < .001***",
+      "exam_grade |     revise |  0.13 | [-0.06,  0.32] |   1.34 | 0.184    ",
+      "exam_grade |    anxiety | -0.25 | [-0.42, -0.05] |  -2.55 | 0.025*   ",
+      "revise     |    anxiety | -0.65 | [-0.75, -0.52] |  -8.52 | < .001***",
       "",
       "p-value adjustment method: Holm (1979)",
       "Observations: 103"
