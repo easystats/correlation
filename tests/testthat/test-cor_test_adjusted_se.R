@@ -1,8 +1,10 @@
 # Uncertainty of corrected correlations (#181) ---------------------------------
 #
-# A biserial correlation is the point-biserial divided by a constant that
-# depends only on the split, so its CI is the point-biserial CI divided by that
-# constant, and its test of zero is the point-biserial test.
+# Each corrected correlation is zero exactly when the observed (Pearson)
+# correlation of the codes is zero, so t, df and p are those of the observed
+# test. A biserial is the point-biserial times a constant, so its CI is the
+# point-biserial CI times that constant. Tetrachoric, polychoric and polyserial
+# CIs are Fisher-z intervals from polycor's standard error.
 
 test_that("biserial CI is the point-biserial CI scaled like the estimate (#181)", {
   d <- iris
@@ -22,27 +24,33 @@ test_that("biserial CI is the point-biserial CI scaled like the estimate (#181)"
   expect_equal(b$p, pb$p, tolerance = 1e-10)
 })
 
-test_that("biserial CI stays within -1 and 1 (#181)", {
+test_that("biserial CI stays within -1 and 1 and in order (#181)", {
   set.seed(181)
   x <- rnorm(30)
   d <- data.frame(x = x, g = as.numeric(x + rnorm(30, sd = 0.2) > 1))
-
   out <- cor_test(d, "x", "g", method = "biserial")
   expect_lte(out$CI_high, 1)
   expect_gte(out$CI_low, -1)
+
+  # an estimate above 1
+  d <- data.frame(x = c(0, 1, 2, 100, 101, 102), g = rep(0:1, each = 3))
+  out <- cor_test(d, "x", "g", method = "biserial")
+  expect_gt(out$rho, 1)
+  expect_lte(out$CI_low, out$CI_high)
+  expect_lte(out$CI_high, 1)
 })
 
-# Tetrachoric, polychoric and polyserial rows take polycor's two-step standard
-# error for a Fisher-z interval and z test.
+fisher_ci <- function(r, se_z, ci = 0.95) {
+  tanh(atanh(r) + c(-1, 1) * stats::qnorm((1 + ci) / 2) * se_z)
+}
 
-wald_fisher <- function(r, se, ci = 0.95) {
-  se_z <- se / (1 - r^2)
-  z <- atanh(r) / se_z
-  list(
-    z = z,
-    p = 2 * stats::pnorm(-abs(z)),
-    ci = tanh(atanh(r) + c(-1, 1) * stats::qnorm((1 + ci) / 2) * se_z)
-  )
+fit_se_z <- function(fit) sqrt(fit$var[1, 1]) / (1 - fit$rho^2)
+
+expect_observed_test <- function(out, x, y) {
+  ref <- stats::cor.test(as.numeric(x), as.numeric(y))
+  expect_equal(out$t, ref$statistic[[1]], tolerance = 1e-10)
+  expect_equal(out$df_error, ref$parameter[[1]], tolerance = 1e-10)
+  expect_equal(out$p, ref$p.value, tolerance = 1e-10)
 }
 
 test_that("tetrachoric rows use polycor's standard error (#181)", {
@@ -54,12 +62,13 @@ test_that("tetrachoric rows use polycor's standard error (#181)", {
 
   out <- cor_test(d, "a", "b", method = "tetrachoric")
   ref <- polycor::polychor(d$a, d$b, std.err = TRUE)
-  w <- wald_fisher(out$rho, sqrt(ref$var[1, 1]))
 
-  expect_equal(out$z, w$z, tolerance = 1e-8)
-  expect_equal(out$p, w$p, tolerance = 1e-8)
-  expect_equal(c(out$CI_low, out$CI_high), w$ci, tolerance = 1e-8)
-  expect_false(any(c("t", "df_error") %in% names(out)))
+  expect_equal(
+    c(out$CI_low, out$CI_high),
+    fisher_ci(out$rho, fit_se_z(ref)),
+    tolerance = 1e-8
+  )
+  expect_observed_test(out, d$a, d$b)
 })
 
 test_that("tetrachoric rows with an empty cell keep a finite interval (#181)", {
@@ -71,7 +80,7 @@ test_that("tetrachoric rows with an empty cell keep a finite interval (#181)", {
   )
 
   out <- suppressMessages(cor_test(d, "a", "b", method = "tetrachoric"))
-  expect_true(all(is.finite(c(out$z, out$p, out$CI_low, out$CI_high))))
+  expect_true(all(is.finite(c(out$p, out$CI_low, out$CI_high))))
   expect_lt(out$CI_low, out$rho)
   expect_gt(out$CI_high, out$rho)
 })
@@ -87,8 +96,22 @@ test_that("a strong tetrachoric correlation keeps an interval (#181)", {
   ref <- polycor::polychor(d$b, d$c, std.err = TRUE, ML = TRUE)
 
   out <- cor_test(d, "b", "c", method = "tetrachoric")
-  w <- wald_fisher(out$rho, sqrt(ref$var[1, 1]))
-  expect_equal(c(out$CI_low, out$CI_high), w$ci, tolerance = 1e-6)
+  expect_equal(
+    c(out$CI_low, out$CI_high),
+    fisher_ci(out$rho, fit_se_z(ref)),
+    tolerance = 1e-6
+  )
+})
+
+test_that("near-perfect agreement stays significant (#181)", {
+  skip_if_not_installed("psych")
+  skip_if_not_installed("polycor")
+  d <- data.frame(
+    a = rep(c(0, 1, 0, 1), c(50, 0, 0, 50)),
+    b = rep(c(0, 0, 1, 1), c(50, 0, 0, 50))
+  )
+  out <- suppressMessages(cor_test(d, "a", "b", method = "tetrachoric"))
+  expect_lt(out$p, 1e-10)
 })
 
 test_that("polychoric rows use polycor's standard error (#181)", {
@@ -100,11 +123,13 @@ test_that("polychoric rows use polycor's standard error (#181)", {
 
   out <- cor_test(d, "pw", "sl", method = "polychoric")
   ref <- polycor::polychor(as.numeric(d$pw), as.numeric(d$sl), std.err = TRUE)
-  w <- wald_fisher(out$rho, sqrt(ref$var[1, 1]))
 
-  expect_equal(out$z, w$z, tolerance = 1e-8)
-  expect_equal(out$p, w$p, tolerance = 1e-8)
-  expect_equal(c(out$CI_low, out$CI_high), w$ci, tolerance = 1e-8)
+  expect_equal(
+    c(out$CI_low, out$CI_high),
+    fisher_ci(out$rho, fit_se_z(ref)),
+    tolerance = 1e-8
+  )
+  expect_observed_test(out, d$pw, d$sl)
 })
 
 test_that("polyserial rows use polycor's standard error (#181)", {
@@ -114,7 +139,6 @@ test_that("polyserial rows use polycor's standard error (#181)", {
 
   out <- cor_test(d, "Sepal.Width", "sl", method = "polychoric")
   ref <- polycor::polyserial(d$Sepal.Width, as.numeric(d$sl), std.err = TRUE)
-  w <- wald_fisher(out$rho, sqrt(ref$var[1, 1]))
 
   # the estimate stays the one polyserial() gives without std.err
   expect_identical(out$Method, "Polyserial")
@@ -123,42 +147,29 @@ test_that("polyserial rows use polycor's standard error (#181)", {
     polycor::polyserial(d$Sepal.Width, as.numeric(d$sl)),
     tolerance = 1e-8
   )
-  expect_equal(out$z, w$z, tolerance = 1e-8)
-  expect_equal(c(out$CI_low, out$CI_high), w$ci, tolerance = 1e-8)
+  expect_equal(
+    c(out$CI_low, out$CI_high),
+    fisher_ci(out$rho, fit_se_z(ref)),
+    tolerance = 1e-8
+  )
+  expect_observed_test(out, d$Sepal.Width, d$sl)
 })
 
-test_that("auto keeps z rows and t rows in one table (#181)", {
+test_that("one-sided tests give one-sided intervals (#181)", {
   skip_if_not_installed("psych")
   skip_if_not_installed("polycor")
-  d <- data.frame(
-    x = iris$Sepal.Length,
-    w = iris$Sepal.Width,
-    a = as.numeric(iris$Sepal.Width > 3),
-    b = as.numeric(iris$Petal.Width > 1.2)
-  )
+  d <- iris
+  d$a <- as.numeric(d$Sepal.Width > 3)
+  d$b <- as.numeric(d$Petal.Width > 1.2)
 
-  out <- correlation(d, method = "auto")
-  expect_true(all(c("t", "df_error", "z") %in% names(out)))
-  tetra <- out$Method == "Tetrachoric correlation"
-  expect_true(any(tetra))
-  expect_true(all(is.na(out$t[tetra])))
-  expect_false(anyNA(out$z[tetra]))
-})
-
-test_that("cor_text() reports z for z rows (#181)", {
-  skip_if_not_installed("psych")
-  skip_if_not_installed("polycor")
-  d <- data.frame(
-    x = iris$Sepal.Length,
-    a = as.numeric(iris$Sepal.Width > 3),
-    b = as.numeric(iris$Petal.Width > 1.2)
+  out <- cor_test(d, "a", "b", method = "tetrachoric", alternative = "greater")
+  ref <- stats::cor.test(d$a, d$b, alternative = "greater")
+  expect_equal(out$p, ref$p.value, tolerance = 1e-10)
+  expect_identical(out$CI_high, 1)
+  se_z <- fit_se_z(polycor::polychor(d$a, d$b, std.err = TRUE))
+  expect_equal(
+    out$CI_low,
+    tanh(atanh(out$rho) - stats::qnorm(0.95) * se_z),
+    tolerance = 1e-8
   )
-
-  expect_match(
-    cor_text(cor_test(d, "a", "b", method = "tetrachoric")),
-    "z = -4.11"
-  )
-  out <- cor_text(correlation(d, method = "auto"))
-  expect_match(out[1], "t(148)", fixed = TRUE)
-  expect_match(out[3], "z = -4.11", fixed = TRUE)
 })

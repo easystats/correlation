@@ -65,25 +65,17 @@ cor_text <- function(
   # Statistic
   if (show_statistic) {
     if ("t" %in% names(x)) {
-      stat_text <- paste0(
+      out_text <- paste0(
+        out_text,
         ", t(",
         insight::format_value(x$df_error, protect_integers = TRUE),
         ") = ",
         insight::format_value(x$t)
       )
-      # a table of mixed methods has z rows with no t
-      if ("z" %in% names(x)) {
-        stat_text <- ifelse(
-          is.na(x$t),
-          paste0(", z = ", insight::format_value(x$z)),
-          stat_text
-        )
-      }
-      out_text <- paste0(out_text, stat_text)
     } else if ("S" %in% names(x)) {
       out_text <- paste0(out_text, ", S = ", insight::format_value(x$S))
     } else if ("z" %in% names(x)) {
-      out_text <- paste0(out_text, ", z = ", insight::format_value(x$z))
+      out_text <- paste0(out_text, ", z = ", insight::format_value(table$z))
     } else if ("W" %in% names(x)) {
       out_text <- paste0("W = ", insight::format_value(x$W))
     } else if ("Chi2" %in% names(x)) {

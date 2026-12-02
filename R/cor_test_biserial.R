@@ -108,9 +108,10 @@
 
   r <- (((m1 - m0) * (p * quan / zp)) / stats::sd(var_x))
 
-  # The biserial is the point-biserial times a constant set by the split, so its
-  # CI is the point-biserial CI times that constant, and its test of zero is the
-  # point-biserial test (Schmidt & Hunter, 2015, ch. 3).
+  # The biserial is the point-biserial times a constant set by the split and n,
+  # so its CI is the point-biserial CI times that constant (capped at -1 and
+  # 1), and its test of zero is the point-biserial test (Schmidt & Hunter, 2015,
+  # ch. 3).
   pointbiserial <- .cor_test_biserial_pointbiserial(
     data,
     x,
@@ -121,8 +122,8 @@
     ...
   )
   correction <- sqrt(p * quan) / zp * sqrt((n - 1) / n)
-  ci_low <- max(-1, pointbiserial$CI_low * correction)
-  ci_high <- min(1, pointbiserial$CI_high * correction)
+  ci_low <- min(1, max(-1, pointbiserial$CI_low * correction))
+  ci_high <- min(1, max(-1, pointbiserial$CI_high * correction))
 
   data.frame(
     Parameter1 = x,

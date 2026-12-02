@@ -12,47 +12,38 @@
     )
   }
 
-  if (!is.factor(var_x) || !is.factor(var_y)) {
-    insight::check_if_installed("polycor", "for 'polyserial' correlations")
+  # The test of zero is the Pearson test of the codes, since the latent
+  # correlation is zero exactly when they are uncorrelated. The CI comes from
+  # polycor's standard error.
+  codes <- data.frame(as.numeric(var_x), as.numeric(var_y))
+  names(codes) <- c(x, y)
+  observed <- .cor_test_freq(codes, x, y, ci = ci, method = "pearson", ...)
+  insight::check_if_installed("polycor", "for 'polychoric' correlations")
 
+  if (!is.factor(var_x) || !is.factor(var_y)) {
     fit_x <- if (is.factor(var_x)) as.numeric(var_y) else as.numeric(var_x)
     fit_y <- if (is.factor(var_x)) as.numeric(var_x) else as.numeric(var_y)
     r <- polycor::polyserial(x = fit_x, y = fit_y)
-    se <- .polycor_se(polycor::polyserial, fit_x, fit_y)
+    se_z <- .polycor_se_z(polycor::polyserial, fit_x, fit_y)
     method <- "Polyserial"
   } else {
-    # Reconstruct dataframe
-    dat <- data.frame(as.numeric(var_x), as.numeric(var_y))
-    names(dat) <- c(x, y)
     junk <- utils::capture.output({
-      r <- suppressWarnings(psych::polychoric(dat)$rho[2, 1])
+      r <- suppressWarnings(psych::polychoric(codes)$rho[2, 1])
     })
-    insight::check_if_installed("polycor", "for 'polychoric' correlations")
-    se <- .polycor_se(polycor::polychor, as.numeric(var_x), as.numeric(var_y))
+    se_z <- .polycor_se_z(polycor::polychor, codes[[1]], codes[[2]])
     method <- "Polychoric"
   }
 
-  test <- .cor_test_se(r, se, ci = ci)
-
-  data.frame(
-    Parameter1 = x,
-    Parameter2 = y,
-    rho = r,
-    z = test$z,
-    p = test$p,
-    CI_low = test$CI_low,
-    CI_high = test$CI_high,
-    Method = method,
-    stringsAsFactors = FALSE
-  )
+  .cor_test_with_se(observed, r, se_z, ci = ci, method = method)
 }
 
 
-# The standard error of a polycor fit: the two-step fit's, or the ML fit's
-# when the two-step fit gives none (it can stop at the 0.9999 bound for a
-# strong correlation). NA when neither gives one.
+# The standard error of a polycor fit on the Fisher-z scale, at the fit's own
+# estimate, where it varies little with the correlation. It is the two-step
+# fit's, or the ML fit's when the two-step fit gives none (it can stop at the
+# 0.9999 bound for a strong correlation). NA when neither gives one.
 #' @keywords internal
-.polycor_se <- function(fun, x, y = NULL) {
+.polycor_se_z <- function(fun, x, y = NULL) {
   for (ml in c(FALSE, TRUE)) {
     fit <- tryCatch(
       suppressWarnings(
@@ -64,10 +55,10 @@
       ),
       error = function(e) NULL
     )
-    if (!is.null(fit) && !is.null(fit$var)) {
-      se <- sqrt(fit$var[1, 1])
-      if (is.finite(se) && se > 0) {
-        return(se)
+    if (!is.null(fit) && !is.null(fit$var) && abs(fit$rho) < 1) {
+      se_z <- sqrt(fit$var[1, 1]) / (1 - fit$rho^2)
+      if (is.finite(se_z) && se_z > 0) {
+        return(se_z)
       }
     }
   }
@@ -75,25 +66,45 @@
 }
 
 
-# Fisher-z interval and z test of zero for a correlation with a known standard
-# error.
+# A row with the t, df and p of the Pearson test of the observed codes, and a
+# Fisher-z CI around the estimate `r` with standard error `se_z`, one-sided
+# where the observed test was.
 #' @keywords internal
-.cor_test_se <- function(r, se, ci = 0.95) {
-  if (is.na(se) || !is.finite(r) || abs(r) >= 1) {
-    return(list(
-      z = NA_real_,
-      p = NA_real_,
-      CI_low = NA_real_,
-      CI_high = NA_real_
-    ))
+.cor_test_with_se <- function(observed, r, se_z, ci = 0.95, method = "") {
+  alternative <- if (observed$CI_low == -1 && observed$r > -1) {
+    "less"
+  } else if (observed$CI_high == 1 && observed$r < 1) {
+    "greater"
+  } else {
+    "two.sided"
   }
-  se_z <- se / (1 - r^2)
-  z <- atanh(r) / se_z
-  crit <- stats::qnorm((1 + ci) / 2)
-  list(
-    z = z,
-    p = 2 * stats::pnorm(-abs(z)),
-    CI_low = tanh(atanh(r) - crit * se_z),
-    CI_high = tanh(atanh(r) + crit * se_z)
+  ci_low <- ci_high <- NA_real_
+  if (!is.na(se_z) && is.finite(r) && abs(r) < 1) {
+    z <- atanh(r)
+    ci_low <- switch(
+      alternative,
+      less = -1,
+      greater = tanh(z - stats::qnorm(ci) * se_z),
+      tanh(z - stats::qnorm((1 + ci) / 2) * se_z)
+    )
+    ci_high <- switch(
+      alternative,
+      less = tanh(z + stats::qnorm(ci) * se_z),
+      greater = 1,
+      tanh(z + stats::qnorm((1 + ci) / 2) * se_z)
+    )
+  }
+
+  data.frame(
+    Parameter1 = observed$Parameter1,
+    Parameter2 = observed$Parameter2,
+    rho = r,
+    t = observed$t,
+    df_error = observed$df_error,
+    p = observed$p,
+    CI_low = ci_low,
+    CI_high = ci_high,
+    Method = method,
+    stringsAsFactors = FALSE
   )
 }

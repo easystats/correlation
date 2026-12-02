@@ -204,8 +204,9 @@ Biserial should be used when the binary variable is assumed to have an
 underlying continuity. For example, anxiety level can be measured on a
 continuous scale, but can be classified dichotomously as high/low. The
 biserial correlation is the point-biserial times a constant set by the
-split, so its CI is the point-biserial CI times that constant, and its t and
-p-value are those of the point-biserial (Schmidt & Hunter, 2015, ch. 3).
+split and the sample size, so its CI is the point-biserial CI times that
+constant (capped at -1 and 1), and its t and p-value are those of the
+point-biserial (Schmidt & Hunter, 2015, ch. 3).
 \item \strong{Gamma correlation}: The Goodman-Kruskal gamma statistic is
 similar to Kendall's Tau coefficient. It is relatively robust to outliers and
 deals well with data that have many ties.
@@ -223,10 +224,12 @@ variables.
 correlation applicable when both observed variables are dichotomous.
 
 The CIs of polychoric, polyserial and tetrachoric correlations are
-Fisher-z intervals built from the two-step standard error of
-\code{\link[polycor:polychor]{polycor::polychor()}} or \code{\link[polycor:polyserial]{polycor::polyserial()}} (the maximum likelihood
-one when the two-step fit gives none), and the p-value is the matching
-z test. These rows report \code{z} instead of \code{t} and \code{df_error}.
+Fisher-z intervals from the standard error of \code{\link[polycor:polychor]{polycor::polychor()}} or
+\code{\link[polycor:polyserial]{polycor::polyserial()}} (the two-step fit's, or the maximum likelihood
+fit's when the two-step fit gives none). Their t and p-value are those of
+the Pearson correlation of the observed codes, which is zero exactly when
+the latent correlation is. With \code{bootstrap = TRUE}, the CI and p-value of
+every method come from the resamples instead.
 }
 }
 
@@ -381,7 +384,7 @@ cor_test(iris, "Sepal.Length", "Sepal.Width", method = "pearson", ranktransform 
 cor_test(iris, "Sepal.Length", "Sepal.Width", winsorize = 0.2)
 
 # Tetrachoric
-if (require("psych", quietly = TRUE) && require("rstanarm", quietly = TRUE)) {
+if (require("psych", quietly = TRUE) && require("polycor", quietly = TRUE) && require("rstanarm", quietly = TRUE)) {
   data <- iris
   data$Sepal.Width_binary <- ifelse(data$Sepal.Width > 3, 1, 0)
   data$Petal.Width_binary <- ifelse(data$Petal.Width > 1.2, 1, 0)

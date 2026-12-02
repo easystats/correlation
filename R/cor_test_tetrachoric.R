@@ -18,23 +18,15 @@
 
   junk <- utils::capture.output(r <- psych::tetrachoric(dat)$rho[2, 1]) # nolint
 
-  # psych replaces an empty cell with 0.5, so the standard error is taken from
-  # the same table
+  # The test of zero is the Pearson test of the binary codes, since the
+  # tetrachoric is zero exactly when they are uncorrelated. The CI comes from
+  # polycor's standard error on the table with psych's 0.5 in each empty
+  # cell.
+  observed <- .cor_test_freq(dat, x, y, ci = ci, method = "pearson", ...)
   insight::check_if_installed("polycor", "for 'tetrachoric' correlations")
   tab <- table(var_x, var_y)
   tab[tab == 0] <- 0.5
-  se <- .polycor_se(polycor::polychor, unclass(tab))
-  test <- .cor_test_se(r, se, ci = ci)
+  se_z <- .polycor_se_z(polycor::polychor, unclass(tab))
 
-  data.frame(
-    Parameter1 = x,
-    Parameter2 = y,
-    rho = r,
-    z = test$z,
-    p = test$p,
-    CI_low = test$CI_low,
-    CI_high = test$CI_high,
-    Method = "Tetrachoric",
-    stringsAsFactors = FALSE
-  )
+  .cor_test_with_se(observed, r, se_z, ci = ci, method = "Tetrachoric")
 }
