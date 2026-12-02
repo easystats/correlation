@@ -78,6 +78,7 @@
             y,
             ci = ci,
             method = method,
+            uncertainty = FALSE,
             ...
           )
         }))

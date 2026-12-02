@@ -1,5 +1,12 @@
 #' @keywords internal
-.cor_test_polychoric <- function(data, x, y, ci = 0.95, ...) {
+.cor_test_polychoric <- function(
+  data,
+  x,
+  y,
+  ci = 0.95,
+  uncertainty = TRUE,
+  ...
+) {
   insight::check_if_installed("psych", "for 'tetrachronic' correlations")
 
   var_x <- .complete_variable_x(data, x, y)
@@ -24,13 +31,21 @@
     fit_x <- if (is.factor(var_x)) as.numeric(var_y) else as.numeric(var_x)
     fit_y <- if (is.factor(var_x)) as.numeric(var_x) else as.numeric(var_y)
     r <- polycor::polyserial(x = fit_x, y = fit_y)
-    se_z <- .polycor_se_z(polycor::polyserial, fit_x, fit_y)
+    se_z <- if (uncertainty) {
+      .polycor_se_z(polycor::polyserial, fit_x, fit_y)
+    } else {
+      NA_real_
+    }
     method <- "Polyserial"
   } else {
     junk <- utils::capture.output({
       r <- suppressWarnings(psych::polychoric(codes)$rho[2, 1])
     })
-    se_z <- .polycor_se_z(polycor::polychor, codes[[1]], codes[[2]])
+    se_z <- if (uncertainty) {
+      .polycor_se_z(polycor::polychor, codes[[1]], codes[[2]])
+    } else {
+      NA_real_
+    }
     method <- "Polychoric"
   }
 

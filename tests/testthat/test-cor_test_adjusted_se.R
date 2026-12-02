@@ -173,3 +173,30 @@ test_that("one-sided tests give one-sided intervals (#181)", {
     tolerance = 1e-8
   )
 })
+
+test_that("bootstrap replicates skip polycor's standard error (#181)", {
+  skip_if_not_installed("psych")
+  skip_if_not_installed("polycor")
+  d <- iris
+  d$a <- as.numeric(d$Sepal.Width > 3)
+  d$b <- as.numeric(d$Petal.Width > 1.2)
+
+  n_calls <- 0
+  local_mocked_bindings(
+    .polycor_se_z = function(...) {
+      n_calls <<- n_calls + 1
+      0.1
+    }
+  )
+  set.seed(1)
+  out <- cor_test(
+    d,
+    "a",
+    "b",
+    method = "tetrachoric",
+    bootstrap = TRUE,
+    iterations = 20
+  )
+  expect_true(is.finite(out$CI_low))
+  expect_lte(n_calls, 1)
+})
