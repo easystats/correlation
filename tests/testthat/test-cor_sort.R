@@ -128,10 +128,8 @@ test_that("cor_sort na_action options", {
 
   # "omit" keeps every variable; with only "a" free of undefined correlations
   # it cannot sort, so it warns and returns the matrix unsorted
-  expect_warning(
-    omitted <- cor_sort(m, na_action = "omit"),
-    regexp = "Fewer than two"
-  )
+  expect_warning(cor_sort(m, na_action = "omit"), regexp = "Fewer than two")
+  omitted <- suppressWarnings(cor_sort(m, na_action = "omit"))
   expect_setequal(omitted$Parameter, c("a", "b", "c"))
   expect_identical(omitted$Parameter[1], "a")
   expect_setequal(omitted$Parameter[2:3], c("b", "c"))
