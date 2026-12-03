@@ -822,18 +822,25 @@ correlation <- function(
 
   # Clean data and get combinations -------------
 
+  # with "auto", keep ordered factors for `cor_test()` to pick Spearman
+  keep_ordinal <- tolower(method) == "auto" &&
+    isFALSE(partial) &&
+    !isTRUE(partial_bayesian) &&
+    !isTRUE(bayesian)
   combinations <- .get_combinations(
     data,
     data2 = NULL,
     redundant = FALSE,
     include_factors = include_factors,
     multilevel = keep_factors,
-    method = method
+    method = method,
+    keep_ordinal = keep_ordinal
   )
   data <- .clean_data(
     data,
     include_factors = include_factors,
-    multilevel = keep_factors
+    multilevel = keep_factors,
+    keep_ordinal = keep_ordinal
   )
   if (!is.null(cluster)) {
     data <- cbind(data, cluster_column)
@@ -889,8 +896,11 @@ correlation <- function(
           names(params)[names(params) %in% c("rho", "tau")] <- "r"
           names(result)[names(result) %in% c("rho", "tau")] <- "r"
         }
-        result[names(params)[!names(params) %in% names(result)]] <- NA
       }
+      # pad both sides, e.g., an `S` column from Spearman next to `t` from
+      # Pearson
+      result[names(params)[!names(params) %in% names(result)]] <- NA
+      params[names(result)[!names(result) %in% names(params)]] <- NA
       params <- rbind(params, result)
     }
   }

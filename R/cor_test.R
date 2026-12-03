@@ -15,10 +15,13 @@
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
 #'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
-#'   method (polychoric when ordinal factors involved, tetrachoric when
-#'   dichotomous factors involved, point-biserial if one dichotomous and one
-#'   continuous and pearson otherwise). See below the **details** section for a
-#'   description of these indices.
+#'   method: Spearman when an ordered factor with three or more levels is paired
+#'   with a numeric or logical variable, a factor with two levels, or another
+#'   ordered factor, point-biserial if one variable is dichotomous and the other
+#'   continuous, and Pearson otherwise, which gives the phi coefficient for two
+#'   dichotomous variables. Partial correlations never use Spearman, and
+#'   Bayesian correlations always use Pearson. See below the **details** section
+#'   for a description of these indices.
 #' @param bayesian If `TRUE`, will run the correlations under a Bayesian
 #'   framework.
 #' @param partial_bayesian If partial correlations under a Bayesian framework
@@ -198,6 +201,24 @@ cor_test <- function(
 
   # one column when x == y
   vars <- unique(c(x, y))
+
+  # "auto" with ordered factors: pick Spearman before factors are converted
+  if (
+    tolower(method) == "auto" &&
+      !bayesian &&
+      isFALSE(partial) &&
+      any(vapply(data[vars], .is_ordinal, logical(1))) &&
+      all(vapply(
+        data[vars],
+        # a two-level factor or a logical is a 0/1 column, as in `correlation()`
+        function(v) {
+          is.numeric(v) || is.logical(v) || is.ordered(v) || nlevels(v) == 2
+        },
+        logical(1)
+      ))
+  ) {
+    method <- "spearman"
+  }
 
   # Bootstrap arguments
   if (!isTRUE(bootstrap) && !isFALSE(bootstrap)) {

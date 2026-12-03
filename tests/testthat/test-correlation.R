@@ -136,10 +136,7 @@ test_that("format checks", {
   )
   expect_identical(c(nrow(summary(out)), ncol(summary(out))), c(6L, 7L))
 
-  expect_message(
-    out <- correlation(iris, method = "auto", include_factors = TRUE),
-    "Check your data"
-  )
+  out <- correlation(iris, method = "auto", include_factors = TRUE)
   expect_identical(
     c(
       nrow(summary(out, redundant = TRUE)),
@@ -149,14 +146,11 @@ test_that("format checks", {
   )
   expect_identical(c(nrow(summary(out)), ncol(summary(out))), c(6L, 7L))
 
-  expect_true(all(
-    c(
-      "Pearson correlation",
-      "Point-biserial correlation",
-      "Tetrachoric correlation"
-    ) %in%
-      out$Method
-  ))
+  # two dummy-coded levels give the phi coefficient (Pearson)
+  expect_setequal(
+    out$Method,
+    c("Pearson correlation", "Point-biserial correlation")
+  )
 
   # X and Y
   out <- correlation(iris[1:2], iris[3:4])
@@ -247,6 +241,135 @@ test_that("specific types", {
     correlation(data, method = "polychoric"),
     regex = "It seems like"
   )
+})
+
+test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
+  set.seed(260)
+  n <- 100
+  z <- rnorm(n)
+  d <- data.frame(
+    x = z + rnorm(n),
+    o1 = cut(z + rnorm(n), 4, labels = paste0("L", 1:4), ordered_result = TRUE),
+    o2 = cut(z + rnorm(n), 3, labels = paste0("L", 1:3), ordered_result = TRUE),
+    b = factor(z + rnorm(n) > 0, ordered = TRUE),
+    u = factor(sample(c("p", "q", "r"), n, TRUE))
+  )
+  spearman <- function(a, b) {
+    stats::cor(as.numeric(a), as.numeric(b), method = "spearman")
+  }
+
+  out <- cor_test(d, "o1", "o2", method = "auto")
+  expect_identical(out$Method, "Spearman")
+  expect_equal(out$rho, spearman(d$o1, d$o2), tolerance = 1e-10)
+
+  out <- cor_test(d, "x", "o1", method = "auto")
+  expect_identical(out$Method, "Spearman")
+  expect_equal(out$rho, spearman(d$x, d$o1), tolerance = 1e-10)
+
+  out <- correlation(
+    d[c("x", "o1", "o2")],
+    method = "auto",
+    include_factors = TRUE
+  )
+  expect_identical(out$Parameter1, c("x", "x", "o1"))
+  expect_identical(out$Parameter2, c("o1", "o2", "o2"))
+  expect_identical(out$Method, rep("Spearman correlation", 3))
+  expect_equal(
+    out$rho,
+    c(spearman(d$x, d$o1), spearman(d$x, d$o2), spearman(d$o1, d$o2)),
+    tolerance = 1e-10
+  )
+
+  # Pearson and Spearman rows in one table
+  out <- correlation(
+    d[c("x", "u", "o1")],
+    method = "auto",
+    include_factors = TRUE
+  )
+  expect_identical(
+    out$Method[out$Parameter1 == "x"],
+    paste(c(rep("Point-biserial", 3), "Spearman"), "correlation")
+  )
+  expect_equal(
+    out$r[out$Parameter1 == "x" & out$Parameter2 == "o1"],
+    spearman(d$x, d$o1),
+    tolerance = 1e-10
+  )
+  expect_true(all(c("t", "S") %in% names(out)))
+
+  # two-level ordered factors become ranks and unordered factors are
+  # dummy-coded, as before
+  expect_identical(
+    cor_test(d, "x", "b", method = "auto")$Method,
+    "Point-biserial"
+  )
+  expect_identical(cor_test(d, "x", "u", method = "auto")$Method, "Pearson")
+  out <- correlation(
+    d[c("x", "b", "u")],
+    method = "auto",
+    include_factors = TRUE
+  )
+  expect_identical(
+    unique(c(out$Parameter1, out$Parameter2)),
+    c("x", "b", "u.p", "u.q", "u.r")
+  )
+
+  # partial correlations are handled as before: the ordered factors become
+  # ranks
+  expect_identical(
+    cor_test(d, "x", "o1", method = "auto", partial = TRUE)$Method,
+    "Pearson"
+  )
+  out <- correlation(
+    d[c("x", "o1", "o2")],
+    method = "auto",
+    include_factors = TRUE,
+    partial = TRUE
+  )
+  expect_identical(out$Parameter1, c("x", "x", "o1"))
+  expect_false(any(grepl("Spearman", out$Method, fixed = TRUE)))
+
+  # an ordered factor with an unordered factor of three or more levels is
+  # handled as before
+  expect_identical(cor_test(d, "o1", "u", method = "auto")$Method, "Pearson")
+
+  # a two-level factor or a logical with an ordered factor gives Spearman, as
+  # the dummy column does in `correlation()`
+  d$f <- factor(ifelse(d$b == levels(d$b)[1], "m", "n"))
+  d$l <- d$f == "n"
+  expect_identical(cor_test(d, "o1", "f", method = "auto")$Method, "Spearman")
+  expect_identical(cor_test(d, "o1", "l", method = "auto")$Method, "Spearman")
+  out <- correlation(d[c("o1", "f")], method = "auto", include_factors = TRUE)
+  expect_equal(
+    out$r[out$Parameter1 == "o1" & out$Parameter2 == "f.n"],
+    cor_test(d, "o1", "f", method = "auto")$rho,
+    tolerance = 1e-10
+  )
+
+  # Bayesian correlations are handled as before
+  skip_if_not_or_load_if_installed("BayesFactor")
+  for (args in list(list(bayesian = TRUE), list(partial_bayesian = TRUE))) {
+    out <- suppressWarnings(do.call(
+      correlation,
+      c(
+        list(d[c("x", "o1")], method = "auto", include_factors = TRUE),
+        args
+      )
+    ))
+    expect_identical(
+      unique(c(out$Parameter1, out$Parameter2)),
+      c("x", "o1")
+    )
+    expect_false(any(grepl("Spearman", out$Method, fixed = TRUE)))
+  }
+})
+
+test_that("method = 'auto' uses Pearson for two binary variables", {
+  set.seed(390)
+  d <- data.frame(b1 = rbinom(50, 1, 0.5), b2 = rbinom(50, 1, 0.5))
+  out <- cor_test(d, "b1", "b2", method = "auto")
+  expect_identical(out$Method, "Pearson")
+  expect_equal(out$r, stats::cor(d$b1, d$b2), tolerance = 1e-10)
 })
 
 test_that("data2 and select2 keep dummy-coded factors (#277)", {
