@@ -303,7 +303,11 @@ coefficient used when one variable is continuous and the other is dichotomous
 (binary). Point-Biserial is equivalent to a Pearson's correlation, while
 Biserial should be used when the binary variable is assumed to have an
 underlying continuity. For example, anxiety level can be measured on a
-continuous scale, but can be classified dichotomously as high/low.</p></li>
+continuous scale, but can be classified dichotomously as high/low. The
+biserial correlation is the point-biserial times a constant set by the
+split and the sample size, so its CI is the point-biserial CI times that
+constant (capped at -1 and 1), and its t and p-value are those of the
+point-biserial (Schmidt &amp; Hunter, 2015, ch. 3).</p></li>
 <li><p><strong>Gamma correlation</strong>: The Goodman-Kruskal gamma statistic is
 similar to Kendall's Tau coefficient. It is relatively robust to outliers and
 deals well with data that have many ties.</p></li>
@@ -318,7 +322,17 @@ the ranks.</p></li>
 normally distributed continuous latent variables, from two observed ordinal
 variables.</p></li>
 <li><p><strong>Tetrachoric correlation</strong>: Special case of the polychoric
-correlation applicable when both observed variables are dichotomous.</p></li>
+correlation applicable when both observed variables are dichotomous.</p>
+<p>The CIs of polychoric, polyserial and tetrachoric correlations are
+Fisher-z intervals from the standard error of <code><a href="https://rdrr.io/pkg/polycor/man/polychor.html" class="external-link">polycor::polychor()</a></code> or
+<code><a href="https://rdrr.io/pkg/polycor/man/polyserial.html" class="external-link">polycor::polyserial()</a></code> (the two-step fit's, or the maximum likelihood
+fit's when the two-step fit gives none). Their t and p-value are those of
+the Pearson correlation of the observed codes, which is zero exactly when
+the latent correlation is. The test and the CI come from different
+approximations, so near the 0.05 level the CI can include zero when
+p &lt; .05, or exclude it when p &gt; .05. The CI is <code>NA</code> when polycor gives no
+standard error. With <code>bootstrap = TRUE</code>, the CI and p-value of these
+methods come from the resamples instead.</p></li>
 </ul></div>
 
 <div class="section">
@@ -452,6 +466,9 @@ Statistician, 72(4), 303-308. <a href="https://doi.org/10.1080/00031305.2016.126
 <li><p>Bishara, A. J., &amp; Hittner, J. B. (2017). Confidence intervals for
 correlations when data are not normal. Behavior research methods, 49(1),
 294-309.</p></li>
+<li><p>Schmidt, F. L., &amp; Hunter, J. E. (2015). Methods of meta-analysis:
+Correcting error and bias in research findings (3rd ed.). SAGE.
+<a href="https://doi.org/10.4135/9781483398105" class="external-link">doi:10.4135/9781483398105</a></p></li>
 <li><p>Fieller, E. C., Hartley, H. O., &amp; Pearson, E. S. (1957). Tests for
 rank correlation coefficients. I. Biometrika, 44(3/4), 470-481.</p></li>
 <li><p>Langfelder, P., &amp; Horvath, S. (2012). Fast R functions for robust
@@ -606,7 +623,9 @@ ordinal variables. American Sociological Review. 27 (6).</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 150</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Tetrachoric</span></span></span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="st"><a href="https://personality-project.org/r/psych/" class="external-link">"psych"</a></span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="st"><a href="https://mc-stan.org/rstanarm/" class="external-link">"rstanarm"</a></span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="st"><a href="https://personality-project.org/r/psych/" class="external-link">"psych"</a></span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
+<span class="r-in"><span>  <span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="st"><a href="https://github.com/dmurdoch/polycor" class="external-link">"polycor"</a></span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
+<span class="r-in"><span>  <span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="st"><a href="https://mc-stan.org/rstanarm/" class="external-link">"rstanarm"</a></span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">data</span> <span class="op">&lt;-</span> <span class="va">iris</span></span></span>
 <span class="r-in"><span>  <span class="va">data</span><span class="op">$</span><span class="va">Sepal.Width_binary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">Sepal.Width</span> <span class="op">&gt;</span> <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">data</span><span class="op">$</span><span class="va">Petal.Width_binary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">Petal.Width</span> <span class="op">&gt;</span> <span class="fl">1.2</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span></span>
@@ -631,6 +650,11 @@ ordinal variables. American Sociological Review. 27 (6).</p></li>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> The following objects are masked from ‘package:ggplot2’:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     %+%, alpha</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Attaching package: ‘polycor’</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> The following object is masked from ‘package:psych’:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     polyserial</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> This is rstanarm version 2.32.2</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> - See https://mc-stan.org/rstanarm/articles/priors for changes to default priors!</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> - Default priors may change, so it's safest to specify priors, even if equivalent to the defaults.</span>
@@ -643,7 +667,7 @@ ordinal variables. American Sociological Review. 27 (6).</p></li>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     logit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter1  |           Parameter2 |   rho |        95% CI | t(148) |     p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Sepal.Width | Sepal.Length_ordinal | -0.14 | [-0.30, 0.02] |  -1.77 | 0.079</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sepal.Width | Sepal.Length_ordinal | -0.14 | [-0.31, 0.03] |  -1.66 | 0.100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 150</span>
 <span class="r-in"><span></span></span>
