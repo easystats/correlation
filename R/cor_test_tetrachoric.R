@@ -1,5 +1,12 @@
 #' @keywords internal
-.cor_test_tetrachoric <- function(data, x, y, ci = 0.95, ...) {
+.cor_test_tetrachoric <- function(
+  data,
+  x,
+  y,
+  ci = 0.95,
+  uncertainty = TRUE,
+  ...
+) {
   insight::check_if_installed("psych", "for 'tetrachronic' correlations")
 
   var_x <- .complete_variable_x(data, x, y)
@@ -18,19 +25,20 @@
 
   junk <- utils::capture.output(r <- psych::tetrachoric(dat)$rho[2, 1]) # nolint
 
-  p <- cor_to_p(r, n = length(var_x))
-  ci_vals <- cor_to_ci(r, n = length(var_x), ci = ci)
+  # The test of zero is the Pearson test of the binary codes, since the
+  # tetrachoric is zero exactly when they are uncorrelated. The CI comes from
+  # polycor's standard error on the table with psych's 0.5 in each empty
+  # cell.
+  codes <- data.frame(as.numeric(var_x), as.numeric(var_y))
+  names(codes) <- c(x, y)
+  observed <- .cor_test_freq(codes, x, y, ci = ci, method = "pearson", ...)
+  se_z <- NA_real_
+  if (uncertainty) {
+    insight::check_if_installed("polycor", "for 'tetrachoric' correlations")
+    tab <- table(var_x, var_y)
+    tab[tab == 0] <- 0.5
+    se_z <- .polycor_se_z(polycor::polychor, unclass(tab))
+  }
 
-  data.frame(
-    Parameter1 = x,
-    Parameter2 = y,
-    rho = r,
-    t = p$statistic,
-    df_error = length(var_x) - 2,
-    p = p$p,
-    CI_low = ci_vals$CI_low,
-    CI_high = ci_vals$CI_high,
-    Method = "Tetrachoric",
-    stringsAsFactors = FALSE
-  )
+  .cor_test_with_se(observed, r, se_z, ci = ci, method = "Tetrachoric")
 }

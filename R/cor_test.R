@@ -133,7 +133,9 @@
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", winsorize = 0.2)
 #'
 #' # Tetrachoric
-#' if (require("psych", quietly = TRUE) && require("rstanarm", quietly = TRUE)) {
+#' if (require("psych", quietly = TRUE) &&
+#'   require("polycor", quietly = TRUE) &&
+#'   require("rstanarm", quietly = TRUE)) {
 #'   data <- iris
 #'   data$Sepal.Width_binary <- ifelse(data$Sepal.Width > 3, 1, 0)
 #'   data$Petal.Width_binary <- ifelse(data$Petal.Width > 1.2, 1, 0)
@@ -750,12 +752,15 @@ cor_test <- function(
   y,
   ci = 0.95,
   method = "pearson",
+  uncertainty = TRUE,
   ...
 ) {
+  # uncertainty = FALSE skips the polycor standard error, which a bootstrap
+  # replicate does not use
   if (method %in% c("tetra", "tetrachoric")) {
-    .cor_test_tetrachoric(data, x, y, ci = ci, ...)
+    .cor_test_tetrachoric(data, x, y, ci = ci, uncertainty = uncertainty, ...)
   } else if (method %in% c("poly", "polychoric")) {
-    .cor_test_polychoric(data, x, y, ci = ci, ...)
+    .cor_test_polychoric(data, x, y, ci = ci, uncertainty = uncertainty, ...)
   } else if (method %in% c("biserial", "pointbiserial", "point-biserial")) {
     .cor_test_biserial(data, x, y, ci = ci, method = method, ...)
   } else if (method == "biweight") {

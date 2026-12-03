@@ -34,7 +34,15 @@
 
   # Get biserial or point-biserial correlation
   if (method == "biserial") {
-    out <- .cor_test_biserial_biserial(data, x, y, continuous, binary, ci)
+    out <- .cor_test_biserial_biserial(
+      data,
+      x,
+      y,
+      continuous,
+      binary,
+      ci,
+      ...
+    )
   } else {
     out <- .cor_test_biserial_pointbiserial(
       data,
@@ -79,9 +87,18 @@
 
 
 #' @keywords internal
-.cor_test_biserial_biserial <- function(data, x, y, continuous, binary, ci) {
+.cor_test_biserial_biserial <- function(
+  data,
+  x,
+  y,
+  continuous,
+  binary,
+  ci,
+  ...
+) {
   var_x <- .complete_variable_x(data, continuous, binary)
   var_y <- .complete_variable_y(data, continuous, binary)
+  n <- length(var_x)
 
   m1 <- mean(var_x[var_y == 1])
   m0 <- mean(var_x[var_y == 0])
@@ -91,18 +108,32 @@
 
   r <- (((m1 - m0) * (p * quan / zp)) / stats::sd(var_x))
 
-  p <- cor_to_p(r, n = length(var_x))
-  ci_vals <- cor_to_ci(r, n = length(var_x), ci = ci)
+  # The biserial is the point-biserial times a constant set by the split and n,
+  # so its CI is the point-biserial CI times that constant (capped at -1 and
+  # 1), and its test of zero is the point-biserial test (Schmidt & Hunter, 2015,
+  # ch. 3).
+  pointbiserial <- .cor_test_biserial_pointbiserial(
+    data,
+    x,
+    y,
+    continuous,
+    binary,
+    ci,
+    ...
+  )
+  correction <- sqrt(p * quan) / zp * sqrt((n - 1) / n)
+  ci_low <- min(1, max(-1, pointbiserial$CI_low * correction))
+  ci_high <- min(1, max(-1, pointbiserial$CI_high * correction))
 
   data.frame(
     Parameter1 = x,
     Parameter2 = y,
     rho = r,
-    t = p$statistic,
-    df_error = length(var_y) - 2,
-    p = p$p,
-    CI_low = ci_vals$CI_low,
-    CI_high = ci_vals$CI_high,
+    t = pointbiserial$t,
+    df_error = pointbiserial$df_error,
+    p = pointbiserial$p,
+    CI_low = ci_low,
+    CI_high = ci_high,
     Method = "Biserial",
     stringsAsFactors = FALSE
   )

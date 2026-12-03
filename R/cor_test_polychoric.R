@@ -1,5 +1,12 @@
 #' @keywords internal
-.cor_test_polychoric <- function(data, x, y, ci = 0.95, ...) {
+.cor_test_polychoric <- function(
+  data,
+  x,
+  y,
+  ci = 0.95,
+  uncertainty = TRUE,
+  ...
+) {
   insight::check_if_installed("psych", "for 'tetrachronic' correlations")
 
   var_x <- .complete_variable_x(data, x, y)
@@ -12,37 +19,107 @@
     )
   }
 
-  if (!is.factor(var_x) || !is.factor(var_y)) {
-    insight::check_if_installed("polycor", "for 'polyserial' correlations")
+  # The test of zero is the Pearson test of the codes, since the latent
+  # correlation is zero exactly when they are uncorrelated. The CI comes from
+  # polycor's standard error.
+  codes <- data.frame(as.numeric(var_x), as.numeric(var_y))
+  names(codes) <- c(x, y)
+  observed <- .cor_test_freq(codes, x, y, ci = ci, method = "pearson", ...)
+  insight::check_if_installed("polycor", "for 'polychoric' correlations")
 
-    r <- polycor::polyserial(
-      x = if (is.factor(var_x)) as.numeric(var_y) else as.numeric(var_x),
-      y = if (is.factor(var_x)) as.numeric(var_x) else as.numeric(var_y)
-    )
+  if (!is.factor(var_x) || !is.factor(var_y)) {
+    fit_x <- if (is.factor(var_x)) as.numeric(var_y) else as.numeric(var_x)
+    fit_y <- if (is.factor(var_x)) as.numeric(var_x) else as.numeric(var_y)
+    r <- polycor::polyserial(x = fit_x, y = fit_y)
+    se_z <- if (uncertainty) {
+      .polycor_se_z(polycor::polyserial, fit_x, fit_y)
+    } else {
+      NA_real_
+    }
     method <- "Polyserial"
   } else {
-    # Reconstruct dataframe
-    dat <- data.frame(as.numeric(var_x), as.numeric(var_y))
-    names(dat) <- c(x, y)
     junk <- utils::capture.output({
-      r <- suppressWarnings(psych::polychoric(dat)$rho[2, 1])
+      r <- suppressWarnings(psych::polychoric(codes)$rho[2, 1])
     })
+    se_z <- if (uncertainty) {
+      .polycor_se_z(polycor::polychor, codes[[1]], codes[[2]])
+    } else {
+      NA_real_
+    }
     method <- "Polychoric"
   }
 
-  # t-value approximation
-  p <- cor_to_p(r, n = length(var_x))
-  ci_vals <- cor_to_ci(r, n = length(var_x), ci = ci)
+  .cor_test_with_se(observed, r, se_z, ci = ci, method = method)
+}
+
+
+# The standard error of a polycor fit on the Fisher-z scale, at the fit's own
+# estimate, where it varies little with the correlation. It is the two-step
+# fit's, or the ML fit's when the two-step fit gives none (it can stop at the
+# 0.9999 bound for a strong correlation). NA when neither gives one.
+#' @keywords internal
+.polycor_se_z <- function(fun, x, y = NULL) {
+  for (ml in c(FALSE, TRUE)) {
+    fit <- tryCatch(
+      suppressWarnings(
+        if (is.null(y)) {
+          fun(x, std.err = TRUE, ML = ml)
+        } else {
+          fun(x, y, std.err = TRUE, ML = ml)
+        }
+      ),
+      error = function(e) NULL
+    )
+    if (!is.null(fit) && !is.null(fit$var) && abs(fit$rho) < 1) {
+      se_z <- sqrt(fit$var[1, 1]) / (1 - fit$rho^2)
+      if (is.finite(se_z) && se_z > 0) {
+        return(se_z)
+      }
+    }
+  }
+  NA_real_
+}
+
+
+# A row with the t, df and p of the Pearson test of the observed codes, and a
+# Fisher-z CI around the estimate `r` with standard error `se_z`, one-sided
+# where the observed test was.
+#' @keywords internal
+.cor_test_with_se <- function(observed, r, se_z, ci = 0.95, method = "") {
+  # cor.test() gives no CI below four pairs; the interval is then two-sided
+  alternative <- if (isTRUE(observed$CI_low == -1 && observed$r > -1)) {
+    "less"
+  } else if (isTRUE(observed$CI_high == 1 && observed$r < 1)) {
+    "greater"
+  } else {
+    "two.sided"
+  }
+  ci_low <- ci_high <- NA_real_
+  if (!is.na(se_z) && is.finite(r) && abs(r) < 1) {
+    z <- atanh(r)
+    ci_low <- switch(
+      alternative,
+      less = -1,
+      greater = tanh(z - stats::qnorm(ci) * se_z),
+      tanh(z - stats::qnorm((1 + ci) / 2) * se_z)
+    )
+    ci_high <- switch(
+      alternative,
+      less = tanh(z + stats::qnorm(ci) * se_z),
+      greater = 1,
+      tanh(z + stats::qnorm((1 + ci) / 2) * se_z)
+    )
+  }
 
   data.frame(
-    Parameter1 = x,
-    Parameter2 = y,
+    Parameter1 = observed$Parameter1,
+    Parameter2 = observed$Parameter2,
     rho = r,
-    t = p$statistic,
-    df_error = length(var_x) - 2,
-    p = p$p,
-    CI_low = ci_vals$CI_low,
-    CI_high = ci_vals$CI_high,
+    t = observed$t,
+    df_error = observed$df_error,
+    p = observed$p,
+    CI_low = ci_low,
+    CI_high = ci_high,
     Method = method,
     stringsAsFactors = FALSE
   )

@@ -38,6 +38,18 @@
 
 ## Bug Fixes
 
+- `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
+  for biserial, tetrachoric, polychoric and polyserial correlations. The
+  intervals were usually too narrow and the p-values too small, and a biserial
+  above 1 gave `NaN` intervals. The `t`, `df_error` and p-value now test the
+  Pearson correlation of the observed variables (the point-biserial, or the
+  category codes), which is zero exactly when the corrected correlation is.
+  Biserial intervals are the point-biserial interval scaled like the estimate,
+  kept within -1 and 1; the others are Fisher-z intervals from the standard
+  error of `polycor`. Tetrachoric and polychoric correlations now need
+  `polycor`, where `psych` was enough before. The estimates and the names of
+  the output columns do not change (#181).
+
 - `cor_test()` and `correlation()` with `partial = TRUE` now test partial
   correlations with n - 2 - k degrees of freedom, where k is the number of
   covariate parameters (a factor covariate counts one per level after the
