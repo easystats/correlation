@@ -836,6 +836,23 @@ correlation <- function(
     method = method,
     keep_ordinal = keep_ordinal
   )
+  # with two variable sets, find the cleaned names of the `data2` columns
+  # (e.g., dummy-coded factors), and compute only the pairs across the sets;
+  # converting multilevel partial correlations back to r needs every pair
+  if (!is.null(data2)) {
+    vars2 <- names(.clean_data(
+      data[intersect(names(data2), names(data))],
+      include_factors = include_factors,
+      multilevel = keep_factors,
+      keep_ordinal = keep_ordinal
+    ))
+    if (!convert_back_to_r) {
+      combinations <- combinations[
+        !combinations$Parameter1 %in% vars2 &
+          combinations$Parameter2 %in% vars2,
+      ]
+    }
+  }
   data <- .clean_data(
     data,
     include_factors = include_factors,
@@ -922,12 +939,6 @@ correlation <- function(
 
   # Remove superfluous correlations when two variable sets provided
   if (!is.null(data2)) {
-    # match the cleaned names, so that dummy-coded factors in `data2` are kept
-    vars2 <- names(.clean_data(
-      data2,
-      include_factors = include_factors,
-      multilevel = multilevel
-    ))
     params <- params[!params$Parameter1 %in% vars2, ]
     params <- params[params$Parameter2 %in% vars2, ]
   }

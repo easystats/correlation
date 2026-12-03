@@ -556,6 +556,58 @@ test_that("biserial correlations accept a dichotomous factor", {
 })
 
 
+test_that("biserial correlations with data2 skip the pairs within data (#372)", {
+  set.seed(42)
+  n <- 30
+  d1 <- data.frame(var1 = rnorm(n), var2 = rnorm(n), var3 = rnorm(n))
+  d2 <- data.frame(binary = sample(0:1, n, replace = TRUE))
+  d2_factor <- data.frame(binary = factor(d2$binary))
+
+  for (m in c("biserial", "pointbiserial")) {
+    ref <- sapply(names(d1), function(v) {
+      cor_test(cbind(d1, d2), v, "binary", method = m)$rho
+    })
+
+    out <- correlation(d1, d2, method = m)
+    expect_identical(out$Parameter1, names(d1))
+    expect_identical(out$Parameter2, rep("binary", 3))
+    expect_equal(out$rho, unname(ref), tolerance = 1e-10)
+
+    out <- correlation(d1, d2_factor, method = m, include_factors = TRUE)
+    expect_identical(out$Parameter1, names(d1))
+    expect_identical(out$Parameter2, rep("binary", 3))
+    expect_equal(out$rho, unname(ref), tolerance = 1e-10)
+  }
+})
+
+
+test_that("polychoric correlations with data2 skip the pairs within data", {
+  skip_if_not_or_load_if_installed("psych")
+  skip_if_not_or_load_if_installed("polycor")
+  set.seed(42)
+  n <- 60
+  d1 <- data.frame(a = rnorm(n), b = rnorm(n))
+  d2 <- data.frame(r = ordered(sample(1:3, n, TRUE)))
+
+  # the continuous pair within `data` is not computed
+  out <- suppressWarnings(correlation(d1, d2, method = "polychoric"))
+  expect_identical(out$Parameter1, c("a", "b"))
+  expect_identical(out$Parameter2, c("r", "r"))
+  ref <- suppressWarnings(cor_test(cbind(d1, d2), "a", "r", method = "polychoric"))
+  expect_equal(out$rho[1], ref$rho, tolerance = 1e-10)
+
+  # factors in `data2` are kept, as they are in `data`
+  o1 <- data.frame(p = sample(1:3, n, TRUE), q = sample(1:4, n, TRUE))
+  o2 <- data.frame(r = sample(1:3, n, TRUE), s = factor(sample(1:3, n, TRUE)))
+  out <- suppressWarnings(correlation(o1, o2, method = "polychoric"))
+  expect_identical(out$Parameter1, c("p", "p", "q", "q"))
+  expect_identical(out$Parameter2, c("r", "s", "r", "s"))
+  all_pairs <- suppressWarnings(correlation(cbind(o1, o2), method = "polychoric"))
+  keep <- all_pairs$Parameter1 %in% names(o1) & all_pairs$Parameter2 %in% names(o2)
+  expect_equal(out$rho, all_pairs$rho[keep], tolerance = 1e-10)
+})
+
+
 test_that("biserial correlations keep the multilevel grouping factor", {
   skip_if_not_or_load_if_installed("lme4")
   # equal 0s and 1s in each group, so the multilevel adjustment keeps `am`
