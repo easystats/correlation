@@ -683,7 +683,7 @@ correlation <- function(
       )
       modelframe_current <- rez$data
       rez$params$Group <- modelframe_current$Group <- i
-      out <- rbind(out, rez$params)
+      out <- .rbind_params(out, rez$params)
       modelframe <- rbind(modelframe, modelframe_current)
     }
   } else {
@@ -727,7 +727,7 @@ correlation <- function(
         )
         modelframe_current <- rez$data
         rez$params$Group <- modelframe_current$Group <- i
-        out <- rbind(out, rez$params)
+        out <- .rbind_params(out, rez$params)
         modelframe <- rbind(modelframe, modelframe_current)
       }
     }
@@ -836,6 +836,26 @@ correlation <- function(
     method = method,
     keep_ordinal = keep_ordinal
   )
+  # with two variable sets, find the cleaned names of the `data2` columns
+  # (e.g., dummy-coded factors), and compute only the pairs across the sets;
+  # the columns are taken from `data`, after the conversions above, so that
+  # their names match those in `combinations`;
+  # converting multilevel partial correlations back to r needs every pair, and
+  # with no pair across the sets, every pair is computed and then dropped, as
+  # before, to build the empty output table
+  if (!is.null(data2)) {
+    vars2 <- names(.clean_data(
+      data[intersect(names(data2), names(data))],
+      include_factors = include_factors,
+      multilevel = keep_factors,
+      keep_ordinal = keep_ordinal
+    ))
+    across <- !combinations$Parameter1 %in% vars2 &
+      combinations$Parameter2 %in% vars2
+    if (!convert_back_to_r && any(across)) {
+      combinations <- combinations[across, ]
+    }
+  }
   data <- .clean_data(
     data,
     include_factors = include_factors,
@@ -883,25 +903,7 @@ correlation <- function(
     if (i == 1) {
       params <- result
     } else {
-      if (!all(names(result) %in% names(params))) {
-        if ("r" %in% names(params) && !"r" %in% names(result)) {
-          names(result)[names(result) %in% c("rho", "tau")] <- "r"
-        }
-        if ("r" %in% names(result) && !"r" %in% names(params)) {
-          names(params)[names(params) %in% c("rho", "tau")] <- "r"
-        }
-        if (
-          !"r" %in% names(params) && any(c("rho", "tau") %in% names(result))
-        ) {
-          names(params)[names(params) %in% c("rho", "tau")] <- "r"
-          names(result)[names(result) %in% c("rho", "tau")] <- "r"
-        }
-      }
-      # pad both sides, e.g., an `S` column from Spearman next to `t` from
-      # Pearson
-      result[names(params)[!names(params) %in% names(result)]] <- NA
-      params[names(result)[!names(result) %in% names(params)]] <- NA
-      params <- rbind(params, result)
+      params <- .rbind_params(params, result)
     }
   }
 
@@ -922,12 +924,6 @@ correlation <- function(
 
   # Remove superfluous correlations when two variable sets provided
   if (!is.null(data2)) {
-    # match the cleaned names, so that dummy-coded factors in `data2` are kept
-    vars2 <- names(.clean_data(
-      data2,
-      include_factors = include_factors,
-      multilevel = multilevel
-    ))
     params <- params[!params$Parameter1 %in% vars2, ]
     params <- params[params$Parameter2 %in% vars2, ]
   }
@@ -943,6 +939,33 @@ correlation <- function(
   }
 
   list(params = params, data = data)
+}
+
+
+# Bind the rows of two correlation tables whose columns may differ, e.g., an
+# `r` column from Pearson next to `rho` from Spearman, or an `S` column from
+# Spearman next to `t` from Pearson
+#' @keywords internal
+.rbind_params <- function(params, result) {
+  if (ncol(params) == 0L) {
+    return(rbind(params, result))
+  }
+  if (!all(names(result) %in% names(params))) {
+    if ("r" %in% names(params) && !"r" %in% names(result)) {
+      names(result)[names(result) %in% c("rho", "tau")] <- "r"
+    }
+    if ("r" %in% names(result) && !"r" %in% names(params)) {
+      names(params)[names(params) %in% c("rho", "tau")] <- "r"
+    }
+    if (!"r" %in% names(params) && any(c("rho", "tau") %in% names(result))) {
+      names(params)[names(params) %in% c("rho", "tau")] <- "r"
+      names(result)[names(result) %in% c("rho", "tau")] <- "r"
+    }
+  }
+  # pad both sides
+  result[names(params)[!names(params) %in% names(result)]] <- NA
+  params[names(result)[!names(result) %in% names(params)]] <- NA
+  rbind(params, result)
 }
 
 
