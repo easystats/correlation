@@ -29,13 +29,15 @@
 #'   obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 #'   pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 #'   frequentist partialization).
-#' @param include_factors If `TRUE`, the factors are kept and eventually
-#'   converted to numeric or used as random effects (depending of `multilevel`).
-#'   Ordered factors are converted to the ranks of their levels. If `FALSE`,
-#'   factors are removed upfront.
+#' @param include_factors Accepted for compatibility with [correlation()].
+#'   The `method` argument determines how `cor_test()` handles factors
+#'   supplied as `x` or `y`.
 #' @param partial Can be `TRUE` or `"semi"` for partial and semi-partial
 #'   correlations, respectively.
-#' @inheritParams datawizard::adjust
+#' @param multilevel If `TRUE`, adjust the variables using random intercepts
+#'   for factor covariates. If `FALSE` (default), `partial` controls adjustment
+#'   for covariates. With `multilevel = FALSE` and `partial = TRUE`, factor
+#'   covariates enter the adjustment as fixed effects.
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
 #'   These correspond to scale values of `1/sqrt(27)`, `1/3`, `1/sqrt(3)` and

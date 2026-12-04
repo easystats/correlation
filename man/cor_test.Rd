@@ -64,10 +64,9 @@ These correspond to scale values of \code{1/sqrt(27)}, \code{1/3}, \code{1/sqrt(
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}} for \code{BayesFactor} tests. For
 \code{method = "kendall"}, \code{bayesian_ci_method} must be \code{"hdi"} or \code{"eti"}.}
 
-\item{include_factors}{If \code{TRUE}, the factors are kept and eventually
-converted to numeric or used as random effects (depending of \code{multilevel}).
-Ordered factors are converted to the ranks of their levels. If \code{FALSE},
-factors are removed upfront.}
+\item{include_factors}{Accepted for compatibility with \code{\link[=correlation]{correlation()}}.
+The \code{method} argument determines how \code{cor_test()} handles factors
+supplied as \code{x} or \code{y}.}
 
 \item{partial}{Can be \code{TRUE} or \code{"semi"} for partial and semi-partial
 correlations, respectively.}
@@ -78,9 +77,10 @@ obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
-\item{multilevel}{If \code{TRUE}, the factors are included as random factors.
-Else, if \code{FALSE} (default), they are included as fixed effects in the
-simple regression model.}
+\item{multilevel}{If \code{TRUE}, adjust the variables using random intercepts
+for factor covariates. If \code{FALSE} (default), \code{partial} controls adjustment
+for covariates. With \code{multilevel = FALSE} and \code{partial = TRUE}, factor
+covariates enter the adjustment as fixed effects.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more
