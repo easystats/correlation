@@ -838,6 +838,8 @@ correlation <- function(
   )
   # with two variable sets, find the cleaned names of the `data2` columns
   # (e.g., dummy-coded factors), and compute only the pairs across the sets;
+  # the columns are taken from `data`, after the conversions above, so that
+  # their names match those in `combinations`;
   # converting multilevel partial correlations back to r needs every pair, and
   # with no pair across the sets, every pair is computed and then dropped, as
   # before, to build the empty output table
