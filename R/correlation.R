@@ -87,7 +87,10 @@
 #'
 #' - **Shepherd's Pi correlation**: Equivalent to a Spearman's rank
 #' correlation after outliers removal (by means of bootstrapped Mahalanobis
-#' distance).
+#' distance). `n_Obs` counts the complete pairs before outlier removal, and
+#' `n_Outliers` counts the pairs removed as outliers. For multilevel correlations,
+#' these counts describe the residual pairs used in the test. `n_Outliers` is
+#' `NA` for diagonal entries with `redundant = TRUE`.
 #'
 #' - **Blomqvist’s coefficient**: The Blomqvist’s coefficient (also
 #' referred to as Blomqvist's Beta or medial correlation; Blomqvist, 1950) is a
