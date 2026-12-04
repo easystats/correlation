@@ -587,7 +587,7 @@ test_that("polychoric correlations with data2 skip the pairs within data", {
   set.seed(42)
   n <- 60
   d1 <- data.frame(a = rnorm(n), b = rnorm(n))
-  d2 <- data.frame(r = ordered(sample(1:3, n, TRUE)))
+  d2 <- data.frame(r = ordered(sample.int(3, n, TRUE)))
 
   # the continuous pair within `data` is not computed
   out <- suppressWarnings(correlation(d1, d2, method = "polychoric"))
@@ -597,8 +597,8 @@ test_that("polychoric correlations with data2 skip the pairs within data", {
   expect_equal(out$rho[1], ref$rho, tolerance = 1e-10)
 
   # factors in `data2` are kept, as they are in `data`
-  o1 <- data.frame(p = sample(1:3, n, TRUE), q = sample(1:4, n, TRUE))
-  o2 <- data.frame(r = sample(1:3, n, TRUE), s = factor(sample(1:3, n, TRUE)))
+  o1 <- data.frame(p = sample.int(3, n, TRUE), q = sample.int(4, n, TRUE))
+  o2 <- data.frame(r = sample.int(3, n, TRUE), s = factor(sample.int(3, n, TRUE)))
   out <- suppressWarnings(correlation(o1, o2, method = "polychoric"))
   expect_identical(out$Parameter1, c("p", "p", "q", "q"))
   expect_identical(out$Parameter2, c("r", "s", "r", "s"))
@@ -611,7 +611,7 @@ test_that("polychoric correlations with data2 skip the pairs within data", {
 test_that("grouped data2 binds groups whose methods name the coefficient differently", {
   d <- iris
   d$g <- rep(c("numeric", "binary"), each = 75)
-  d$y <- c(iris$Petal.Length[1:75], rep(0:1, length.out = 75))
+  d$y <- c(iris$Petal.Length[1:75], rep_len(0:1, 75))
   out <- correlation(
     datawizard::data_group(d, "g"),
     select = c("Sepal.Length", "Sepal.Width"),
@@ -635,7 +635,7 @@ test_that("grouped data2 binds groups whose methods name the coefficient differe
 test_that("data2 with no pair left after cleaning gives an empty table", {
   set.seed(42)
   d1 <- data.frame(a = rnorm(30), b = rnorm(30))
-  d2 <- data.frame(f = factor(sample(1:3, 30, TRUE)))
+  d2 <- data.frame(f = factor(sample.int(3, 30, TRUE)))
   out <- correlation(d1, d2)
   expect_identical(nrow(out), 0L)
   expect_true(all(c("Parameter1", "Parameter2", "r", "p") %in% names(out)))
