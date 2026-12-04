@@ -608,6 +608,16 @@ test_that("polychoric correlations with data2 skip the pairs within data", {
 })
 
 
+test_that("data2 with no pair left after cleaning gives an empty table", {
+  set.seed(42)
+  d1 <- data.frame(a = rnorm(30), b = rnorm(30))
+  d2 <- data.frame(f = factor(sample(1:3, 30, TRUE)))
+  out <- correlation(d1, d2)
+  expect_identical(nrow(out), 0L)
+  expect_true(all(c("Parameter1", "Parameter2", "r", "p") %in% names(out)))
+})
+
+
 test_that("biserial correlations keep the multilevel grouping factor", {
   skip_if_not_or_load_if_installed("lme4")
   # equal 0s and 1s in each group, so the multilevel adjustment keeps `am`
