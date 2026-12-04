@@ -75,7 +75,7 @@ cor_text <- function(
     } else if ("S" %in% names(x)) {
       out_text <- paste0(out_text, ", S = ", insight::format_value(x$S))
     } else if ("z" %in% names(x)) {
-      out_text <- paste0(out_text, ", z = ", insight::format_value(table$z))
+      out_text <- paste0(out_text, ", z = ", insight::format_value(x$z))
     } else if ("W" %in% names(x)) {
       out_text <- paste0("W = ", insight::format_value(x$W))
     } else if ("Chi2" %in% names(x)) {
