@@ -51,9 +51,11 @@
 
 - `correlation()` with `method = "polychoric"`, `"biserial"` or
   `"pointbiserial"` now keeps an unordered factor in `data2` whenever it would
-  keep the same factor in `data`. Previously, it returned no rows for it.
-  Because more pairs are returned, the adjusted p-values of the other pairs can
-  change.
+  keep the same factor in `data`. Previously, it returned no rows for it, and
+  with polychoric it could return the correlation between that factor and
+  another `data2` variable as if it were a pair across `data` and `data2`.
+  Because the set of returned pairs changes, the adjusted p-values of the other
+  pairs can change.
 
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
