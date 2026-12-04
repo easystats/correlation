@@ -223,7 +223,10 @@ is based on a down-weight of a specified percentage of marginal observations
 deviating from the median (by default, \verb{20\%}).
 \item \strong{Shepherd's Pi correlation}: Equivalent to a Spearman's rank
 correlation after outliers removal (by means of bootstrapped Mahalanobis
-distance).
+distance). \code{n_Obs} counts the complete pairs before outlier removal, and
+\code{n_Outliers} counts the pairs removed as outliers. For multilevel correlations,
+these counts describe the residual pairs used in the test. \code{n_Outliers} is
+\code{NA} for diagonal entries with \code{redundant = TRUE}.
 \item \strong{Blomqvist’s coefficient}: The Blomqvist’s coefficient (also
 referred to as Blomqvist's Beta or medial correlation; Blomqvist, 1950) is a
 median-based non-parametric correlation that has some advantages over
