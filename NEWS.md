@@ -38,6 +38,8 @@
 
 ## Bug Fixes
 
+- `cor_text()` now formats the statistic from Kendall correlation results (#403).
+
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
   intervals were usually too narrow and the p-values too small, and a biserial
