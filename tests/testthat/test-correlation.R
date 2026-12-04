@@ -608,6 +608,30 @@ test_that("polychoric correlations with data2 skip the pairs within data", {
 })
 
 
+test_that("grouped data2 binds groups whose methods name the coefficient differently", {
+  d <- iris
+  d$g <- rep(c("numeric", "binary"), each = 75)
+  d$y <- c(iris$Petal.Length[1:75], rep(0:1, length.out = 75))
+  out <- correlation(
+    datawizard::data_group(d, "g"),
+    select = c("Sepal.Length", "Sepal.Width"),
+    select2 = "y",
+    method = "auto"
+  )
+  expect_identical(nrow(out), 4L)
+  expect_identical(
+    out$Method,
+    rep(c("Point-biserial correlation", "Pearson correlation"), each = 2)
+  )
+  binary <- d[d$g == "binary", ]
+  expect_equal(
+    out$r[1],
+    cor_test(binary, "Sepal.Length", "y", method = "auto")$rho,
+    tolerance = 1e-10
+  )
+})
+
+
 test_that("data2 with no pair left after cleaning gives an empty table", {
   set.seed(42)
   d1 <- data.frame(a = rnorm(30), b = rnorm(30))
