@@ -102,10 +102,14 @@ These correspond to scale values of \code{1/sqrt(27)}, \code{1/3}, \code{1/sqrt(
 \item{redundant}{Should the data include redundant rows (where each given
 correlation is repeated two times).}
 
-\item{include_factors}{If \code{TRUE}, the factors are kept and eventually
-converted to numeric or used as random effects (depending of \code{multilevel}).
-Ordered factors are converted to the ranks of their levels. If \code{FALSE},
-factors are removed upfront.}
+\item{include_factors}{When \code{multilevel = FALSE}, \code{TRUE} includes factors
+as variables to correlate. Factor coding depends on \code{method}. For example,
+Pearson correlations use level ranks for ordered factors. \code{FALSE} (default)
+selects numeric columns. The function retains factors for polychoric
+correlations and enables factor inclusion if the input has no numeric
+columns or has at most two columns including a factor. With
+\code{multilevel = TRUE}, factors serve as grouping variables regardless of
+\code{include_factors}.}
 
 \item{partial}{Can be \code{TRUE} or \code{"semi"} for partial and semi-partial
 correlations, respectively.}
@@ -116,9 +120,9 @@ obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
-\item{multilevel}{If \code{TRUE}, the factors are included as random factors.
-Else, if \code{FALSE} (default), they are included as fixed effects in the
-simple regression model.}
+\item{multilevel}{If \code{TRUE}, adjust the variables using random intercepts
+for factor covariates. If \code{FALSE} (default), factor handling follows
+\code{include_factors}.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more
