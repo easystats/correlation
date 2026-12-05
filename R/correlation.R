@@ -393,6 +393,7 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  .check_semi_partial(partial)
   # valid matrix checks
   if (!partial && multilevel) {
     partial <- TRUE

@@ -1,3 +1,13 @@
+test_that("correlation points semi-partial requests to cor_to_spcor", {
+  data <- iris[1:4]
+  expect_error(correlation(data, partial = "semi"), "cor_to_spcor")
+})
+
+test_that("cor_test points semi-partial requests to cor_to_spcor", {
+  data <- iris[1:4]
+  expect_error(cor_test(data, "Sepal.Length", "Sepal.Width", partial = "semi"), "cor_to_spcor")
+})
+
 test_that("cor_test frequentist", {
   expect_error(cor_test(iris, Petal.Length, Petal.Width))
 

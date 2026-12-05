@@ -69,8 +69,9 @@ converted to numeric or used as random effects (depending of \code{multilevel}).
 Ordered factors are converted to the ranks of their levels. If \code{FALSE},
 factors are removed upfront.}
 
-\item{partial}{Can be \code{TRUE} or \code{"semi"} for partial and semi-partial
-correlations, respectively.}
+\item{partial}{Set to \code{TRUE} to compute partial correlations, or \code{FALSE}
+(default). Use \code{\link[=cor_to_spcor]{cor_to_spcor()}} with a covariance matrix to obtain
+semi-partial correlation estimates.}
 
 \item{partial_bayesian}{If partial correlations under a Bayesian framework
 are needed, you will also need to set \code{partial_bayesian} to \code{TRUE} to
