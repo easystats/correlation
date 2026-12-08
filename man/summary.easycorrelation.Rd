@@ -19,13 +19,16 @@ correlation coefficient (\code{"r"}, \code{"rho"}, \code{"tau"}, ...).}
 \item{...}{Additional attributes to set on the returned matrix.}
 }
 \value{
-An \code{easycormatrix} object, a matrix with the \code{target} column.
+A data frame of class \code{easycormatrix} with a \code{Parameter} column
+for the rows and one column per variable. The cells hold the values of
+the \code{target} column.
 }
 \description{
-Reshapes the output of \code{\link[=correlation]{correlation()}} into a correlation matrix. By
-default, the matrix holds the correlation coefficient. With \code{target}, it
-holds any other column of the output, such as the p-values or the number of
-observations. The other columns are kept as attributes of the matrix.
+Reshapes the output of \code{\link[=correlation]{correlation()}} into a correlation matrix, stored as
+a data frame. By default, the matrix holds the correlation coefficient. With
+\code{target}, it holds any other column of the output, such as the p-values or
+the number of observations. The other columns are kept as attributes of the
+matrix.
 }
 \examples{
 results <- correlation(iris)

@@ -1,9 +1,10 @@
 #' Summarize correlation results as a matrix
 #'
-#' Reshapes the output of [correlation()] into a correlation matrix. By
-#' default, the matrix holds the correlation coefficient. With `target`, it
-#' holds any other column of the output, such as the p-values or the number of
-#' observations. The other columns are kept as attributes of the matrix.
+#' Reshapes the output of [correlation()] into a correlation matrix, stored as
+#' a data frame. By default, the matrix holds the correlation coefficient. With
+#' `target`, it holds any other column of the output, such as the p-values or
+#' the number of observations. The other columns are kept as attributes of the
+#' matrix.
 #'
 #' @param object An object returned by [correlation()].
 #' @param redundant Should the matrix be square, with redundant (mirrored)
@@ -13,7 +14,9 @@
 #'   correlation coefficient (`"r"`, `"rho"`, `"tau"`, ...).
 #' @param ... Additional attributes to set on the returned matrix.
 #'
-#' @return An `easycormatrix` object, a matrix with the `target` column.
+#' @return A data frame of class `easycormatrix` with a `Parameter` column
+#'   for the rows and one column per variable. The cells hold the values of
+#'   the `target` column.
 #'
 #' @examples
 #' results <- correlation(iris)
