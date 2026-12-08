@@ -38,6 +38,11 @@
 
 ## Bug Fixes
 
+- `cor_test()` and `correlation()` with `method = "polychoric"` no longer
+  add psych's default continuity correction of 0.5 to empty cells of the
+  contingency table. The estimate now matches `polycor::polychor()` on sparse
+  tables (#404).
+
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
   intervals were usually too narrow and the p-values too small, and a biserial
