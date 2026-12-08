@@ -1,6 +1,27 @@
-# target argument can be used to matrix-fy a specific column.
-# @examples
-# summary(correlation(mtcars), target = "p")
+#' Summarize correlation results as a matrix
+#'
+#' Reshapes the output of [correlation()] into a correlation matrix. By
+#' default, the matrix holds the correlation coefficient. With `target`, it
+#' holds any other column of the output, such as the p-values or the number of
+#' observations. The other columns are kept as attributes of the matrix.
+#'
+#' @param object An object returned by [correlation()].
+#' @param redundant Should the matrix be square, with redundant (mirrored)
+#'   cells filled? Ignored if `data2` was used in [correlation()].
+#' @param target Name of the column of `object` to put in the matrix, for
+#'   example `"p"`, `"CI_low"`, `"n_Obs"` or `"t"`. By default, the
+#'   correlation coefficient (`"r"`, `"rho"`, `"tau"`, ...).
+#' @param ... Additional attributes to set on the returned matrix.
+#'
+#' @return An `easycormatrix` object, a matrix with the `target` column.
+#'
+#' @examples
+#' results <- correlation(iris)
+#' summary(results)
+#'
+#' # p-values and number of observations as matrices
+#' summary(results, target = "p")
+#' summary(results, target = "n_Obs")
 #' @export
 summary.easycorrelation <- function(
   object,
