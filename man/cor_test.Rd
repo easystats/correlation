@@ -29,8 +29,10 @@ cor_test(
 }
 \arguments{
 \item{data}{A data frame. Rows with a missing value in \code{x} or \code{y} are
-dropped before the test, as in \code{\link[stats:cor.test]{stats::cor.test()}}. The \code{n_Obs} column of
-the result gives the number of complete pairs that were used.}
+dropped before the test, as in \code{\link[stats:cor.test]{stats::cor.test()}}. With \code{partial} or
+\code{multilevel}, rows with a missing value in the other columns of \code{data} are
+dropped as well, and with \code{cluster}, rows with a missing cluster value. The
+\code{n_Obs} column of the result gives the number of rows that were used.}
 
 \item{x, y}{Names of two variables present in the data.}
 
