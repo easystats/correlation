@@ -38,6 +38,11 @@
 
 ## Bug Fixes
 
+- `visualisation_recipe()` and `plot()` now honour `show_text = FALSE` for
+  correlation matrices and `show_text = "text"` or `"label"` for `cor_test()`
+  results. Both were ignored. The help documents the arguments passed through
+  `...` (#275).
+
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
   intervals were usually too narrow and the p-values too small, and a biserial
