@@ -77,10 +77,12 @@ obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
-\item{multilevel}{If \code{TRUE}, adjust the variables using random intercepts
-for factor covariates. If \code{FALSE} (default), \code{partial} controls adjustment
-for covariates. With \code{multilevel = FALSE} and \code{partial = TRUE}, factor
-covariates enter the adjustment as fixed effects.}
+\item{multilevel}{If \code{TRUE}, \code{partial} is set to \code{TRUE} and \code{x} and \code{y} are
+each adjusted for the other columns of \code{data} in a mixed model, with
+factors as random intercepts and numeric columns as fixed effects. If
+\code{FALSE} (default), \code{partial} controls adjustment for covariates. With
+\code{multilevel = FALSE} and \code{partial = TRUE}, factor covariates enter the
+adjustment as fixed effects.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more

@@ -34,10 +34,12 @@
 #'   supplied as `x` or `y`.
 #' @param partial Can be `TRUE` or `"semi"` for partial and semi-partial
 #'   correlations, respectively.
-#' @param multilevel If `TRUE`, adjust the variables using random intercepts
-#'   for factor covariates. If `FALSE` (default), `partial` controls adjustment
-#'   for covariates. With `multilevel = FALSE` and `partial = TRUE`, factor
-#'   covariates enter the adjustment as fixed effects.
+#' @param multilevel If `TRUE`, `partial` is set to `TRUE` and `x` and `y` are
+#'   each adjusted for the other columns of `data` in a mixed model, with
+#'   factors as random intercepts and numeric columns as fixed effects. If
+#'   `FALSE` (default), `partial` controls adjustment for covariates. With
+#'   `multilevel = FALSE` and `partial = TRUE`, factor covariates enter the
+#'   adjustment as fixed effects.
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
 #'   These correspond to scale values of `1/sqrt(27)`, `1/3`, `1/sqrt(3)` and

@@ -103,9 +103,11 @@ These correspond to scale values of \code{1/sqrt(27)}, \code{1/3}, \code{1/sqrt(
 correlation is repeated two times).}
 
 \item{include_factors}{When \code{multilevel = FALSE}, \code{TRUE} includes factors
-as variables to correlate. Factor coding depends on \code{method}. For example,
-Pearson correlations use level ranks for ordered factors. \code{FALSE} (default)
-selects numeric columns. The function retains factors for polychoric
+as variables to correlate. Ordered factors become their level ranks, and
+other factors become one 0/1 column per level (for example,
+\code{Species.setosa}). Polychoric and biserial correlations are the
+exceptions (biserial uses a dichotomous factor as one numeric column).
+\code{FALSE} (default) selects numeric columns. The function retains factors for polychoric
 correlations and enables factor inclusion if the input has no numeric
 columns or has at most two columns including a factor. With
 \code{multilevel = TRUE}, factors serve as grouping variables regardless of
