@@ -39,7 +39,11 @@
     method <- "Polyserial"
   } else {
     junk <- utils::capture.output({
-      r <- suppressWarnings(psych::polychoric(codes)$rho[2, 1])
+      # correct = 0: no continuity correction for empty cells, so the
+      # estimate does not depend on psych's default of 0.5 (#404)
+      r <- suppressWarnings(
+        psych::polychoric(codes, correct = 0)$rho[2, 1]
+      )
     })
     se_z <- if (uncertainty) {
       .polycor_se_z(polycor::polychor, codes[[1]], codes[[2]])
