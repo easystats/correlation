@@ -28,10 +28,11 @@
 #' @param redundant Should the data include redundant rows (where each given
 #'   correlation is repeated two times).
 #' @param verbose Toggle warnings.
-#' @param standardize_names This option can be set to `TRUE` to run
-#'   [insight::standardize_names()] on the output to get standardized column
-#'   names. This option can also be set globally by running
-#'   `options(easystats.standardize_names = TRUE)`.
+#' @param standardize_names This option can be set to `TRUE` or `"easystats"`
+#'   to run [insight::standardize_names()] on the output to get standardized
+#'   column names (for example, `r` is renamed to `Coefficient`). Use
+#'   `"broom"` to get broom-style column names. This option can also be set
+#'   globally by running `options(easystats.standardize_names = TRUE)`.
 #' @param missing How should missing values be treated? If `"keep_pairwise"`
 #'   (default) then the correlation between each pair of variables is computed
 #'   using all complete pairs of observations on those variables. If
@@ -615,8 +616,9 @@ correlation <- function(
     ))
   }
 
-  if (standardize_names) {
-    insight::standardize_names(out, ...)
+  if (!isFALSE(standardize_names)) {
+    style <- if (isTRUE(standardize_names)) "easystats" else standardize_names
+    out <- insight::standardize_names(out, style = style)
   }
   out
 }
