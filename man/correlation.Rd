@@ -156,10 +156,11 @@ of the variables partialled out. See the 'Bootstrap' section.}
 
 \item{verbose}{Toggle warnings.}
 
-\item{standardize_names}{This option can be set to \code{TRUE} to run
-\code{\link[insight:standardize_names]{insight::standardize_names()}} on the output to get standardized column
-names. This option can also be set globally by running
-\code{options(easystats.standardize_names = TRUE)}.}
+\item{standardize_names}{This option can be set to \code{TRUE} or \code{"easystats"}
+to run \code{\link[insight:standardize_names]{insight::standardize_names()}} on the output to get standardized
+column names (for example, \code{r} is renamed to \code{Coefficient}). Use
+\code{"broom"} to get broom-style column names. This option can also be set
+globally by running \code{options(easystats.standardize_names = TRUE)}.}
 
 \item{...}{Additional arguments (e.g., \code{alternative}) to be passed to
 other methods. See \code{stats::cor.test} for further details.}

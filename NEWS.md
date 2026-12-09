@@ -38,6 +38,11 @@
 
 ## Bug Fixes
 
+- `correlation(standardize_names = TRUE)` returned unchanged column names,
+  because the standardized result was discarded. It now renames the columns,
+  and `standardize_names` also accepts `"easystats"` or `"broom"` to select the
+  naming style (#221).
+
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
   intervals were usually too narrow and the p-values too small, and a biserial
