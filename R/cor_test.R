@@ -3,7 +3,12 @@
 #' This function performs a correlation test between two variables.
 #' You can easily visualize the result using [`plot()`][visualisation_recipe.easycormatrix()] (see examples [**here**](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.html#ref-examples)).
 #'
-#' @param data A data frame.
+#' @param data A data frame. Rows with a missing value in `x` or `y` are
+#'   dropped before the test, as in [stats::cor.test()]. With `partial` or
+#'   `multilevel`, rows with a missing value in the other columns of `data` are
+#'   dropped as well, and with `cluster`, rows with a missing cluster value. The
+#'   `n_Obs` column of the result gives the number of rows left after these
+#'   drops.
 #' @param x,y Names of two variables present in the data.
 #' @param ci Confidence/Credible Interval level. If `"default"`, then it is
 #'   set to `0.95` (`95%` CI).
