@@ -617,7 +617,7 @@ correlation <- function(
   }
 
   if (!isFALSE(standardize_names)) {
-    style <- if (is.character(standardize_names)) standardize_names else "easystats"
+    style <- if (isTRUE(standardize_names)) "easystats" else standardize_names
     out <- insight::standardize_names(out, style = style)
   }
   out

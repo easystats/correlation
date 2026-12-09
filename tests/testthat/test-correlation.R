@@ -643,7 +643,7 @@ test_that("correlation() standardize_names renames columns", {
   out <- correlation(cars, standardize_names = TRUE)
   expect_true("Coefficient" %in% names(out))
   expect_false("r" %in% names(out))
-  expect_identical(names(correlation(cars, standardize_names = "easystats")), names(out))
+  expect_named(correlation(cars, standardize_names = "easystats"), names(out))
   expect_true("estimate" %in% names(correlation(cars, standardize_names = "broom")))
   expect_true("r" %in% names(correlation(cars)))
 })
