@@ -39,10 +39,10 @@ sets the standard error on that scale. Can be 'fieller' (default; Fieller
 et al., 1957), 'bw' (only for Spearman) or 'none'. 'fieller' uses
 \code{sqrt(1.06 / (n - 3))} for Spearman and \code{sqrt(0.437 / (n - 4))} for
 Kendall. 'bw' uses \code{sqrt((1 + r^2 / 2) / (n - 3))}. 'none' uses
-\code{1 / sqrt(n - 3)}, the standard error for Pearson's r. For Kendall, 'bw'
-gives the same result as 'none'. Bonett and Wright (2000) claim their
-correction ('bw') performs better, though the Bishara and Hittner (2017)
-paper favours the Fieller correction. Both are generally very similar.}
+\code{1 / sqrt(n - 3)}, the standard error for Pearson's r. Bonett and Wright
+(2000) claim their correction ('bw') performs better, though the Bishara
+and Hittner (2017) paper favours the Fieller correction. Both are
+generally very similar.}
 
 \item{...}{Additional arguments (e.g., \code{alternative}) to be passed to
 other methods. See \code{stats::cor.test} for further details.}
