@@ -32,7 +32,8 @@ cor_test(
 dropped before the test, as in \code{\link[stats:cor.test]{stats::cor.test()}}. With \code{partial} or
 \code{multilevel}, rows with a missing value in the other columns of \code{data} are
 dropped as well, and with \code{cluster}, rows with a missing cluster value. The
-\code{n_Obs} column of the result gives the number of rows that were used.}
+\code{n_Obs} column of the result gives the number of rows left after these
+drops.}
 
 \item{x, y}{Names of two variables present in the data.}
 

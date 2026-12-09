@@ -7,7 +7,8 @@
 #'   dropped before the test, as in [stats::cor.test()]. With `partial` or
 #'   `multilevel`, rows with a missing value in the other columns of `data` are
 #'   dropped as well, and with `cluster`, rows with a missing cluster value. The
-#'   `n_Obs` column of the result gives the number of rows that were used.
+#'   `n_Obs` column of the result gives the number of rows left after these
+#'   drops.
 #' @param x,y Names of two variables present in the data.
 #' @param ci Confidence/Credible Interval level. If `"default"`, then it is
 #'   set to `0.95` (`95%` CI).
