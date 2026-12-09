@@ -20,8 +20,10 @@ correlation coefficient (\code{"r"}, \code{"rho"}, \code{"tau"}, ...).}
 }
 \value{
 A data frame of class \code{easycormatrix} with a \code{Parameter} column
-for the rows and one column per variable. The cells hold the values of
-the \code{target} column.
+naming the rows (and a \code{Group} column for grouped results) and one
+column for each variable in the matrix. Unless \code{redundant = TRUE}, only
+one triangle is kept, so the first variable has no column and the last
+has no row. The cells hold the values of the \code{target} column.
 }
 \description{
 Reshapes the output of \code{\link[=correlation]{correlation()}} into a correlation matrix, stored as

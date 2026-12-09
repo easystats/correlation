@@ -15,8 +15,10 @@
 #' @param ... Additional attributes to set on the returned matrix.
 #'
 #' @return A data frame of class `easycormatrix` with a `Parameter` column
-#'   for the rows and one column per variable. The cells hold the values of
-#'   the `target` column.
+#'   naming the rows (and a `Group` column for grouped results) and one
+#'   column for each variable in the matrix. Unless `redundant = TRUE`, only
+#'   one triangle is kept, so the first variable has no column and the last
+#'   has no row. The cells hold the values of the `target` column.
 #'
 #' @examples
 #' results <- correlation(iris)
