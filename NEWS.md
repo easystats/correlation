@@ -18,7 +18,9 @@
 ## Changes
 
 - The help page of `display()` now lists the usage of the `easycorrelation`
-  method (#252).
+  method. `cor_lower()`, `cor_smooth()`, `cor_sort()`, `cor_text()`, and
+  `visualisation_recipe()` for correlation matrices now document their return
+  value (#252).
 
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
