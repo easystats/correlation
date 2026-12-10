@@ -2,6 +2,12 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` accept `ci = NULL` for all frequentist
+  methods. The output then has no `CI`, `CI_low`, and `CI_high` columns, and
+  `print()`, `summary()`, `as.matrix()`, and `cor_to_pcor()` work without
+  them. Bayesian correlations require a credible level and raise an error
+  (easystats/easystats#328).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian

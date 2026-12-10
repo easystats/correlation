@@ -6,7 +6,8 @@
 #' @param data A data frame.
 #' @param x,y Names of two variables present in the data.
 #' @param ci Confidence/Credible Interval level. If `"default"`, then it is
-#'   set to `0.95` (`95%` CI).
+#'   set to `0.95` (`95%` CI). If `NULL`, no intervals are returned (not
+#'   available for Bayesian correlations).
 #' @param method A character string indicating which correlation coefficient is
 #'   to be used for the test. One of `"pearson"` (default), `"kendall"`,
 #'   `"spearman"` (but see also the `ranktransform` argument), `"biserial"`,
@@ -192,8 +193,17 @@ cor_test <- function(
     )
   }
 
-  if (ci == "default") {
+  # `ci = NULL` skips the confidence intervals. The methods still run with the
+  # default level, because their tests share the computation. The interval
+  # columns are dropped from the output at the end.
+  skip_ci <- is.null(ci)
+  if (skip_ci || identical(ci, "default")) {
     ci <- 0.95
+  }
+  if (skip_ci && (bayesian || partial_bayesian)) {
+    insight::format_error(
+      "`ci = NULL` is not supported for Bayesian correlations. Set `ci` to a credible level."
+    )
   }
   if (!partial && (partial_bayesian || multilevel)) {
     partial <- TRUE
@@ -495,10 +505,14 @@ cor_test <- function(
 
   # Number of observations and CI
   out$n_Obs <- n_obs
-  out$CI <- ci
+  if (skip_ci) {
+    out[c("CI", "CI_low", "CI_high")] <- NULL
+  } else {
+    out$CI <- ci
+  }
 
   # Reorder columns
-  if ("CI_low" %in% names(out)) {
+  if (!skip_ci && "CI_low" %in% names(out)) {
     col_order <- c(
       "Parameter1",
       "Parameter2",
@@ -521,7 +535,7 @@ cor_test <- function(
   attr(out, "coefficient_name") <- c("rho", "r", "tau", "Dxy")[
     c("rho", "r", "tau", "Dxy") %in% names(out)
   ][1]
-  attr(out, "ci") <- ci
+  attr(out, "ci") <- if (skip_ci) NULL else ci
   attr(out, "data") <- data
   if (bootstrap && !invalid) {
     attributes(out) <- c(attributes(out), bootstrap_attributes)
