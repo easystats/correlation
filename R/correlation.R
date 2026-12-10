@@ -87,7 +87,11 @@
 #'
 #' - **Shepherd's Pi correlation**: Equivalent to a Spearman's rank
 #' correlation after outliers removal (by means of bootstrapped Mahalanobis
-#' distance).
+#' distance). `n_Obs` counts the complete pairs before outlier removal, and
+#' `n_Outliers` counts the pairs removed as outliers. For multilevel
+#' correlations, these counts describe the residual pairs of the partial
+#' correlation step. `n_Outliers` is `NA` for diagonal entries with
+#' `redundant = TRUE`.
 #'
 #' - **Blomqvist’s coefficient**: The Blomqvist’s coefficient (also
 #' referred to as Blomqvist's Beta or medial correlation; Blomqvist, 1950) is a
@@ -274,7 +278,9 @@
 #' `table` methods. Under bootstrap (`bootstrap = TRUE` or `cluster`), the
 #' object has an `SE` column and the attributes `ci_method` (`"bootstrap"` or
 #' `"cluster-bootstrap"`) and `iterations` (the number of replicates requested
-#' for each pair); the per-pair replicates are not kept.
+#' for each pair); the per-pair replicates are not kept. With
+#' `method = "shepherd"`, the object has an `n_Outliers` column, the number of
+#' pairs removed as outliers.
 #'
 #' \subsection{Multiple tests correction}{
 #' The `p_adjust` argument can be used to adjust p-values for multiple

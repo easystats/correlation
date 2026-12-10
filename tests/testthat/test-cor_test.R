@@ -347,6 +347,46 @@ test_that("cor_test shepherd", {
     bayesian = TRUE
   )
   expect_equal(out2$rho, 0.9429992, tolerance = 0.01)
+  expect_identical(out2$n_Outliers, out$n_Outliers)
+})
+
+
+test_that("Shepherd's Pi reports the number of outliers for each pair", {
+  data <- expand.grid(x = -2:2, y = -2:2, z = -2:2)
+  data <- rbind(data, data.frame(x = 25, y = 0, z = 0))
+  data$x[c(2, 77)] <- NA
+  inliers <- data[-nrow(data), ]
+
+  set.seed(183)
+  out <- cor_test(data, "x", "y", method = "shepherd")
+  expect_identical(out$n_Outliers, 1L)
+  expect_identical(out$n_Obs, 124L)
+  expect_equal(
+    out$rho,
+    stats::cor(inliers$x, inliers$y, use = "complete.obs", method = "spearman"),
+    tolerance = 1e-12
+  )
+
+  set.seed(183)
+  pairs <- correlation(data, method = "shepherd", redundant = TRUE)
+  expect_identical(
+    pairs$n_Outliers,
+    c(NA_integer_, 1L, 1L, 1L, NA_integer_, 0L, 1L, 0L, NA_integer_)
+  )
+})
+
+
+test_that("multilevel Shepherd's Pi preserves the outlier count", {
+  skip_if_not_or_load_if_installed("lme4")
+  data <- iris[c("Sepal.Length", "Petal.Length", "Species")]
+
+  set.seed(183)
+  partial <- correlation(data, method = "shepherd", multilevel = TRUE, partial = TRUE)
+  set.seed(183)
+  out <- correlation(data, method = "shepherd", multilevel = TRUE)
+
+  expect_true(any(out$n_Outliers > 0L))
+  expect_identical(out$n_Outliers, partial$n_Outliers)
 })
 
 

@@ -167,16 +167,24 @@ test_that("cor_test percentage", {
 })
 
 
-test_that("cor_test shepherd", {
+test_that("Shepherd's Pi screens only complete pairs", {
   skip_if_not_or_load_if_installed("ggplot2")
 
+  data <- ggplot2::msleep[c("brainwt", "sleep_rem")]
+  complete_data <- stats::na.omit(data)
   set.seed(333)
-  expect_error(cor_test(
-    ggplot2::msleep,
+  out <- cor_test(data, "brainwt", "sleep_rem", method = "shepherd")
+  set.seed(333)
+  complete_out <- cor_test(
+    complete_data,
     "brainwt",
     "sleep_rem",
     method = "shepherd"
-  ))
+  )
+
+  expect_identical(out$rho, complete_out$rho)
+  expect_identical(out$n_Outliers, complete_out$n_Outliers)
+  expect_identical(out$n_Obs, nrow(complete_data))
 })
 
 

@@ -169,7 +169,9 @@ A correlation object that can be displayed using the \code{print}, \code{summary
 \code{table} methods. Under bootstrap (\code{bootstrap = TRUE} or \code{cluster}), the
 object has an \code{SE} column and the attributes \code{ci_method} (\code{"bootstrap"} or
 \code{"cluster-bootstrap"}) and \code{iterations} (the number of replicates requested
-for each pair); the per-pair replicates are not kept.
+for each pair); the per-pair replicates are not kept. With
+\code{method = "shepherd"}, the object has an \code{n_Outliers} column, the number of
+pairs removed as outliers.
 
 \subsection{Multiple tests correction}{
 The \code{p_adjust} argument can be used to adjust p-values for multiple
@@ -223,7 +225,11 @@ is based on a down-weight of a specified percentage of marginal observations
 deviating from the median (by default, \verb{20\%}).
 \item \strong{Shepherd's Pi correlation}: Equivalent to a Spearman's rank
 correlation after outliers removal (by means of bootstrapped Mahalanobis
-distance).
+distance). \code{n_Obs} counts the complete pairs before outlier removal, and
+\code{n_Outliers} counts the pairs removed as outliers. For multilevel
+correlations, these counts describe the residual pairs of the partial
+correlation step. \code{n_Outliers} is \code{NA} for diagonal entries with
+\code{redundant = TRUE}.
 \item \strong{Blomqvist’s coefficient}: The Blomqvist’s coefficient (also
 referred to as Blomqvist's Beta or medial correlation; Blomqvist, 1950) is a
 median-based non-parametric correlation that has some advantages over
