@@ -689,7 +689,7 @@ correlation <- function(
   } else {
     if (inherits(data2, "grouped_df")) {
       groups2 <- setdiff(colnames(attributes(data2)$groups), ".rows")
-      if (!all.equal(groups, groups2)) {
+      if (!isTRUE(all.equal(groups, groups2))) {
         insight::format_error(
           "'data2' should have the same grouping characteristics as data."
         )
