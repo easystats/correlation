@@ -417,3 +417,28 @@ test_that("cor_test 2 valid observations", {
   )))
   expect_true(is.na(out$r))
 })
+
+test_that("Bayesian output has a ci_method attribute (#242)", {
+  skip_if_not_or_load_if_installed("BayesFactor")
+
+  set.seed(123)
+  out <- correlation(
+    mtcars,
+    select = c("wt", "mpg"),
+    bayesian = TRUE,
+    bayesian_ci_method = "eti"
+  )
+  expect_identical(attributes(out)$ci_method, "ETI")
+  out <- cor_test(mtcars, "wt", "mpg", bayesian = TRUE)
+  expect_identical(attributes(out)$ci_method, "HDI")
+  out <- cor_test(
+    mtcars,
+    "wt",
+    "mpg",
+    bayesian = TRUE,
+    method = "kendall",
+    bayesian_ci_method = "eti"
+  )
+  expect_identical(attributes(out)$ci_method, "ETI")
+  expect_null(attributes(correlation(mtcars, select = c("wt", "mpg")))$ci_method)
+})

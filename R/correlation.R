@@ -581,6 +581,13 @@ correlation <- function(
     )
   )
 
+  if (bayesian) {
+    attr(out, "ci_method") <- .bayesian_ci_method_label(
+      method,
+      bayesian_ci_method
+    )
+  }
+
   # bootstrap attributes: `params <- result` above carried the first pair's
   # `ci_method`, `iterations` (kept), and `bootstrap_replicates` into `out`;
   # overwrite the first two with the whole-table values (`iterations` is the

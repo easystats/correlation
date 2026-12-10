@@ -523,6 +523,12 @@ cor_test <- function(
   ][1]
   attr(out, "ci") <- ci
   attr(out, "data") <- data
+  if (bayesian) {
+    attr(out, "ci_method") <- .bayesian_ci_method_label(
+      method,
+      bayesian_ci_method
+    )
+  }
   if (bootstrap && !invalid) {
     attributes(out) <- c(attributes(out), bootstrap_attributes)
   }
