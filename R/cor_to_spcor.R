@@ -80,25 +80,20 @@ cor_to_spcor.easycorrelation <- function(
 }
 
 
-# Test statistic, p-values, and confidence intervals of semi-partial
-# correlations. With `k` variables, `k - 2` variables are controlled for, so
-# the t-test has `n - k` degrees of freedom (Kim, 2015, `ppcor::spcor.test()`).
-# The Fisher z interval uses `n - (k - 2)` as the sample size. It is an
-# approximation, because the sampling variance of a semi-partial correlation
-# is not exactly the one of a partial correlation.
+# Test statistic and p-values of semi-partial correlations. The null
+# hypothesis sr = 0 is equivalent to pr = 0 and to a zero regression
+# coefficient, so the exact test is the t-test of the partial correlation `pcor`
+# with n - k degrees of freedom, where k is the number of variables. No
+# confidence interval is returned, because no standard interval exists for a
+# semi-partial correlation from summary statistics.
 #' @keywords internal
-.spcor_stats <- function(r, n, ci = 0.95) {
-  k <- ncol(r)
-  dof <- n - k
-  tstat <- r * sqrt(dof / (1 - r^2))
-  p <- 2 * stats::pt(abs(tstat), df = dof, lower.tail = FALSE)
-  ci_vals <- cor_to_ci(r, n = n - (k - 2), ci = ci)
+.spcor_stats <- function(pcor, n) {
+  dof <- n - ncol(pcor)
+  tstat <- pcor * sqrt(dof / (1 - pcor^2))
   list(
     statistic = tstat,
     df = dof,
-    p = p,
-    CI_low = ci_vals$CI_low,
-    CI_high = ci_vals$CI_high
+    p = 2 * stats::pt(abs(tstat), df = dof, lower.tail = FALSE)
   )
 }
 
@@ -123,16 +118,13 @@ cor_to_spcor.easycorrelation <- function(
   tol = .Machine$double.eps^(2 / 3)
 ) {
   .check_spcor_pearson(cor$Method)
-  r <- .cor_to_spcor(
-    .get_cor(summary(cor, redundant = TRUE), cov = NULL),
-    cov = cov,
-    tol = tol
-  )
+  cormat <- .get_cor(summary(cor, redundant = TRUE), cov = NULL)
+  r <- .cor_to_spcor(cormat, cov = cov, tol = tol)
 
   # Extract info
   p_adjust <- attributes(cor)$p_adjust
   number_obs <- as.matrix(attributes(summary(cor, redundant = TRUE))$n_Obs[-1])
-  stats <- .spcor_stats(r, n = number_obs, ci = attributes(cor)$ci)
+  stats <- .spcor_stats(.cor_to_pcor(cormat), n = number_obs)
 
   # Replace
   newdata <- data.frame()
@@ -143,8 +135,8 @@ cor_to_spcor.easycorrelation <- function(
       newdata,
       data.frame(
         r = r[row_index, col_index],
-        CI_low = stats$CI_low[row_index, col_index],
-        CI_high = stats$CI_high[row_index, col_index],
+        CI_low = NA_real_,
+        CI_high = NA_real_,
         t = stats$statistic[row_index, col_index],
         df_error = stats$df[row_index, col_index],
         p = stats$p[row_index, col_index],
@@ -181,12 +173,13 @@ cor_to_spcor.easycorrelation <- function(
       "Use `summary(x, redundant = TRUE)` to convert a correlation matrix."
     )
   }
-  r <- .cor_to_spcor(.get_cor(cor, cov = NULL), cov = cov, tol = tol)
+  cormat <- .get_cor(cor, cov = NULL)
+  r <- .cor_to_spcor(cormat, cov = cov, tol = tol)
 
   # Extract info
   p_adjust <- attributes(cor)$p_adjust
   number_obs <- as.matrix(attributes(cor)$n_Obs[-1])
-  stats <- .spcor_stats(r, n = number_obs, ci = attributes(cor)$ci)
+  stats <- .spcor_stats(.cor_to_pcor(cormat), n = number_obs)
 
   r <- cbind(data.frame(Parameter = row.names(r)), r)
   row.names(r) <- NULL
@@ -210,8 +203,8 @@ cor_to_spcor.easycorrelation <- function(
   attributes(cor)$p[-1] <- stats$p
   attributes(cor)$t[-1] <- stats$statistic
   attributes(cor)$df_error[-1] <- stats$df
-  attributes(cor)$CI_low[-1] <- stats$CI_low
-  attributes(cor)$CI_high[-1] <- stats$CI_high
+  attributes(cor)$CI_low[-1] <- NA_real_
+  attributes(cor)$CI_high[-1] <- NA_real_
 
   attributes(r) <- attributes(cor)
   r

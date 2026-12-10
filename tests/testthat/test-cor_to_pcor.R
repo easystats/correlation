@@ -71,6 +71,8 @@ test_that("cor_to_spcor methods match ppcor", {
   n <- nrow(d)
   k <- ncol(d)
   ref <- ppcor::spcor(d)
+  # sr = 0 is tested like pr = 0 and like the regression coefficient
+  pref <- ppcor::pcor(d)
 
   # matrix
   expect_equal(
@@ -91,12 +93,12 @@ test_that("cor_to_spcor methods match ppcor", {
   off <- !diag(k)
   expect_equal(
     unname(as.matrix(attributes(out)$p[-1])[off]),
-    unname(ref$p.value[off]),
+    unname(pref$p.value[off]),
     tolerance = 1e-6
   )
   expect_equal(
     unname(as.matrix(attributes(out)$t[-1])[off]),
-    unname(ref$statistic[off]),
+    unname(pref$statistic[off]),
     tolerance = 1e-6
   )
 
@@ -105,15 +107,20 @@ test_that("cor_to_spcor methods match ppcor", {
   expect_s3_class(out, "easycorrelation")
   idx <- cbind(match(out$Parameter1, names(d)), match(out$Parameter2, names(d)))
   expect_equal(out$r, unname(ref$estimate[idx]), tolerance = 1e-8)
-  expect_equal(out$p, unname(ref$p.value[idx]), tolerance = 1e-6)
-  expect_equal(out$t, unname(ref$statistic[idx]), tolerance = 1e-6)
+  expect_equal(out$p, unname(pref$p.value[idx]), tolerance = 1e-6)
+  expect_equal(out$t, unname(pref$statistic[idx]), tolerance = 1e-6)
   expect_equal(out$df_error, rep(n - k, nrow(out)))
 
-  # single pair against ppcor::spcor.test(): y is residualized on z
-  sp <- ppcor::spcor.test(d$mpg, d$wt, d[c("hp", "disp")])
+  # single pair against the t-test of the regression coefficient
   row <- out[out$Parameter1 == "mpg" & out$Parameter2 == "wt", ]
-  expect_equal(row$r, sp$estimate, tolerance = 1e-8)
-  expect_equal(row$p, sp$p.value, tolerance = 1e-6)
+  coefs <- summary(lm(mpg ~ wt + hp + disp, data = d))$coefficients["wt", ]
+  expect_equal(row$t, unname(coefs["t value"]), tolerance = 1e-6)
+  expect_equal(row$p, unname(coefs["Pr(>|t|)"]), tolerance = 1e-6)
+  expect_equal(row$r, ppcor::spcor.test(d$mpg, d$wt, d[3:4])$estimate)
+
+  # no confidence intervals
+  expect_true(all(is.na(out$CI_low)))
+  expect_true(all(is.na(out$CI_high)))
 
   # errors
   expect_error(cor_to_spcor(x), "Covariance matrix")

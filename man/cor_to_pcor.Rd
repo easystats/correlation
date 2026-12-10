@@ -23,8 +23,11 @@ correlation matrix.}
 
 \item{cov}{A covariance matrix (or a vector of the SD of the variables).
 Required for semi-partial correlations. For \code{correlation()} outputs, the
-SDs are used to compute the semi-partial correlations, and the confidence
-intervals, test statistics, and p-values are updated (Pearson only).}
+SDs are used to compute the semi-partial correlations (Pearson only). The
+p-values test whether the semi-partial correlation is zero, which is
+equivalent to testing the partial correlation or the regression
+coefficient. No confidence intervals are returned for semi-partial
+correlations.}
 }
 \value{
 The (semi) partial correlation matrix.
