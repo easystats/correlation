@@ -638,3 +638,18 @@ test_that("full Bayesian partial correlations use partial_bayesian (#301)", {
   expect_equal(out$rho[1], ref$rho, tolerance = 1e-8)
   expect_true(attributes(out)$partial)
 })
+
+test_that("correlation() names the dropped columns with fewer than two numeric columns", {
+  expect_error(
+    correlation(data.frame(x = 1:10, g = letters[1:10])),
+    "At least two numeric variables.*`g` [(]character[)].*include_factors"
+  )
+  expect_error(
+    correlation(data.frame(x = as.Date("2020-01-01") + 0:9, y = 1:10)),
+    "`x` [(]Date[)]"
+  )
+  expect_error(
+    correlation(data.frame(x = 1:10)),
+    "At least two numeric variables"
+  )
+})
