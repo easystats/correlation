@@ -147,6 +147,11 @@ cor_to_spcor.easycorrelation <- function(
     )
   }
 
+  # no confidence intervals when `ci = NULL`
+  if (is.null(attr(cor, "ci", exact = TRUE))) {
+    newdata[c("CI_low", "CI_high")] <- NULL
+  }
+
   # Format
   newdata <- cbind(cor[1:2], newdata)
   cor <- cor[, seq_len(ncol(newdata))]

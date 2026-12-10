@@ -129,3 +129,21 @@ test_that("cor_to_spcor methods match ppcor", {
     "Pearson"
   )
 })
+
+test_that("cor_to_spcor works on easycorrelation without CI columns", {
+  skip_if_not_installed("ppcor")
+
+  d <- mtcars[c("mpg", "wt", "hp", "disp")]
+  sds <- sapply(d, sd)
+  x <- correlation(d)
+  with_ci <- cor_to_spcor(x, cov = sds)
+
+  x$CI_low <- NULL
+  x$CI_high <- NULL
+  attr(x, "ci") <- NULL
+  out <- cor_to_spcor(x, cov = sds)
+  expect_s3_class(out, "easycorrelation")
+  expect_false(any(c("CI_low", "CI_high") %in% names(out)))
+  expect_equal(out$r, with_ci$r)
+  expect_equal(out$p, with_ci$p)
+})
