@@ -13,6 +13,12 @@
 #' @param tol The minimum eigenvalue to be considered as acceptable.
 #' @param ... Other arguments to be passed to or from other functions.
 #'
+#' @return An object of the same class as `x` (an `easycorrelation` data
+#'   frame or a correlation matrix). If `x` is positive definite, it is returned
+#'   unchanged. Otherwise, the correlation coefficients are replaced by the
+#'   smoothed values, the inferential statistics (*p*-values, confidence
+#'   intervals, etc.) are removed, and the attribute `smoothed` is set to `TRUE`.
+#'
 #' @examplesIf requireNamespace("psych", quietly = TRUE)
 #' set.seed(123)
 #' data <- as.matrix(mtcars)

@@ -67,6 +67,7 @@ display.easycormatrix <- function(
 }
 
 
+#' @rdname display.easycormatrix
 #' @export
 display.easycorrelation <- function(
   object,

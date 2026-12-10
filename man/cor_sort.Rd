@@ -32,6 +32,11 @@ the \emph{Undefined correlations} section below.}
 
 \item{...}{Other arguments to be passed to or from other functions.}
 }
+\value{
+An object of the same class as \code{x} (a matrix, an \code{easycormatrix}, or
+an \code{easycorrelation} data frame) with the variables reordered by
+hierarchical clustering. The values and attributes of \code{x} are kept.
+}
 \description{
 Sort a correlation matrix based on \code{\link[=hclust]{hclust()}}.
 }
