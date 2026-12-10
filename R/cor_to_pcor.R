@@ -126,7 +126,7 @@ pcor_to_cor.easycorrelation <- function(
 
   # Get Statistics
   p <- cor_to_p(r, n = number_obs, method = "pearson")
-  ci_vals <- cor_to_ci(r, n = number_obs, ci = attributes(cor)$ci)
+  ci_vals <- .cor_to_ci_or_na(r, n = number_obs, ci = attr(cor, "ci", exact = TRUE))
 
   # Replace
   newdata <- data.frame()
@@ -147,6 +147,11 @@ pcor_to_cor.easycorrelation <- function(
         stringsAsFactors = FALSE
       )
     )
+  }
+
+  # no confidence intervals when `ci = NULL`
+  if (is.null(attr(cor, "ci", exact = TRUE))) {
+    newdata[c("CI_low", "CI_high")] <- NULL
   }
 
   # Fix for spearman
@@ -172,6 +177,16 @@ pcor_to_cor.easycorrelation <- function(
   attributes(cor)$p_adjust <- p_adjust
 
   cor
+}
+
+
+# Fisher z CI, or NA with `ci = NULL`
+#' @keywords internal
+.cor_to_ci_or_na <- function(r, n, ci) {
+  if (is.null(ci)) {
+    return(list(CI_low = r * NA_real_, CI_high = r * NA_real_))
+  }
+  cor_to_ci(r, n = n, ci = ci)
 }
 
 
@@ -204,13 +219,13 @@ pcor_to_cor.easycorrelation <- function(
   r <- .pcor_to_cor(pcor, tol = tol)[index]
   n <- params$n_Obs
   p <- cor_to_p(r, n = n, method = "pearson")
-  ci_vals <- cor_to_ci(r, n = n, ci = ci)
+  ci_vals <- .cor_to_ci_or_na(r, n = n, ci = ci)
 
   out <- data.frame(
     Parameter1 = params$Parameter1,
     Parameter2 = params$Parameter2,
     r = r,
-    CI = ci,
+    CI = c(ci, NA)[1],
     CI_low = ci_vals$CI_low,
     CI_high = ci_vals$CI_high,
     t = p$statistic,
@@ -220,6 +235,9 @@ pcor_to_cor.easycorrelation <- function(
     n_Obs = n,
     stringsAsFactors = FALSE
   )
+  if (is.null(ci)) {
+    out[c("CI", "CI_low", "CI_high")] <- NULL
+  }
   names(out)[names(out) == "r"] <- coefficient_name
   attr(out, "coefficient_name") <- coefficient_name
   out
@@ -248,7 +266,8 @@ pcor_to_cor.easycorrelation <- function(
   number_obs <- as.matrix(attributes(cor)$n_Obs[-1])
 
   p <- cor_to_p(r, n = number_obs, method = "pearson")
-  ci_vals <- cor_to_ci(r, n = number_obs, ci = attributes(cor)$ci)
+  no_ci <- is.null(attr(cor, "ci", exact = TRUE))
+  ci_vals <- .cor_to_ci_or_na(r, n = number_obs, ci = attr(cor, "ci", exact = TRUE))
   r <- cbind(data.frame(Parameter = row.names(r)), r)
   row.names(r) <- NULL
 
@@ -270,8 +289,10 @@ pcor_to_cor.easycorrelation <- function(
   attributes(cor)$pd <- attributes(cor)$BF <- NULL
   attributes(cor)$p[-1] <- p$p
   attributes(cor)$t[-1] <- p$statistic
-  attributes(cor)$CI_low[-1] <- ci_vals$CI_low
-  attributes(cor)$CI_high[-1] <- ci_vals$CI_high
+  if (!no_ci) {
+    attributes(cor)$CI_low[-1] <- ci_vals$CI_low
+    attributes(cor)$CI_high[-1] <- ci_vals$CI_high
+  }
 
   attributes(r) <- attributes(cor)
   r

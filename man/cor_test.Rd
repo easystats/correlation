@@ -49,7 +49,8 @@ Bayesian correlations always use Pearson. See below the \strong{details} section
 for a description of these indices.}
 
 \item{ci}{Confidence/Credible Interval level. If \code{"default"}, then it is
-set to \code{0.95} (\verb{95\%} CI).}
+set to \code{0.95} (\verb{95\%} CI). If \code{NULL}, no intervals are returned (not
+available for Bayesian correlations).}
 
 \item{bayesian}{If \code{TRUE}, will run the correlations under a Bayesian
 framework.}
