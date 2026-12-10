@@ -38,6 +38,10 @@
 
 ## Bug Fixes
 
+- `correlation()` stops with an informative error when fewer than two numeric
+  columns remain, instead of failing with `object 'params' not found`. The
+  message names the dropped columns and their classes (#420).
+
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
   intervals were usually too narrow and the p-values too small, and a biserial

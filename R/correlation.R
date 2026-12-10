@@ -836,6 +836,9 @@ correlation <- function(
     method = method,
     keep_ordinal = keep_ordinal
   )
+  if (nrow(combinations) == 0L) {
+    .stop_no_pairs(data, include_factors = include_factors)
+  }
   data <- .clean_data(
     data,
     include_factors = include_factors,
