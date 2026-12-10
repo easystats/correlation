@@ -17,6 +17,12 @@
 
 ## Changes
 
+- `cor_to_spcor()` gains methods for `correlation()` output and its
+  `summary()`, like `cor_to_pcor()`. The semi-partial correlations are
+  returned with updated test statistics, p-values, and confidence intervals.
+  The SDs of the variables must be passed via `cov`. Only Pearson
+  correlations are supported (#21).
+
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
   2018), instead of a Bayesian Pearson correlation of the raw data (#224).

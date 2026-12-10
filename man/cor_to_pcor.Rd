@@ -22,7 +22,9 @@ correlation matrix.}
 correlation matrix.}
 
 \item{cov}{A covariance matrix (or a vector of the SD of the variables).
-Required for semi-partial correlations.}
+Required for semi-partial correlations. For \code{correlation()} outputs, the
+SDs are used to compute the semi-partial correlations, and the confidence
+intervals, test statistics, and p-values are updated (Pearson only).}
 }
 \value{
 The (semi) partial correlation matrix.
@@ -52,6 +54,10 @@ cor <- cor(iris[1:4])
 # Partialize
 cor_to_pcor(cor)
 cor_to_spcor(cor, cov = sapply(iris[1:4], sd))
+
+# Semi-partial correlations of a correlation() output, with p-values
+x <- correlation(iris[1:4])
+cor_to_spcor(x, cov = sapply(iris[1:4], sd))
 
 # Inverse
 round(pcor_to_cor(cor_to_pcor(cor)) - cor, 2) # Should be 0
