@@ -17,6 +17,9 @@
 
 ## Changes
 
+- The help page of `display()` now lists the usage of the `easycorrelation`
+  method (#252).
+
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
   2018), instead of a Bayesian Pearson correlation of the raw data (#224).

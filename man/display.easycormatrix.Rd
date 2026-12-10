@@ -2,6 +2,7 @@
 % Please edit documentation in R/display.R, R/methods_print.R
 \name{display.easycormatrix}
 \alias{display.easycormatrix}
+\alias{display.easycorrelation}
 \alias{print_md.easycorrelation}
 \alias{print_html.easycorrelation}
 \alias{print_md.easycormatrix}
@@ -15,6 +16,15 @@
   p_digits = 3,
   stars = TRUE,
   include_significance = NULL,
+  ...
+)
+
+\method{display}{easycorrelation}(
+  object,
+  format = "markdown",
+  digits = 2,
+  p_digits = 3,
+  stars = TRUE,
   ...
 )
 
