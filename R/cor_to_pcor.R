@@ -113,6 +113,8 @@ pcor_to_cor.easycorrelation <- function(
   cor = NULL,
   tol = .Machine$double.eps^(2 / 3)
 ) {
+  # a partial correlation controls for all other variables
+  n_cov <- if (is.null(cor)) 0L else NA_integer_
   if (is.null(cor)) {
     r <- .pcor_to_cor(.get_cor(summary(pcor, redundant = TRUE), cov = NULL))
     cor <- pcor
@@ -125,8 +127,10 @@ pcor_to_cor.easycorrelation <- function(
   number_obs <- as.matrix(attributes(summary(cor, redundant = TRUE))$n_Obs[-1])
 
   # Get Statistics
-  p <- cor_to_p(r, n = number_obs, method = "pearson")
-  ci_vals <- cor_to_ci(r, n = number_obs, ci = attributes(cor)$ci)
+  if (is.na(n_cov)) {
+    n_cov <- ncol(r) - 2L
+  }
+  stats <- .pcor_stats(r, n = number_obs, n_cov = n_cov, ci = attributes(cor)$ci)
 
   # Replace
   newdata <- data.frame()
@@ -137,11 +141,11 @@ pcor_to_cor.easycorrelation <- function(
       newdata,
       data.frame(
         r = r[row_index, col_index],
-        CI_low = ci_vals$CI_low[row_index, col_index],
-        CI_high = ci_vals$CI_high[row_index, col_index],
-        t = p$statistic[row_index, col_index],
-        df_error = number_obs[row_index, col_index] - 2,
-        p = p$p[row_index, col_index],
+        CI_low = stats$CI_low[row_index, col_index],
+        CI_high = stats$CI_high[row_index, col_index],
+        t = stats$statistic[row_index, col_index],
+        df_error = stats$df[row_index, col_index],
+        p = stats$p[row_index, col_index],
         Method = "Pearson",
         n_Obs = number_obs[row_index, col_index],
         stringsAsFactors = FALSE
@@ -172,6 +176,25 @@ pcor_to_cor.easycorrelation <- function(
   attributes(cor)$p_adjust <- p_adjust
 
   cor
+}
+
+
+# t, p, and Fisher z CI of a correlation matrix `r` that is partial with
+# `n_cov` covariate parameters: n - 2 - n_cov degrees of freedom for the t-test
+# (as `ppcor::pcor.test()`) and n - n_cov as sample size for the Fisher z CI.
+#' @keywords internal
+.pcor_stats <- function(r, n, n_cov = 0L, ci = 0.95) {
+  dof <- n - 2 - n_cov
+  statistic <- r * sqrt(dof / (1 - r^2))
+  p <- 2 * stats::pt(abs(statistic), df = dof, lower.tail = FALSE)
+  ci_vals <- cor_to_ci(r, n = n - n_cov, ci = ci)
+  list(
+    statistic = statistic,
+    df = dof,
+    p = p,
+    CI_low = ci_vals$CI_low,
+    CI_high = ci_vals$CI_high
+  )
 }
 
 
@@ -232,6 +255,7 @@ pcor_to_cor.easycorrelation <- function(
   cor = NULL,
   tol = .Machine$double.eps^(2 / 3)
 ) {
+  n_cov <- if (is.null(cor)) 0L else NA_integer_
   if (is.null(cor)) {
     r <- .pcor_to_cor(.get_cor(pcor, cov = NULL))
     cor <- pcor
@@ -247,8 +271,12 @@ pcor_to_cor.easycorrelation <- function(
   p_adjust <- attributes(cor)$p_adjust
   number_obs <- as.matrix(attributes(cor)$n_Obs[-1])
 
-  p <- cor_to_p(r, n = number_obs, method = "pearson")
-  ci_vals <- cor_to_ci(r, n = number_obs, ci = attributes(cor)$ci)
+  if (is.na(n_cov)) {
+    n_cov <- ncol(r) - 2L
+  }
+  stats <- .pcor_stats(r, n = number_obs, n_cov = n_cov, ci = attributes(cor)$ci)
+  p <- list(p = stats$p, statistic = stats$statistic)
+  ci_vals <- stats
   r <- cbind(data.frame(Parameter = row.names(r)), r)
   row.names(r) <- NULL
 
@@ -270,6 +298,7 @@ pcor_to_cor.easycorrelation <- function(
   attributes(cor)$pd <- attributes(cor)$BF <- NULL
   attributes(cor)$p[-1] <- p$p
   attributes(cor)$t[-1] <- p$statistic
+  attributes(cor)$df_error[-1] <- stats$df
   attributes(cor)$CI_low[-1] <- ci_vals$CI_low
   attributes(cor)$CI_high[-1] <- ci_vals$CI_high
 

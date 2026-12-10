@@ -17,6 +17,13 @@
 
 ## Changes
 
+- `cor_to_pcor()` for `correlation()` output and its `summary()` now uses
+  n - 2 - k degrees of freedom for the t-test and n - k for the Fisher z
+  confidence interval, where k is the number of controlled variables. This
+  matches `correlation(partial = TRUE)` and `ppcor::pcor.test()`. Previously
+  the degrees of freedom were n - 2. `summary()` output also gains the
+  updated `df_error` attribute (#197).
+
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
   2018), instead of a Bayesian Pearson correlation of the raw data (#224).
