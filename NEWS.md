@@ -23,9 +23,9 @@
   semi-partial correlation is zero, which is equivalent to testing the
   partial correlation or the regression coefficient. No confidence intervals
   are returned for semi-partial correlations. The SDs of the variables must
-  be passed via `cov`. Only Pearson
-  correlations are supported. `cor_to_spcor()` on an `easycormatrix` used
-  to return a plain matrix and now returns an `easycormatrix` (#21).
+  be passed via `cov`. Only Pearson correlations are supported.
+  `cor_to_spcor()` on an `easycormatrix` used to return a plain matrix and
+  now returns an `easycormatrix` (#21).
 
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,

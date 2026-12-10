@@ -131,8 +131,6 @@ test_that("cor_to_spcor methods match ppcor", {
 })
 
 test_that("cor_to_spcor works on easycorrelation without CI columns", {
-  skip_if_not_installed("ppcor")
-
   d <- mtcars[c("mpg", "wt", "hp", "disp")]
   sds <- sapply(d, sd)
   x <- correlation(d)
