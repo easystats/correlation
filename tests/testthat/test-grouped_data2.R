@@ -16,3 +16,10 @@ test_that("correlation with grouped data", {
 
   expect_equal(corr_df$r, c(-0.7676554, -0.9089148), tolerance = 0.001)
 })
+
+test_that("correlation() reports different grouping of data and data2", {
+  skip_if_not_or_load_if_installed("poorman")
+  df1 <- subset(mtcars, select = c("am", "mpg")) %>% group_by(am)
+  df2 <- subset(mtcars, select = c("vs", "wt")) %>% group_by(vs)
+  expect_error(correlation(df1, df2), "same grouping characteristics")
+})

@@ -38,6 +38,10 @@
 
 ## Bug Fixes
 
+- `correlation()` failed with "invalid argument type" when `data` and `data2`
+  were grouped by different variables. It now reports that `data2` needs the
+  same grouping as `data`.
+
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
   intervals were usually too narrow and the p-values too small, and a biserial
