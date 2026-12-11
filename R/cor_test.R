@@ -283,6 +283,22 @@ cor_test <- function(
     }
   }
 
+  # The integer codes of an unordered factor or of text depend on the order of
+  # the levels, so they cannot be correlated
+  if (
+    !tolower(method) %in%
+      c("tetra", "tetrachoric", "poly", "polychoric", "auto")
+  ) {
+    for (v in vars) {
+      if (.is_unordered_categorical(data[[v]])) {
+        insight::format_error(sprintf(
+          "`%s` is an unordered factor or text column with three or more values, and its integer codes depend on the order of its levels. Use `correlation(include_factors = TRUE)` to dummy-code it, or convert it to an ordered factor if its levels have an order.",
+          v
+        ))
+      }
+    }
+  }
+
   # Make sure factor is no factor
   if (!method %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
     data[vars] <- datawizard::to_numeric(
@@ -743,6 +759,23 @@ cor_test <- function(
     multilevel = multilevel,
     bayesian = bayesian
   )))[[var]]
+}
+
+# Unordered factor or text column with at least three distinct values (text
+# that holds only numbers is converted by value, not by level order)
+#' @keywords internal
+.is_unordered_categorical <- function(x) {
+  if (is.factor(x) && !is.ordered(x)) {
+    return(length(unique(x[!is.na(x)])) >= 3L)
+  }
+  if (is.character(x)) {
+    values <- unique(x[!is.na(x)])
+    return(
+      length(values) >= 3L &&
+        anyNA(suppressWarnings(as.numeric(values)))
+    )
+  }
+  FALSE
 }
 
 #' @keywords internal
