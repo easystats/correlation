@@ -13,7 +13,8 @@
 #'   `"polychoric"`, `"tetrachoric"`, `"biweight"`, `"distance"`, `"percentage"`
 #'   (for percentage bend correlation), `"blomqvist"` (for Blomqvist's
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
-#'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
+#'   (for Gaussian Rank correlation), `"icc"` (for the intraclass correlation
+#'   of two variables, see Details) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
 #'   method: Spearman when an ordered factor with three or more levels is paired
 #'   with a numeric or logical variable, a factor with two levels, or another
@@ -75,7 +76,10 @@
 #'   of the variables partialled out. See the 'Bootstrap' section.
 #' @param verbose Toggle warnings.
 #' @param ... Additional arguments (e.g., `alternative`) to be passed to
-#'   other methods. See `stats::cor.test` for further details.
+#'   other methods. See `stats::cor.test` for further details. With
+#'   `method = "icc"`, `icc_type` selects the intraclass correlation, one of
+#'   `"ICC1"`, `"ICC2"` (default), `"ICC3"`, `"ICC1k"`, `"ICC2k"`, or
+#'   `"ICC3k"` (see `psych::ICC()`).
 #'
 #'
 #' @inherit correlation details
@@ -121,6 +125,9 @@
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gamma")
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gaussian")
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "shepherd")
+#' if (require("psych", quietly = TRUE)) {
+#'   cor_test(iris, "Sepal.Length", "Petal.Length", method = "icc", icc_type = "ICC3")
+#' }
 #' if (require("BayesFactor", quietly = TRUE)) {
 #'   cor_test(iris, "Sepal.Length", "Sepal.Width", bayesian = TRUE)
 #' }
@@ -461,6 +468,10 @@ cor_test <- function(
     insight::format_error(
       "Bayesian Hoeffding's correlations are not supported yet. Check-out the BBcor package (https://github.com/donaldRwilliams/BBcor)."
     )
+  } else if (method == "icc") {
+    insight::format_error(
+      "Bayesian intraclass correlations are not supported yet. Get in touch if you want to contribute."
+    )
   } else if (method == "gamma") {
     insight::format_error(
       "Bayesian gamma correlations are not supported yet. Get in touch if you want to contribute."
@@ -775,6 +786,8 @@ cor_test <- function(
     .cor_test_blomqvist(data, x, y, ci = ci, ...)
   } else if (method == "hoeffding") {
     .cor_test_hoeffding(data, x, y, ci = ci, ...)
+  } else if (method == "icc") {
+    .cor_test_icc(data, x, y, ci = ci, ...)
   } else if (method == "somers") {
     .cor_test_somers(data, x, y, ci = ci, ...)
   } else if (method == "gamma") {
