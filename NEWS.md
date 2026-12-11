@@ -2,6 +2,10 @@
 
 ## New features
 
+- `partial` in `cor_test()` and `correlation()` accepts a character vector of
+  column names. The variables are then adjusted for these columns only. In
+  `correlation()`, the named columns are not correlated themselves (#311).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
