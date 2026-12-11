@@ -11,7 +11,10 @@
 #'   of variables that should be selected for correlation. Instead of providing
 #'   the data frames with those variables that should be correlated, `data`
 #'   can be a data frame and `select` and `select2` are (quoted) names
-#'   of variables (columns) in `data`. `correlation()` will then
+#'   of variables (columns) in `data`. They can also be column positions, a
+#'   formula, or the select helpers of [`datawizard::extract_column_names()`],
+#'   such as `starts_with("Sepal")` or `is.numeric` (variables created on the
+#'   fly, such as `log(x)`, are not supported). `correlation()` will then
 #'   compute the correlation between `data[select]` and
 #'   `data[select2]`. If only `select` is specified, all pairwise
 #'   correlations between the `select` variables will be computed. This is
@@ -393,6 +396,11 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  # select and select2 can be names, or select helpers such as
+  # `starts_with()`, formulas, and column positions
+  select <- .select_columns(data, select, substitute(select))
+  select2 <- .select_columns(data, select2, substitute(select2))
+
   # valid matrix checks
   if (!partial && multilevel) {
     partial <- TRUE
@@ -953,4 +961,23 @@ plot.easycorrelation <- function(x, ...) {
   insight::check_if_installed("see", "to plot correlation graphs")
 
   NextMethod()
+}
+
+
+# Resolve `select` or `select2`: a character vector is used as is, anything
+# else is evaluated by datawizard::extract_column_names()
+#' @keywords internal
+.select_columns <- function(data, value, expr) {
+  if (is.null(expr)) {
+    return(NULL)
+  }
+  ok <- TRUE
+  evaluated <- tryCatch(value, error = function(e) {
+    ok <<- FALSE
+    NULL
+  })
+  if (ok && (is.null(evaluated) || is.character(evaluated))) {
+    return(evaluated)
+  }
+  eval(bquote(datawizard::extract_column_names(data, select = .(expr))))
 }

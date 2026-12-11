@@ -43,7 +43,10 @@ between the variables in \code{data} and \code{data2} will be computed.}
 of variables that should be selected for correlation. Instead of providing
 the data frames with those variables that should be correlated, \code{data}
 can be a data frame and \code{select} and \code{select2} are (quoted) names
-of variables (columns) in \code{data}. \code{correlation()} will then
+of variables (columns) in \code{data}. They can also be column positions, a
+formula, or the select helpers of \code{\link[datawizard:extract_column_names]{datawizard::extract_column_names()}},
+such as \code{starts_with("Sepal")} or \code{is.numeric} (variables created on the
+fly, such as \code{log(x)}, are not supported). \code{correlation()} will then
 compute the correlation between \code{data[select]} and
 \code{data[select2]}. If only \code{select} is specified, all pairwise
 correlations between the \code{select} variables will be computed. This is
