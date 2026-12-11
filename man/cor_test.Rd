@@ -23,6 +23,7 @@ cor_test(
   bootstrap = FALSE,
   iterations = 1000,
   cluster = NULL,
+  weights = NULL,
   verbose = TRUE,
   ...
 )
@@ -115,6 +116,14 @@ bootstrap is run (\code{bootstrap} is set to \code{TRUE}): whole clusters, rathe
 than rows, are resampled with replacement; rows with a missing cluster
 value are dropped. With \code{partial = TRUE}, the cluster column is not one
 of the variables partialled out. See the 'Bootstrap' section.}
+
+\item{weights}{Optional numeric vector of non-negative case weights, one per
+row of \code{data}. If given, a weighted Pearson correlation is computed (see
+\code{\link[stats:cov.wt]{stats::cov.wt()}}). Rows with a missing or zero weight are dropped. The
+t-test and the confidence interval use the effective sample size
+\code{sum(w)^2 / sum(w^2)}, which equals the sample size for equal weights.
+Weights are available for \code{method = "pearson"} without \code{partial},
+\code{multilevel}, \code{bayesian}, \code{bootstrap}, \code{winsorize}, or \code{ranktransform}.}
 
 \item{verbose}{Toggle warnings.}
 

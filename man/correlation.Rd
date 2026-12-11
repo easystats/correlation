@@ -28,6 +28,7 @@ correlation(
   bootstrap = FALSE,
   iterations = 1000,
   cluster = NULL,
+  weights = NULL,
   verbose = TRUE,
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
@@ -153,6 +154,13 @@ bootstrap is run (\code{bootstrap} is set to \code{TRUE}): whole clusters, rathe
 than rows, are resampled with replacement; rows with a missing cluster
 value are dropped. With \code{partial = TRUE}, the cluster column is not one
 of the variables partialled out. See the 'Bootstrap' section.}
+
+\item{weights}{Optional name of a numeric column of \code{data} with non-negative
+case weights, or a numeric vector with one weight per row. If given,
+weighted Pearson correlations are computed (see \code{\link[stats:cov.wt]{stats::cov.wt()}}); the
+weight column is not correlated. Not available with grouped data. See
+\code{\link[=cor_test]{cor_test()}} for the test and for the options that cannot be combined with
+weights.}
 
 \item{verbose}{Toggle warnings.}
 

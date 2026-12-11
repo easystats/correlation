@@ -27,6 +27,12 @@
 #'   [stats::p.adjust()] for further details.
 #' @param redundant Should the data include redundant rows (where each given
 #'   correlation is repeated two times).
+#' @param weights Optional name of a numeric column of `data` with non-negative
+#'   case weights, or a numeric vector with one weight per row. If given,
+#'   weighted Pearson correlations are computed (see [stats::cov.wt()]); the
+#'   weight column is not correlated. Not available with grouped data. See
+#'   [cor_test()] for the test and for the options that cannot be combined with
+#'   weights.
 #' @param verbose Toggle warnings.
 #' @param standardize_names This option can be set to `TRUE` to run
 #'   [insight::standardize_names()] on the output to get standardized column
@@ -389,6 +395,7 @@ correlation <- function(
   bootstrap = FALSE,
   iterations = 1000,
   cluster = NULL,
+  weights = NULL,
   verbose = TRUE,
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
@@ -449,6 +456,28 @@ correlation <- function(
     iterations <- .validate_iterations(iterations)
   }
 
+  # Case weights: a column name is set aside like `cluster`
+  if (!is.null(weights)) {
+    if (inherits(data, "grouped_df")) {
+      insight::format_error("`weights` are not available for grouped data.")
+    }
+    if (is.character(weights) && length(weights) == 1L) {
+      if (!weights %in% colnames(data)) {
+        insight::format_error(
+          "`weights` must be the name of a column in the data."
+        )
+      }
+      if (weights %in% c(select, select2, cluster)) {
+        insight::format_error(
+          "`weights` cannot be one of the selected variables or `cluster`."
+        )
+      }
+      weights_name <- weights
+      weights <- data[[weights_name]]
+      data[[weights_name]] <- NULL
+    }
+  }
+
   if (is.null(data2) && !is.null(select)) {
     # check for valid names
     all_selected <- c(select, select2)
@@ -506,6 +535,9 @@ correlation <- function(
       data <- data[which(oo), ]
       data2 <- data2[which(oo), ]
     }
+    if (!is.null(weights)) {
+      weights <- weights[which(oo)]
+    }
   }
 
   if (inherits(data, "grouped_df")) {
@@ -555,6 +587,7 @@ correlation <- function(
       bootstrap = bootstrap,
       iterations = iterations,
       cluster = cluster,
+      weights = weights,
       verbose = verbose,
       ...
     )
