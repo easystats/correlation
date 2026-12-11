@@ -65,8 +65,9 @@
 #' # observed together) can be sorted too
 #' d <- data.frame(
 #'   a = rnorm(50),
-#'   b = c(rnorm(25), rep(NA, 25)),
-#'   c = c(rep(NA, 25), rnorm(25))
+#'   b = rnorm(50),
+#'   c = c(rnorm(25), rep(NA, 25)),
+#'   d = c(rep(NA, 25), rnorm(25))
 #' )
 #' rez <- correlation(d)
 #' cor_sort(rez)
