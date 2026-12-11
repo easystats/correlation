@@ -116,9 +116,14 @@ obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
-\item{multilevel}{If \code{TRUE}, the factors are included as random factors.
-Else, if \code{FALSE} (default), they are included as fixed effects in the
-simple regression model.}
+\item{multilevel}{If \code{TRUE}, the factors are included as random factors,
+and \code{partial} is set to \code{TRUE}. Each of \code{x} and \code{y} is then adjusted for
+the factors and for all other numeric columns of \code{data} (as fixed
+effects). If \code{"factors"}, \code{x} and \code{y} are adjusted for the factors only,
+as random intercepts, and the other numeric columns are ignored. This
+gives repeated-measures correlations that do not change with the number
+of columns in \code{data}. If \code{FALSE} (default), factors are included as fixed
+effects in the simple regression model.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more

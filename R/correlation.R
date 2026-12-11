@@ -393,10 +393,14 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  multilevel <- .check_multilevel(multilevel)
+
   # valid matrix checks
   if (!partial && multilevel) {
     partial <- TRUE
-    convert_back_to_r <- TRUE
+    # with `"factors"`, the coefficient of each pair is already the correlation
+    # adjusted for the grouping factors, so it is not converted back
+    convert_back_to_r <- !isTRUE(attr(multilevel, "factors_only"))
   } else {
     convert_back_to_r <- FALSE
   }
@@ -572,7 +576,9 @@ correlation <- function(
       method = method,
       bayesian = bayesian,
       p_adjust = p_adjust,
-      partial = partial && !convert_back_to_r,
+      partial = partial &&
+        !convert_back_to_r &&
+        !isTRUE(attr(multilevel, "factors_only")),
       multilevel = multilevel,
       partial_bayesian = partial_bayesian,
       bayesian_prior = bayesian_prior,
