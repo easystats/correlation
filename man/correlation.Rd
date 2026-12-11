@@ -61,8 +61,9 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 \code{"polychoric"}, \code{"tetrachoric"}, \code{"biweight"}, \code{"distance"}, \code{"percentage"}
 (for percentage bend correlation), \code{"blomqvist"} (for Blomqvist's
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
-(for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
-correlation). Setting \code{"auto"} will attempt at selecting the most relevant
+(for Gaussian Rank correlation), \code{"phik"} (for the Phik coefficient
+between categorical, ordinal, and interval variables, see Details) or
+\code{"shepherd"} (for Shepherd's Pi correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric or logical variable, a factor with two levels, or another
 ordered factor, point-biserial if one variable is dichotomous and the other
@@ -162,7 +163,9 @@ names. This option can also be set globally by running
 \code{options(easystats.standardize_names = TRUE)}.}
 
 \item{...}{Additional arguments (e.g., \code{alternative}) to be passed to
-other methods. See \code{stats::cor.test} for further details.}
+other methods. See \code{stats::cor.test} for further details. With
+\code{method = "phik"}, \code{bins} (default \code{10}) sets the number of intervals into
+which numeric variables with more distinct values are cut.}
 }
 \value{
 A correlation object that can be displayed using the \code{print}, \code{summary} or
@@ -265,6 +268,14 @@ reduce the effect of possibly spurious outliers.
 estimator is a simple and well-performing alternative for robust rank
 correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 the ranks.
+\item \strong{Phik correlation}: Coefficient of association between categorical,
+ordinal, and interval variables (Baak et al., 2020). Numeric variables are
+cut into \code{bins} intervals. Phik is the correlation of the bivariate normal
+distribution that, with the marginals of the observed table, has the same
+Pearson chi-square statistic as the observed table. It ranges from 0 to 1,
+captures non-linear associations, and equals the Pearson correlation for
+bivariate normal data. The p-value is the one of the chi-square test of
+independence on the table. No confidence interval is computed.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
@@ -443,6 +454,10 @@ application. Cambridge University Press.
 Chapman & Hall.
 \item Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data. Journal
 of the Royal Statistical Society: Series B, 69(3), 369-390.
+\item Baak, M., Koopman, R., Snoek, H., & Klous, S. (2020). A new correlation
+coefficient between categorical, ordinal and interval variables with
+Pearson characteristics. Computational Statistics & Data Analysis, 152,
+107043.
 \item Boudt, K., Cornelissen, J., & Croux, C. (2012). The Gaussian rank
 correlation estimator: robustness properties. Statistics and Computing,
 22(2), 471-483.

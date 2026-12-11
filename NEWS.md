@@ -2,6 +2,11 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` gain `method = "phik"` for the Phik
+  coefficient between categorical, ordinal, and interval variables (Baak et
+  al., 2020). It is computed with 'pbivnorm', and `bins` sets the number of
+  intervals for numeric variables (#210).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
