@@ -336,6 +336,13 @@ cor_test <- function(
     winsorize <- 0.2
   }
 
+  # Spearman partial correlations: rank all numeric variables, then partial
+  # (as ppcor), and test the residuals as Pearson correlations
+  rank_partial <- isTRUE(partial) &&
+    !multilevel &&
+    !partial_bayesian &&
+    tolower(method) %in% c("spearman", "spear", "s")
+
   # Partial, winsorize, rank transform (repeated in each resample of a partial
   # bootstrap)
   data_before_chain <- data
@@ -349,6 +356,7 @@ cor_test <- function(
     winsorize = winsorize,
     ranktransform = ranktransform,
     cluster = cluster,
+    rank_partial = rank_partial,
     verbose = verbose
   )
 
@@ -379,6 +387,10 @@ cor_test <- function(
     method <- .find_correlationtype(data, x, y)
   }
   if (method == "auto" && bayesian) {
+    method <- "pearson"
+  }
+  # the residuals of the ranks are tested as Pearson correlations
+  if (rank_partial) {
     method <- "pearson"
   }
 
@@ -415,6 +427,7 @@ cor_test <- function(
         partial = isTRUE(partial),
         winsorize = winsorize,
         ranktransform = ranktransform,
+        rank_partial = rank_partial,
         verbose = verbose,
         ...
       )
@@ -479,6 +492,12 @@ cor_test <- function(
       bayesian_test = bayesian_test,
       ...
     )
+  }
+
+  # label the correlation of ranked residuals as a Spearman correlation
+  if (rank_partial && !invalid) {
+    names(out)[names(out) == "r"] <- "rho"
+    out$Method <- if (bayesian) "Bayesian Spearman" else "Spearman"
   }
 
   # Replace by NANs if invalid
@@ -550,6 +569,7 @@ cor_test <- function(
   winsorize = FALSE,
   ranktransform = FALSE,
   cluster = NULL,
+  rank_partial = FALSE,
   verbose = TRUE
 ) {
   # one column when x == y
@@ -559,6 +579,20 @@ cor_test <- function(
   if (isTRUE(partial)) {
     # the cluster column is never a covariate
     covariates <- setdiff(names(data), cluster)
+    if (rank_partial) {
+      # rank the numeric variables (not factors) on the complete cases, as
+      # ppcor; the residuals are ranked only through their covariates
+      complete <- stats::complete.cases(data[covariates])
+      is_num <- covariates[vapply(data[covariates], is.numeric, logical(1))]
+      data[!complete, is_num] <- NA
+      data[complete, is_num] <- datawizard::ranktransform(
+        data[complete, is_num, drop = FALSE],
+        sign = FALSE,
+        method = "average"
+      )
+      # the residuals of the ranks are not ranked again
+      ranktransform <- FALSE
+    }
     data[[x]] <- .adjust_variable(
       data[setdiff(covariates, y)],
       x,
