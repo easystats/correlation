@@ -124,6 +124,20 @@
 #' constant (capped at -1 and 1), and its t and p-value are those of the
 #' point-biserial (Schmidt & Hunter, 2015, ch. 3).
 #'
+#' - **Chatterjee's xi**: `method = "xi"` (or `"chatterjee"`) measures to what
+#' extent `y` is a function of `x`, including nonlinear and non-monotonic
+#' functions (Chatterjee, 2021). It is 0 for independent variables and tends to
+#' 1 if `y` is a measurable function of `x`, with a maximum below 1 in small
+#' samples. It is not symmetric: `cor_test(x = "a", y = "b")` is xi of `b` as
+#' a function of `a`. In `correlation()`, each pair is reported as xi of the
+#' second parameter as a function of the first. Call `cor_test()` with both
+#' orders to get both directions. The
+#' coefficient can be slightly negative. The p-value is the one-sided
+#' asymptotic test of independence of the XICOR package, and the CI is `NA`,
+#' because the standard deviation of the XICOR package holds under
+#' independence and the bootstrap is not consistent for xi (Lin & Han, 2024).
+#' It needs the XICOR package.
+#'
 #' - **Gamma correlation**: The Goodman-Kruskal gamma statistic is
 #' similar to Kendall's Tau coefficient. It is relatively robust to outliers and
 #' deals well with data that have many ties.
@@ -320,6 +334,12 @@
 #' correlation(iris, select = c("Sepal.Length", "Petal.Length"), cluster = "id", iterations = 200)
 #'
 #' @references
+#'
+#' - Chatterjee, S. (2021). A new coefficient of correlation. Journal of the
+#'   American Statistical Association, 116(536), 2009-2022.
+#'
+#' - Lin, Z., & Han, F. (2024). On the failure of the bootstrap for
+#'   Chatterjee's rank correlation. Biometrika, 111(3), 1063-1070.
 #'
 #' - Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
 #'   application. Cambridge University Press.
