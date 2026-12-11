@@ -4,7 +4,14 @@
 \alias{cor_text}
 \title{Correlation text}
 \usage{
-cor_text(x, show_ci = TRUE, show_statistic = TRUE, show_sig = TRUE, show_n = FALSE, ...)
+cor_text(
+  x,
+  show_ci = TRUE,
+  show_statistic = TRUE,
+  show_sig = TRUE,
+  show_n = FALSE,
+  ...
+)
 }
 \arguments{
 \item{x}{A dataframe with correlation statistics.}
