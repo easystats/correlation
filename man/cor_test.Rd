@@ -211,6 +211,16 @@ biserial correlation is the point-biserial times a constant set by the
 split and the sample size, so its CI is the point-biserial CI times that
 constant (capped at -1 and 1), and its t and p-value are those of the
 point-biserial (Schmidt & Hunter, 2015, ch. 3).
+\item \strong{Kendall's tau-a and Stuart's tau-c}: \code{method = "kendall"} gives
+tau-b, which corrects for ties in both variables. \code{method = "tau_a"} is
+Kendall's tau-a, the difference of concordant and discordant pairs over all
+pairs, and \code{method = "tau_c"} is Stuart's tau-c, which suits ordinal
+variables with a different number of categories (Stuart, 1953). The
+coefficients and their CIs come from \code{\link[DescTools:KendallTauA]{DescTools::KendallTauA()}} and
+\code{\link[DescTools:StuartTauC]{DescTools::StuartTauC()}}. The three coefficients share the numerator of
+Kendall's test, so the statistic \code{z} and the p-value are those of the
+normal approximation of \code{\link[stats:cor.test]{stats::cor.test()}} with \code{method = "kendall"}. They
+need the DescTools package.
 \item \strong{Gamma correlation}: The Goodman-Kruskal gamma statistic is
 similar to Kendall's Tau coefficient. It is relatively robust to outliers and
 deals well with data that have many ties.
@@ -425,6 +435,8 @@ if (require("rstanarm", quietly = TRUE)) {
 }
 \references{
 \itemize{
+\item Stuart, A. (1953). The estimation and comparison of strengths of
+association in contingency tables. Biometrika, 40(1-2), 105-110.
 \item Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
 application. Cambridge University Press.
 \item Efron, B., & Tibshirani, R. J. (1993). An introduction to the bootstrap.
