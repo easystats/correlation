@@ -137,6 +137,13 @@
 #' correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 #' the ranks.
 #'
+#' - **Generalized correlation**: Square root of the R2 of a kernel
+#' regression of each variable on the other, with the sign of the Pearson
+#' correlation (`generalCorr::gmcmtx0()`). The two coefficients of a pair
+#' differ when the dependence is asymmetric. `cor_test()` reports the one with
+#' the larger absolute value, which measures the (non-linear) dependence of
+#' the variables. No confidence interval and no p-value are computed.
+#'
 #' - **Polychoric correlation**: Correlation between two theorized
 #' normally distributed continuous latent variables, from two observed ordinal
 #' variables.

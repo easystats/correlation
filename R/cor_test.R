@@ -13,7 +13,8 @@
 #'   `"polychoric"`, `"tetrachoric"`, `"biweight"`, `"distance"`, `"percentage"`
 #'   (for percentage bend correlation), `"blomqvist"` (for Blomqvist's
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
-#'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
+#'   (for Gaussian Rank correlation), `"generalized"` (for generalized
+#'   correlation coefficients, see Details) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
 #'   method: Spearman when an ordered factor with three or more levels is paired
 #'   with a numeric or logical variable, a factor with two levels, or another
@@ -121,6 +122,9 @@
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gamma")
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gaussian")
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "shepherd")
+#' if (require("generalCorr", quietly = TRUE)) {
+#'   cor_test(iris, "Sepal.Length", "Sepal.Width", method = "generalized")
+#' }
 #' if (require("BayesFactor", quietly = TRUE)) {
 #'   cor_test(iris, "Sepal.Length", "Sepal.Width", bayesian = TRUE)
 #' }
@@ -461,6 +465,10 @@ cor_test <- function(
     insight::format_error(
       "Bayesian Hoeffding's correlations are not supported yet. Check-out the BBcor package (https://github.com/donaldRwilliams/BBcor)."
     )
+  } else if (method == "generalized") {
+    insight::format_error(
+      "Bayesian generalized correlations are not supported yet. Get in touch if you want to contribute."
+    )
   } else if (method == "gamma") {
     insight::format_error(
       "Bayesian gamma correlations are not supported yet. Get in touch if you want to contribute."
@@ -775,6 +783,8 @@ cor_test <- function(
     .cor_test_blomqvist(data, x, y, ci = ci, ...)
   } else if (method == "hoeffding") {
     .cor_test_hoeffding(data, x, y, ci = ci, ...)
+  } else if (method == "generalized") {
+    .cor_test_generalized(data, x, y, ci = ci, ...)
   } else if (method == "somers") {
     .cor_test_somers(data, x, y, ci = ci, ...)
   } else if (method == "gamma") {
