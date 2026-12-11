@@ -38,8 +38,9 @@
 
 ## Bug Fixes
 
-- `correlation()` now says it needs at least two numeric variables and names
-  the columns it left out, instead of `object 'params' not found` (#420).
+- `correlation()` now says it needs at least two numeric variables, and names
+  any non-numeric columns it dropped, instead of `object 'params' not found`
+  (#420).
 
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
