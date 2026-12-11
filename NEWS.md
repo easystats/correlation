@@ -17,6 +17,10 @@
 
 ## Changes
 
+- New article "Getting Started with the correlation Package". The article carries the
+  name of the package, so the website shows it as the "Get started" page
+  (easystats/easystats#196).
+
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
   2018), instead of a Bayesian Pearson correlation of the raw data (#224).

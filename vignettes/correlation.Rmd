@@ -1,0 +1,70 @@
+---
+title: "Getting Started with the correlation Package"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Getting Started with the correlation Package}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE
+)
+options(digits = 2)
+```
+
+The **correlation** package computes correlations of many types in a consistent way. It supports Pearson, Spearman, and Kendall correlations, as well as robust, Bayesian, partial, multilevel, polychoric, tetrachoric, biserial, and polyserial correlations. The output is a tidy data frame with the coefficient, confidence interval, test statistic, p-value, and sample size for each pair of variables. The package also provides adjustments for multiple comparisons and conversion between correlation matrices and data frames.
+
+**correlation** is part of the [*easystats*](https://easystats.github.io/easystats/) ecosystem. The package is described in the paper cited at the end of this article.
+
+## Correlation of all variables in a data frame
+
+`correlation()` computes the correlation of every pair of numeric variables.
+
+```{r}
+library(correlation)
+
+correlation(iris)
+```
+
+The `method` argument selects the type of correlation. The `p_adjust` argument sets the correction for multiple comparisons. The default is `"holm"`.
+
+```{r}
+correlation(iris, method = "spearman", p_adjust = "none")
+```
+
+## Correlation of two variables
+
+`cor_test()` computes the correlation for one pair of variables.
+
+```{r}
+cor_test(mtcars, "mpg", "wt")
+```
+
+## Matrix and data frame formats
+
+The result converts to a correlation matrix with `summary()` and `as.matrix()`. The `cor_to_p()` and `cor_to_ci()` functions compute p-values and confidence intervals from coefficients. The `cor_to_pcor()` function converts a correlation matrix to partial correlations.
+
+```{r}
+summary(correlation(mtcars[, 1:4]))
+```
+
+## Types of correlations
+
+The article on [types of correlation](https://easystats.github.io/correlation/articles/types.html) describes each method. The article on [multilevel correlations](https://easystats.github.io/correlation/articles/multilevel.html) covers grouped and repeated-measures data.
+
+## Plotting
+
+The results have `plot()` methods provided by the **see** package. See the [plotting vignette of see](https://easystats.github.io/see/articles/correlation.html) for examples.
+
+## Citation
+
+Makowski, D., Ben-Shachar, M. S., Patil, I., & Lüdecke, D. (2020). Methods and algorithms for correlation analysis in R. *Journal of Open Source Software*, *5*(51), 2306. <https://doi.org/10.21105/joss.02306>
