@@ -36,9 +36,8 @@ options(
   dpi = 450
 )
 
-if (!requireNamespace("ggplot2", quietly = TRUE) ||
-  !requireNamespace("BayesFactor", quietly = TRUE) ||
-  !requireNamespace("lme4", quietly = TRUE)) {
+pkgs <- c("BayesFactor", "ggplot2", "lme4")
+if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   knitr::opts_chunk$set(eval = FALSE)
 }
 ```
