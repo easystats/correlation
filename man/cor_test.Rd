@@ -123,7 +123,12 @@ other methods. See \code{stats::cor.test} for further details.}
 }
 \value{
 A data frame of class \code{easycor_test} with the coefficient, its
-confidence interval, the test statistic, and the p-value. Under bootstrap
+confidence interval, the test statistic, and the p-value. The attribute
+\code{ci_method} names the method of the confidence interval: \code{"Fisher z"}
+(Pearson and the methods with a Fisher z interval of their coefficient),
+\code{"Fisher z (Fieller)"} or \code{"Fisher z (Bonett-Wright)"} (Spearman and
+Kendall, set by \code{correction}). It is missing for methods without a
+confidence interval (Somers' D, Hoeffding's D, Shepherd's Pi). Under bootstrap
 (\code{bootstrap = TRUE} or \code{cluster}), the object also has an \code{SE} column and
 three attributes: \code{ci_method} (\code{"bootstrap"} or \code{"cluster-bootstrap"}),
 \code{iterations} (the number of replicates kept after dropping the failed
