@@ -73,6 +73,13 @@
 #'   than rows, are resampled with replacement; rows with a missing cluster
 #'   value are dropped. With `partial = TRUE`, the cluster column is not one
 #'   of the variables partialled out. See the 'Bootstrap' section.
+#' @param weights Optional numeric vector of non-negative case weights, one per
+#'   row of `data`. If given, a weighted Pearson correlation is computed (see
+#'   [stats::cov.wt()]). Rows with a missing or zero weight are dropped. The
+#'   t-test and the confidence interval use the effective sample size
+#'   `sum(w)^2 / sum(w^2)`, which equals the sample size for equal weights.
+#'   Weights are available for `method = "pearson"` without `partial`,
+#'   `multilevel`, `bayesian`, `bootstrap`, `winsorize`, or `ranktransform`.
 #' @param verbose Toggle warnings.
 #' @param ... Additional arguments (e.g., `alternative`) to be passed to
 #'   other methods. See `stats::cor.test` for further details.
@@ -182,6 +189,7 @@ cor_test <- function(
   bootstrap = FALSE,
   iterations = 1000,
   cluster = NULL,
+  weights = NULL,
   verbose = TRUE,
   ...
 ) {
@@ -190,6 +198,24 @@ cor_test <- function(
     insight::format_error(
       "The names you entered for x and y are not available in the dataset. Make sure there are no typos!"
     )
+  }
+
+  # case weights: rows without a usable weight are set to missing
+  if (!is.null(weights)) {
+    .validate_weights(
+      weights,
+      nrow(data),
+      method = method,
+      partial = partial,
+      partial_bayesian = partial_bayesian,
+      multilevel = multilevel,
+      bayesian = bayesian,
+      bootstrap = bootstrap || !is.null(cluster),
+      winsorize = winsorize,
+      ranktransform = ranktransform
+    )
+    unusable <- is.na(weights) | weights <= 0
+    data[unusable, unique(c(x, y))] <- NA
   }
 
   if (ci == "default") {
@@ -384,7 +410,11 @@ cor_test <- function(
 
   # Frequentist
   if (!bayesian) {
-    out <- .cor_test_frequentist(data, x, y, ci = ci, method = method, ...)
+    out <- if (is.null(weights)) {
+      .cor_test_frequentist(data, x, y, ci = ci, method = method, ...)
+    } else {
+      .cor_test_weighted(data, x, y, weights = weights, ci = ci, ...)
+    }
 
     # the test of a partial correlation loses one df per covariate parameter
     if (isTRUE(partial) && !multilevel && !partial_bayesian && !invalid) {
