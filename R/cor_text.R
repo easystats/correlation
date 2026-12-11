@@ -4,6 +4,9 @@
 #'
 #' @param x A dataframe with correlation statistics.
 #' @param show_ci,show_statistic,show_sig Toggle on/off different parts of the text.
+#' @param show_n If `TRUE`, the number of observations (from the `n_Obs`
+#'   column) is added at the end of the text, for example `n = 32`. Defaults
+#'   to `FALSE`.
 #' @param ... Other arguments to be passed to or from other functions.
 #'
 #' @examples
@@ -11,6 +14,7 @@
 #'
 #' cor_text(rez)
 #' cor_text(rez, show_statistic = FALSE, show_ci = FALSE, stars = TRUE)
+#' cor_text(rez, show_n = TRUE)
 #'
 #' rez <- correlation(mtcars)
 #'
@@ -21,6 +25,7 @@ cor_text <- function(
   show_ci = TRUE,
   show_statistic = TRUE,
   show_sig = TRUE,
+  show_n = FALSE,
   ...
 ) {
   # Estimate
@@ -104,6 +109,11 @@ cor_text <- function(
     } else if ("pd" %in% names(x)) {
       out_text <- paste0(out_text, ", ", insight::format_pd(x$pd, ...))
     }
+  }
+
+  # Number of observations
+  if (isTRUE(show_n) && "n_Obs" %in% names(x)) {
+    out_text <- paste0(out_text, ", n = ", x$n_Obs)
   }
 
   out_text

@@ -4,12 +4,16 @@
 \alias{cor_text}
 \title{Correlation text}
 \usage{
-cor_text(x, show_ci = TRUE, show_statistic = TRUE, show_sig = TRUE, ...)
+cor_text(x, show_ci = TRUE, show_statistic = TRUE, show_sig = TRUE, show_n = FALSE, ...)
 }
 \arguments{
 \item{x}{A dataframe with correlation statistics.}
 
 \item{show_ci, show_statistic, show_sig}{Toggle on/off different parts of the text.}
+
+\item{show_n}{If \code{TRUE}, the number of observations (from the \code{n_Obs}
+column) is added at the end of the text, for example \code{n = 32}. Defaults
+to \code{FALSE}.}
 
 \item{...}{Other arguments to be passed to or from other functions.}
 }
@@ -21,6 +25,7 @@ rez <- cor_test(mtcars, "mpg", "wt")
 
 cor_text(rez)
 cor_text(rez, show_statistic = FALSE, show_ci = FALSE, stars = TRUE)
+cor_text(rez, show_n = TRUE)
 
 rez <- correlation(mtcars)
 
