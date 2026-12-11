@@ -2,6 +2,11 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` support `partial = "semi"` for Pearson
+  semi-partial correlations. The second variable of a pair is adjusted for all
+  other variables, the first is not. The test is the test of the partial
+  correlation of the pair, and the confidence interval is `NA` (#204).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
