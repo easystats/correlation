@@ -417,3 +417,22 @@ test_that("cor_test 2 valid observations", {
   )))
   expect_true(is.na(out$r))
 })
+
+test_that("cor_test generalized", {
+  skip_if_not_installed("generalCorr")
+
+  m <- generalCorr::gmcmtx0(mtcars[c("mpg", "wt")])
+  out <- cor_test(mtcars, "mpg", "wt", method = "generalized")
+  expect_equal(out$r, m[2, 1], tolerance = 1e-8)
+  expect_identical(out$Method, "Generalized")
+
+  # non-linear dependence that Pearson does not detect
+  d <- data.frame(x = 1:20, y = sin(1:20))
+  expect_lt(abs(cor_test(d, "x", "y")$r), 0.2)
+  expect_equal(abs(cor_test(d, "x", "y", method = "generalized")$r), 1, tolerance = 1e-4)
+
+  expect_error(
+    cor_test(mtcars, "mpg", "wt", method = "generalized", bayesian = TRUE),
+    "not supported"
+  )
+})

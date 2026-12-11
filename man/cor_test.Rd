@@ -38,7 +38,8 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 \code{"polychoric"}, \code{"tetrachoric"}, \code{"biweight"}, \code{"distance"}, \code{"percentage"}
 (for percentage bend correlation), \code{"blomqvist"} (for Blomqvist's
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
-(for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
+(for Gaussian Rank correlation), \code{"generalized"} (for generalized
+correlation coefficients, see Details) or \code{"shepherd"} (for Shepherd's Pi
 correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric or logical variable, a factor with two levels, or another
@@ -220,6 +221,12 @@ reduce the effect of possibly spurious outliers.
 estimator is a simple and well-performing alternative for robust rank
 correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 the ranks.
+\item \strong{Generalized correlation}: Square root of the R2 of a kernel
+regression of each variable on the other, with the sign of the Pearson
+correlation (\code{generalCorr::gmcmtx0()}). The two coefficients of a pair
+differ when the dependence is asymmetric. \code{cor_test()} reports the one with
+the larger absolute value, which measures the (non-linear) dependence of
+the variables. No confidence interval and no p-value are computed.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
@@ -380,6 +387,9 @@ if (require("Hmisc", quietly = TRUE)) {
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gamma")
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gaussian")
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "shepherd")
+if (require("generalCorr", quietly = TRUE)) {
+  cor_test(iris, "Sepal.Length", "Sepal.Width", method = "generalized")
+}
 if (require("BayesFactor", quietly = TRUE)) {
   cor_test(iris, "Sepal.Length", "Sepal.Width", bayesian = TRUE)
 }

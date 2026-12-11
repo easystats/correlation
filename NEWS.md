@@ -2,6 +2,11 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` gain `method = "generalized"` for the
+  generalized correlation coefficient of the 'generalCorr' package, which
+  detects non-linear dependence. The coefficient with the larger absolute
+  value of the two directions is reported (#183).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
