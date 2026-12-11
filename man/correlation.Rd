@@ -116,9 +116,12 @@ obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
-\item{multilevel}{If \code{TRUE}, the factors are included as random factors.
-Else, if \code{FALSE} (default), they are included as fixed effects in the
-simple regression model.}
+\item{multilevel}{If \code{TRUE}, the factors are included as random factors with
+a random intercept, \code{(1 | factor)}. If \code{"slopes"}, the model also has
+random slopes of the numeric covariates for each factor,
+\code{(1 + covariates | factor)}. The slopes need covariates, so \code{"slopes"}
+only differs from \code{TRUE} if the data has numeric columns besides \code{x} and
+\code{y}. \code{"slopes"} is not available with \code{partial_bayesian = TRUE}.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more

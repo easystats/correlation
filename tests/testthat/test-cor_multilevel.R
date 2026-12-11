@@ -156,3 +156,41 @@ test_that("multilevel back-conversion gives a clear error for Somers' D", {
     fixed = TRUE
   )
 })
+
+test_that("multilevel = 'slopes' adds random slopes of the covariates", {
+  skip_if_not_or_load_if_installed("lme4")
+  d <- iris
+  adj <- function(v) {
+    f <- stats::as.formula(paste(
+      v, "~ 1 + Petal.Length + Petal.Width + (1 + Petal.Length + Petal.Width | Species)"
+    ))
+    suppressMessages(stats::residuals(lme4::lmer(f, data = d)))
+  }
+  oracle <- stats::cor(adj("Sepal.Length"), adj("Sepal.Width"))
+  rez <- suppressMessages(suppressWarnings(
+    cor_test(d, "Sepal.Length", "Sepal.Width", multilevel = "slopes")
+  ))
+  expect_equal(rez$r, oracle, tolerance = 1e-4)
+
+  # the random-intercept model gives a different coefficient
+  rez_int <- suppressMessages(
+    cor_test(d, "Sepal.Length", "Sepal.Width", multilevel = TRUE)
+  )
+  expect_false(isTRUE(all.equal(rez$r, rez_int$r, tolerance = 1e-6)))
+
+  # without covariates, slopes equal the random intercept model
+  rez_a <- cor_test(iris[c(1, 2, 5)], "Sepal.Length", "Sepal.Width", multilevel = "slopes")
+  rez_b <- cor_test(iris[c(1, 2, 5)], "Sepal.Length", "Sepal.Width", multilevel = TRUE)
+  expect_equal(rez_a$r, rez_b$r, tolerance = 1e-6)
+
+  # correlation() runs and errors are informative
+  expect_s3_class(
+    suppressMessages(suppressWarnings(correlation(d, multilevel = "slopes"))),
+    "easycorrelation"
+  )
+  expect_error(cor_test(d, "Sepal.Length", "Sepal.Width", multilevel = "foo"), regex = "must be")
+  expect_error(
+    cor_test(d, "Sepal.Length", "Sepal.Width", multilevel = "slopes", partial_bayesian = TRUE),
+    regex = "not available"
+  )
+})

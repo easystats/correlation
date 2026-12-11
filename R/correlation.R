@@ -393,6 +393,8 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  multilevel <- .check_multilevel(multilevel, partial_bayesian)
+
   # valid matrix checks
   if (!partial && multilevel) {
     partial <- TRUE
