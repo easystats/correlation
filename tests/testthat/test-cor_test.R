@@ -238,12 +238,15 @@ test_that("cor_test tetrachoric", {
     method = "polychoric"
   )
 
-  # Curently CRAN checks show two possible results for this:
-  if (isTRUE(all.equal(out$rho, 0.7507764, tolerance = 0.1))) {
-    expect_equal(out$rho, 0.7507764, tolerance = 0.1)
-  } else {
-    expect_equal(out$rho, 0.528, tolerance = 0.01)
-  }
+  # 3 x 5 table with empty cells
+  expect_equal(
+    out$rho,
+    polycor::polychor(
+      data$Petal.Width_ordinal,
+      data$Sepal.Length_ordinal
+    ),
+    tolerance = 1e-4
+  )
 
   out <- cor_test(
     data,

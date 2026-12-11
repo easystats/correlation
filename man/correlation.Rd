@@ -397,7 +397,7 @@ rows, or an inner 1000-sample outlier bootstrap.
 }
 }
 \examples{
-\dontshow{if (all(insight::check_if_installed(c("psych", "polycor", "datawizard"), quietly = TRUE)) && getRversion() >= "4.1.0") withAutoprint(\{ # examplesIf}
+\dontshow{if (all(insight::check_if_installed(c("polycor", "datawizard"), quietly = TRUE)) && getRversion() >= "4.1.0") withAutoprint(\{ # examplesIf}
 library(correlation)
 data(iris)
 

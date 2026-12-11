@@ -7,7 +7,7 @@
   uncertainty = TRUE,
   ...
 ) {
-  insight::check_if_installed("psych", "for 'tetrachronic' correlations")
+  insight::check_if_installed("polycor", "for 'polychoric' correlations")
 
   var_x <- .complete_variable_x(data, x, y)
   var_y <- .complete_variable_y(data, x, y)
@@ -25,7 +25,6 @@
   codes <- data.frame(as.numeric(var_x), as.numeric(var_y))
   names(codes) <- c(x, y)
   observed <- .cor_test_freq(codes, x, y, ci = ci, method = "pearson", ...)
-  insight::check_if_installed("polycor", "for 'polychoric' correlations")
 
   if (!is.factor(var_x) || !is.factor(var_y)) {
     fit_x <- if (is.factor(var_x)) as.numeric(var_y) else as.numeric(var_x)
@@ -38,9 +37,7 @@
     }
     method <- "Polyserial"
   } else {
-    junk <- utils::capture.output({
-      r <- suppressWarnings(psych::polychoric(codes)$rho[2, 1])
-    })
+    r <- .polychor_table(codes[[1]], codes[[2]])
     se_z <- if (uncertainty) {
       .polycor_se_z(polycor::polychor, codes[[1]], codes[[2]])
     } else {
@@ -50,6 +47,18 @@
   }
 
   .cor_test_with_se(observed, r, se_z, ci = ci, method = method)
+}
+
+
+# Two-step polychoric (or tetrachoric) estimate from the contingency table.
+# Empty cells receive the value `correct` (0 leaves them empty).
+#' @keywords internal
+.polychor_table <- function(x, y, correct = 0) {
+  tab <- unclass(table(x, y))
+  if (correct > 0) {
+    tab[tab == 0] <- correct
+  }
+  suppressWarnings(polycor::polychor(tab))
 }
 
 
