@@ -14,12 +14,6 @@ cor_to_p(cor, n, method = "pearson", p_adjust = "none")
 
 \item{n}{The sample size (number of observations).}
 
-\item{p_adjust}{Adjustment of the \emph{p}-values for multiple comparisons, one
-of the methods of \code{\link[stats:p.adjust]{stats::p.adjust()}}. Defaults to \code{"none"}. For a square
-matrix, only the off-diagonal values of one triangle are adjusted, and the
-adjusted values are mirrored. Confidence intervals are not adjusted by
-\code{cor_to_ci()}; use a higher \code{ci} level for simultaneous intervals.}
-
 \item{ci}{Confidence/Credible Interval level. If \code{"default"}, then it is
 set to \code{0.95} (\verb{95\%} CI).}
 
@@ -47,6 +41,12 @@ correction. Both are generally very similar.}
 
 \item{...}{Additional arguments (e.g., \code{alternative}) to be passed to
 other methods. See \code{stats::cor.test} for further details.}
+
+\item{p_adjust}{Adjustment of the \emph{p}-values for multiple comparisons, one
+of the methods of \code{\link[stats:p.adjust]{stats::p.adjust()}}. Defaults to \code{"none"}. For a square
+matrix, only the off-diagonal values of one triangle are adjusted, and the
+adjusted values are mirrored. Confidence intervals are not adjusted by
+\code{cor_to_ci()}; use a higher \code{ci} level for simultaneous intervals.}
 }
 \value{
 A list containing a \emph{p}-value and the statistic or the CI bounds.
