@@ -394,14 +394,14 @@ correlation <- function(
   ...
 ) {
   # valid matrix checks
-  if (!partial && multilevel) {
+  if (isFALSE(partial) && multilevel) {
     partial <- TRUE
     convert_back_to_r <- TRUE
   } else {
     convert_back_to_r <- FALSE
   }
   # as in cor_test(), full Bayesian partialization implies partial correlations
-  if (!partial && partial_bayesian) {
+  if (isFALSE(partial) && partial_bayesian) {
     partial <- TRUE
   }
 
@@ -572,7 +572,7 @@ correlation <- function(
       method = method,
       bayesian = bayesian,
       p_adjust = p_adjust,
-      partial = partial && !convert_back_to_r,
+      partial = if (convert_back_to_r) FALSE else partial,
       multilevel = multilevel,
       partial_bayesian = partial_bayesian,
       bayesian_prior = bayesian_prior,

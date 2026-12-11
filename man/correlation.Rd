@@ -108,7 +108,11 @@ Ordered factors are converted to the ranks of their levels. If \code{FALSE},
 factors are removed upfront.}
 
 \item{partial}{Can be \code{TRUE} or \code{"semi"} for partial and semi-partial
-correlations, respectively.}
+correlations, respectively. A semi-partial correlation adjusts \code{y} (the
+second variable of a pair) for all other variables and leaves \code{x}
+unadjusted, so it is not symmetric. It is available for Pearson
+correlations. Its test is the test of the partial correlation of the pair
+(n - 2 - k degrees of freedom), and its confidence interval is \code{NA}.}
 
 \item{partial_bayesian}{If partial correlations under a Bayesian framework
 are needed, you will also need to set \code{partial_bayesian} to \code{TRUE} to
