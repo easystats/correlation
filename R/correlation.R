@@ -493,6 +493,20 @@ correlation <- function(
     }
   }
 
+  # two-level factors as one 0/1 column (a point-biserial or phi coefficient
+  # under Pearson), the other factors as dummy variables
+  if (identical(include_factors, "binary")) {
+    exclude <- c(
+      cluster,
+      setdiff(colnames(attributes(data)$groups), ".rows")
+    )
+    data <- .binary_factors_to_numeric(data, exclude)
+    if (!is.null(data2)) {
+      data2 <- .binary_factors_to_numeric(data2, exclude)
+    }
+    include_factors <- TRUE
+  }
+
   missing <- insight::validate_argument(
     missing,
     options = c("keep_pairwise", "keep_complete")
@@ -953,4 +967,21 @@ plot.easycorrelation <- function(x, ...) {
   insight::check_if_installed("see", "to plot correlation graphs")
 
   NextMethod()
+}
+
+
+# Replace unordered factors with two levels by a 0/1 column; the second level is
+# 1
+#' @keywords internal
+.binary_factors_to_numeric <- function(data, exclude = NULL) {
+  is_binary <- vapply(
+    data,
+    function(v) is.factor(v) && !is.ordered(v) && nlevels(droplevels(v)) == 2L,
+    logical(1)
+  )
+  cols <- setdiff(names(data)[is_binary], exclude)
+  data[cols] <- lapply(data[cols], function(v) {
+    as.numeric(droplevels(v)) - 1
+  })
+  data
 }

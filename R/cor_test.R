@@ -31,7 +31,10 @@
 #'   frequentist partialization).
 #' @param include_factors If `TRUE`, the factors are kept and eventually
 #'   converted to numeric or used as random effects (depending of `multilevel`).
-#'   Ordered factors are converted to the ranks of their levels. If `FALSE`,
+#'   Ordered factors are converted to the ranks of their levels. If `"binary"`
+#'   (`correlation()` only), factors with two levels become one 0/1 column, so
+#'   that Pearson correlations with them are point-biserial (or phi)
+#'   coefficients, and the other factors are kept as with `TRUE`. If `FALSE`,
 #'   factors are removed upfront.
 #' @param partial Can be `TRUE` or `"semi"` for partial and semi-partial
 #'   correlations, respectively.
