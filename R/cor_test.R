@@ -35,6 +35,12 @@
 #'   factors are removed upfront.
 #' @param partial Can be `TRUE` or `"semi"` for partial and semi-partial
 #'   correlations, respectively.
+#' @param multilevel If `TRUE`, the factors are included as random factors with
+#'   a random intercept, `(1 | factor)`. If `"slopes"`, the model also has
+#'   random slopes of the numeric covariates for each factor,
+#'   `(1 + covariates | factor)`. The slopes need covariates, so `"slopes"`
+#'   only differs from `TRUE` if the data has numeric columns besides `x` and
+#'   `y`. `"slopes"` is not available with `partial_bayesian = TRUE`.
 #' @inheritParams datawizard::adjust
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
@@ -185,6 +191,8 @@ cor_test <- function(
   verbose = TRUE,
   ...
 ) {
+  multilevel <- .check_multilevel(multilevel, partial_bayesian)
+
   # valid matrix checks
   if (!all(x %in% names(data)) || !all(y %in% names(data))) {
     insight::format_error(
@@ -730,11 +738,59 @@ cor_test <- function(
   )
 }
 
+# `multilevel = "slopes"` becomes `TRUE` with the attribute `random_slopes`, so
+# that code which only tests `multilevel` as a logical keeps working
+#' @keywords internal
+.check_multilevel <- function(multilevel, partial_bayesian = FALSE) {
+  if (identical(multilevel, "slopes")) {
+    if (isTRUE(partial_bayesian)) {
+      insight::format_error(
+        "`multilevel = \"slopes\"` is not available with `partial_bayesian = TRUE`."
+      )
+    }
+    multilevel <- TRUE
+    attr(multilevel, "random_slopes") <- TRUE
+  } else if (!isTRUE(multilevel) && !isFALSE(multilevel)) {
+    insight::format_error(
+      "`multilevel` must be `TRUE`, `FALSE`, or `\"slopes\"`."
+    )
+  }
+  multilevel
+}
+
+# Residuals of `var ~ covariates + (1 + covariates | factor)`, for each factor
+#' @keywords internal
+.adjust_variable_slopes <- function(data, var) {
+  insight::check_if_installed("lme4")
+  is_num <- vapply(data, is.numeric, logical(1L))
+  facs <- names(data)[!is_num]
+  covariates <- setdiff(names(data)[is_num], var)
+  fixed <- paste(c("1", covariates), collapse = " + ")
+  if (length(covariates) == 0L) {
+    random <- paste0("(1 | ", facs, ")", collapse = " + ")
+  } else {
+    random <- paste0(
+      "(1 + ", paste(covariates, collapse = " + "), " | ", facs, ")",
+      collapse = " + "
+    )
+  }
+  model <- lme4::lmer(
+    stats::as.formula(paste(var, "~", fixed, "+", random)),
+    data = data,
+    na.action = stats::na.exclude
+  )
+  as.vector(stats::residuals(model))
+}
+
 # As `datawizard::adjust(data)[[var]]`, but fitting only the model for `var`
 #' @keywords internal
 .adjust_variable <- function(data, var, multilevel = FALSE, bayesian = FALSE) {
   if (!is.numeric(data[[var]])) {
     return(data[[var]])
+  }
+  has_factors <- !all(vapply(data, is.numeric, logical(1L)))
+  if (isTRUE(attr(multilevel, "random_slopes")) && has_factors) {
+    return(.adjust_variable_slopes(data, var))
   }
   # inline `var` as a string, so `select` does not pick a column named `var`
   eval(bquote(datawizard::adjust(
