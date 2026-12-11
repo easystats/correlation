@@ -17,6 +17,14 @@
 
 ## Changes
 
+- Polychoric, polyserial, and tetrachoric correlations no longer need the
+  'psych' package. The estimate comes from 'polycor', which already provided
+  the standard error. Polychoric estimates of tables with empty cells change,
+  because 'psych' added 0.5 to empty cells of tables with unequal numbers of
+  levels without rescaling (0.76 instead of 0.86 for the iris example). They
+  now equal `polycor::polychor()`. Tetrachoric correlations keep the 0.5
+  added to empty cells (#43).
+
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
   2018), instead of a Bayesian Pearson correlation of the raw data (#224).

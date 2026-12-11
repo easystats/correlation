@@ -392,8 +392,7 @@ cor_test(iris, "Sepal.Length", "Sepal.Width", method = "pearson", ranktransform 
 cor_test(iris, "Sepal.Length", "Sepal.Width", winsorize = 0.2)
 
 # Tetrachoric
-if (require("psych", quietly = TRUE) &&
-  require("polycor", quietly = TRUE) &&
+if (require("polycor", quietly = TRUE) &&
   require("rstanarm", quietly = TRUE)) {
   data <- iris
   data$Sepal.Width_binary <- ifelse(data$Sepal.Width > 3, 1, 0)

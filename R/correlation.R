@@ -282,7 +282,7 @@
 #' `stats` package are supported.
 #' }
 #'
-#' @examplesIf all(insight::check_if_installed(c("psych", "polycor", "datawizard"), quietly = TRUE)) && getRversion() >= "4.1.0"
+#' @examplesIf all(insight::check_if_installed(c("polycor", "datawizard"), quietly = TRUE)) && getRversion() >= "4.1.0"
 #' library(correlation)
 #' data(iris)
 #'
