@@ -23,7 +23,8 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 \code{"polychoric"}, \code{"tetrachoric"}, \code{"biweight"}, \code{"distance"}, \code{"percentage"}
 (for percentage bend correlation), \code{"blomqvist"} (for Blomqvist's
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
-(for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
+(for Gaussian Rank correlation), \code{"icc"} (for the intraclass correlation
+of two variables, see Details) or \code{"shepherd"} (for Shepherd's Pi
 correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric or logical variable, a factor with two levels, or another
@@ -40,7 +41,10 @@ better, though the Bishara and Hittner (2017) paper favours the Fieller
 correction. Both are generally very similar.}
 
 \item{...}{Additional arguments (e.g., \code{alternative}) to be passed to
-other methods. See \code{stats::cor.test} for further details.}
+other methods. See \code{stats::cor.test} for further details. With
+\code{method = "icc"}, \code{icc_type} selects the intraclass correlation, one of
+\code{"ICC1"}, \code{"ICC2"} (default), \code{"ICC3"}, \code{"ICC1k"}, \code{"ICC2k"}, or
+\code{"ICC3k"} (see \code{psych::ICC()}).}
 }
 \value{
 A list containing a \emph{p}-value and the statistic or the CI bounds.

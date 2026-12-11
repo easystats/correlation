@@ -38,7 +38,8 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 \code{"polychoric"}, \code{"tetrachoric"}, \code{"biweight"}, \code{"distance"}, \code{"percentage"}
 (for percentage bend correlation), \code{"blomqvist"} (for Blomqvist's
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
-(for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
+(for Gaussian Rank correlation), \code{"icc"} (for the intraclass correlation
+of two variables, see Details) or \code{"shepherd"} (for Shepherd's Pi
 correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric or logical variable, a factor with two levels, or another
@@ -119,7 +120,10 @@ of the variables partialled out. See the 'Bootstrap' section.}
 \item{verbose}{Toggle warnings.}
 
 \item{...}{Additional arguments (e.g., \code{alternative}) to be passed to
-other methods. See \code{stats::cor.test} for further details.}
+other methods. See \code{stats::cor.test} for further details. With
+\code{method = "icc"}, \code{icc_type} selects the intraclass correlation, one of
+\code{"ICC1"}, \code{"ICC2"} (default), \code{"ICC3"}, \code{"ICC1k"}, \code{"ICC2k"}, or
+\code{"ICC3k"} (see \code{psych::ICC()}).}
 }
 \value{
 A data frame of class \code{easycor_test} with the coefficient, its
@@ -220,6 +224,13 @@ reduce the effect of possibly spurious outliers.
 estimator is a simple and well-performing alternative for robust rank
 correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 the ranks.
+\item \strong{Intraclass correlation}: Agreement of two variables that measure the
+same quantity, for example two raters or the two members of a dyad, with the
+variables as the columns of a two-way design (\code{psych::ICC()}). The type is
+set with \code{icc_type}: \code{"ICC1"}, \code{"ICC2"} (default, absolute agreement of
+random raters), \code{"ICC3"} (consistency of fixed raters), or the same
+coefficients for the mean of both variables (\code{"ICC1k"}, \code{"ICC2k"},
+\code{"ICC3k"}). The F test of the model gives the p-value.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
@@ -380,6 +391,9 @@ if (require("Hmisc", quietly = TRUE)) {
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gamma")
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gaussian")
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "shepherd")
+if (require("psych", quietly = TRUE)) {
+  cor_test(iris, "Sepal.Length", "Petal.Length", method = "icc", icc_type = "ICC3")
+}
 if (require("BayesFactor", quietly = TRUE)) {
   cor_test(iris, "Sepal.Length", "Sepal.Width", bayesian = TRUE)
 }

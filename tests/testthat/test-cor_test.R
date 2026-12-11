@@ -417,3 +417,28 @@ test_that("cor_test 2 valid observations", {
   )))
   expect_true(is.na(out$r))
 })
+
+test_that("cor_test icc", {
+  skip_if_not_installed("psych")
+
+  ref <- suppressMessages(suppressWarnings(
+    psych::ICC(iris[c("Sepal.Length", "Petal.Length")])
+  ))$results
+  out <- cor_test(iris, "Sepal.Length", "Petal.Length", method = "icc")
+  expect_equal(out$r, ref$ICC[ref$type == "ICC2"])
+  expect_equal(out$p, ref$p[ref$type == "ICC2"])
+  expect_equal(out$CI_low, ref[["lower bound"]][ref$type == "ICC2"])
+  expect_identical(out$Method, "Intraclass (ICC2)")
+
+  out <- cor_test(iris, "Sepal.Length", "Petal.Length", method = "icc", icc_type = "ICC3")
+  expect_equal(out$r, ref$ICC[ref$type == "ICC3"])
+
+  # perfect agreement
+  d <- data.frame(a = 1:10, b = 1:10)
+  expect_equal(cor_test(d, "a", "b", method = "icc")$r, 1)
+
+  expect_error(
+    cor_test(iris, "Sepal.Length", "Petal.Length", method = "icc", bayesian = TRUE),
+    "not supported"
+  )
+})

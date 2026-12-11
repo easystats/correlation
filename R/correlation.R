@@ -137,6 +137,14 @@
 #' correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 #' the ranks.
 #'
+#' - **Intraclass correlation**: Agreement of two variables that measure the
+#' same quantity, for example two raters or the two members of a dyad, with the
+#' variables as the columns of a two-way design (`psych::ICC()`). The type is
+#' set with `icc_type`: `"ICC1"`, `"ICC2"` (default, absolute agreement of
+#' random raters), `"ICC3"` (consistency of fixed raters), or the same
+#' coefficients for the mean of both variables (`"ICC1k"`, `"ICC2k"`,
+#' `"ICC3k"`). The F test of the model gives the p-value.
+#'
 #' - **Polychoric correlation**: Correlation between two theorized
 #' normally distributed continuous latent variables, from two observed ordinal
 #' variables.
