@@ -6,7 +6,8 @@ test_that("correlation with grouped data", {
     correlation(
       subset(df, select = c("am", "mpg")),
       subset(df, select = c("wt"))
-    )
+    ),
+    regexp = "object"
   )
 
   corr_df <- correlation(
