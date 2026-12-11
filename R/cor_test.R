@@ -13,7 +13,8 @@
 #'   `"polychoric"`, `"tetrachoric"`, `"biweight"`, `"distance"`, `"percentage"`
 #'   (for percentage bend correlation), `"blomqvist"` (for Blomqvist's
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
-#'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
+#'   (for Gaussian Rank correlation), `"tau_a"` (for Kendall's tau-a),
+#'   `"tau_c"` (for Stuart's tau-c) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
 #'   method: Spearman when an ordered factor with three or more levels is paired
 #'   with a numeric or logical variable, a factor with two levels, or another
@@ -465,6 +466,10 @@ cor_test <- function(
     insight::format_error(
       "Bayesian gamma correlations are not supported yet. Get in touch if you want to contribute."
     )
+  } else if (method %in% c("tau_a", "tau_c")) {
+    insight::format_error(
+      "Bayesian Kendall's tau-a and Stuart's tau-c are not supported yet. Get in touch if you want to contribute."
+    )
   } else if (method %in% c("shepherd", "sheperd", "shepherdspi", "pi")) {
     out <- .cor_test_shepherd(data, x, y, ci = ci, bayesian = TRUE, ...)
   } else {
@@ -777,6 +782,8 @@ cor_test <- function(
     .cor_test_hoeffding(data, x, y, ci = ci, ...)
   } else if (method == "somers") {
     .cor_test_somers(data, x, y, ci = ci, ...)
+  } else if (method %in% c("tau_a", "tau_c")) {
+    .cor_test_tau(data, x, y, ci = ci, method = method, ...)
   } else if (method == "gamma") {
     .cor_test_gamma(data, x, y, ci = ci, ...)
   } else if (method == "gaussian") {

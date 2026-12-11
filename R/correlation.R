@@ -124,6 +124,17 @@
 #' constant (capped at -1 and 1), and its t and p-value are those of the
 #' point-biserial (Schmidt & Hunter, 2015, ch. 3).
 #'
+#' - **Kendall's tau-a and Stuart's tau-c**: `method = "kendall"` gives
+#' tau-b, which corrects for ties in both variables. `method = "tau_a"` is
+#' Kendall's tau-a, the difference of concordant and discordant pairs over all
+#' pairs, and `method = "tau_c"` is Stuart's tau-c, which suits ordinal
+#' variables with a different number of categories (Stuart, 1953). The
+#' coefficients and their CIs come from [DescTools::KendallTauA()] and
+#' [DescTools::StuartTauC()]. The three coefficients share the numerator of
+#' Kendall's test, so the statistic `z` and the p-value are those of the
+#' normal approximation of [stats::cor.test()] with `method = "kendall"`. They
+#' need the DescTools package.
+#'
 #' - **Gamma correlation**: The Goodman-Kruskal gamma statistic is
 #' similar to Kendall's Tau coefficient. It is relatively robust to outliers and
 #' deals well with data that have many ties.
@@ -320,6 +331,9 @@
 #' correlation(iris, select = c("Sepal.Length", "Petal.Length"), cluster = "id", iterations = 200)
 #'
 #' @references
+#'
+#' - Stuart, A. (1953). The estimation and comparison of strengths of
+#'   association in contingency tables. Biometrika, 40(1-2), 105-110.
 #'
 #' - Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
 #'   application. Cambridge University Press.
