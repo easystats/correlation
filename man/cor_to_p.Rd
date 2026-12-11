@@ -7,7 +7,7 @@
 \usage{
 cor_to_ci(cor, n, ci = 0.95, method = "pearson", correction = "fieller", ...)
 
-cor_to_p(cor, n, method = "pearson")
+cor_to_p(cor, n, method = "pearson", p_adjust = "none")
 }
 \arguments{
 \item{cor}{A correlation matrix or coefficient.}
@@ -41,6 +41,12 @@ correction. Both are generally very similar.}
 
 \item{...}{Additional arguments (e.g., \code{alternative}) to be passed to
 other methods. See \code{stats::cor.test} for further details.}
+
+\item{p_adjust}{Adjustment of the \emph{p}-values for multiple comparisons, one
+of the methods of \code{\link[stats:p.adjust]{stats::p.adjust()}}. Defaults to \code{"none"}. For a square
+matrix, only the off-diagonal values of one triangle are adjusted, and the
+adjusted values are mirrored. Confidence intervals are not adjusted by
+\code{cor_to_ci()}; use a higher \code{ci} level for simultaneous intervals.}
 }
 \value{
 A list containing a \emph{p}-value and the statistic or the CI bounds.
@@ -53,6 +59,7 @@ coefficients.
 cor.test(iris$Sepal.Length, iris$Sepal.Width)
 cor_to_p(-0.1175698, n = 150)
 cor_to_p(cor(iris[1:4]), n = 150)
+cor_to_p(cor(iris[1:4]), n = 150, p_adjust = "holm")
 cor_to_ci(-0.1175698, n = 150)
 cor_to_ci(cor(iris[1:4]), n = 150)
 
