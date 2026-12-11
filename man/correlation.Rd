@@ -452,10 +452,8 @@ correlation(iris, select = c("Sepal.Length", "Petal.Length"), cluster = "id", it
 \itemize{
 \item Chatterjee, S. (2021). A new coefficient of correlation. Journal of the
 American Statistical Association, 116(536), 2009-2022.
-
 \item Lin, Z., & Han, F. (2024). On the failure of the bootstrap for
 Chatterjee's rank correlation. Biometrika, 111(3), 1063-1070.
-
 \item Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
 application. Cambridge University Press.
 \item Efron, B., & Tibshirani, R. J. (1993). An introduction to the bootstrap.
