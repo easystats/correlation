@@ -15,7 +15,7 @@
     keep_ordinal = keep_ordinal
   )
 
-  if (method == "polychoric") {
+  if (method %in% c("polychoric", "eta")) {
     vars <- names(data)
   } else if (multilevel) {
     vars <- names(data[sapply(data, is.numeric)])

@@ -13,7 +13,8 @@
 #'   `"polychoric"`, `"tetrachoric"`, `"biweight"`, `"distance"`, `"percentage"`
 #'   (for percentage bend correlation), `"blomqvist"` (for Blomqvist's
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
-#'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
+#'   (for Gaussian Rank correlation), `"eta"` (for the correlation ratio of a
+#'   numeric variable and a categorical variable) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
 #'   method: Spearman when an ordered factor with three or more levels is paired
 #'   with a numeric or logical variable, a factor with two levels, or another
@@ -284,7 +285,7 @@ cor_test <- function(
   }
 
   # Make sure factor is no factor
-  if (!method %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric", "eta")) {
     data[vars] <- datawizard::to_numeric(
       data[vars],
       dummy_factors = FALSE
@@ -381,6 +382,10 @@ cor_test <- function(
   if (method == "auto" && bayesian) {
     method <- "pearson"
   }
+  # the placeholder data of an invalid pair has no categorical variable
+  if (invalid && method == "eta") {
+    method <- "pearson"
+  }
 
   # Frequentist
   if (!bayesian) {
@@ -464,6 +469,10 @@ cor_test <- function(
   } else if (method == "gamma") {
     insight::format_error(
       "Bayesian gamma correlations are not supported yet. Get in touch if you want to contribute."
+    )
+  } else if (method == "eta") {
+    insight::format_error(
+      "Bayesian correlation ratios are not supported yet. Get in touch if you want to contribute."
     )
   } else if (method %in% c("shepherd", "sheperd", "shepherdspi", "pi")) {
     out <- .cor_test_shepherd(data, x, y, ci = ci, bayesian = TRUE, ...)
@@ -777,6 +786,8 @@ cor_test <- function(
     .cor_test_hoeffding(data, x, y, ci = ci, ...)
   } else if (method == "somers") {
     .cor_test_somers(data, x, y, ci = ci, ...)
+  } else if (method == "eta") {
+    .cor_test_eta(data, x, y, ci = ci, ...)
   } else if (method == "gamma") {
     .cor_test_gamma(data, x, y, ci = ci, ...)
   } else if (method == "gaussian") {

@@ -23,7 +23,8 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 \code{"polychoric"}, \code{"tetrachoric"}, \code{"biweight"}, \code{"distance"}, \code{"percentage"}
 (for percentage bend correlation), \code{"blomqvist"} (for Blomqvist's
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
-(for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
+(for Gaussian Rank correlation), \code{"eta"} (for the correlation ratio of a
+numeric variable and a categorical variable) or \code{"shepherd"} (for Shepherd's Pi
 correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric or logical variable, a factor with two levels, or another
