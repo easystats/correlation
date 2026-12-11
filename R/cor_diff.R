@@ -1,0 +1,119 @@
+#' Difference between two correlations
+#'
+#' Compares two correlations from independent samples, for example the same
+#' pair of variables in two groups. Frequentist correlations are compared with
+#' the 'cocor' package: the test is Fisher's (1925) z test and the confidence
+#' interval is the one of Zou (2007). Bayesian correlations are compared
+#' through the difference of the posterior draws of the two correlations.
+#'
+#' @param x,y Two outputs of [`cor_test()`] (both frequentist or both
+#'   Bayesian), computed on independent samples.
+#' @param ci Confidence/Credible Interval level.
+#' @param iterations Number of posterior draws of each correlation for
+#'   Bayesian correlations.
+#' @param ... Currently ignored.
+#'
+#' @return A data frame with the difference `x - y` (`Difference`), its
+#'   interval, and the test. Frequentist results have the columns `z` and `p`.
+#'   Bayesian results have the columns `pd` (probability of direction) and
+#'   the interval is the highest density interval.
+#'
+#' @references
+#' Fisher, R. A. (1925). Statistical methods for research workers. Oliver and
+#' Boyd.
+#'
+#' Zou, G. Y. (2007). Toward using confidence intervals to compare
+#' correlations. Psychological Methods, 12(4), 399-413.
+#'
+#' @examples
+#' g1 <- cor_test(iris[iris$Species == "setosa", ], "Sepal.Length", "Sepal.Width")
+#' g2 <- cor_test(iris[iris$Species == "virginica", ], "Sepal.Length", "Sepal.Width")
+#' cor_diff(g1, g2)
+#' @export
+cor_diff <- function(x, y, ci = 0.95, iterations = 4000, ...) {
+  if (!inherits(x, "easycor_test") || !inherits(y, "easycor_test")) {
+    insight::format_error("`x` and `y` must be outputs of `cor_test()`.")
+  }
+  if (nrow(x) != 1L || nrow(y) != 1L) {
+    insight::format_error("`x` and `y` must have one row.")
+  }
+  bayesian <- c("rho" %in% names(x), "rho" %in% names(y))
+  if (bayesian[1] != bayesian[2]) {
+    insight::format_error(
+      "`x` and `y` must both be frequentist or both be Bayesian correlations."
+    )
+  }
+
+  if (bayesian[1]) {
+    .cor_diff_bayesian(x, y, ci = ci, iterations = iterations)
+  } else {
+    .cor_diff_frequentist(x, y, ci = ci)
+  }
+}
+
+.cor_diff_frequentist <- function(x, y, ci = 0.95) {
+  insight::check_if_installed("cocor", "to compare correlations")
+
+  rez <- cocor::cocor.indep.groups(
+    r1.jk = x$r,
+    r2.hm = y$r,
+    n1 = x$n_Obs,
+    n2 = y$n_Obs,
+    alternative = "two.sided",
+    test = c("fisher1925", "zou2007"),
+    conf.level = ci
+  )
+
+  data.frame(
+    Parameter1 = .cor_diff_label(x),
+    Parameter2 = .cor_diff_label(y),
+    Difference = x$r - y$r,
+    CI_low = rez@zou2007$conf.int[1],
+    CI_high = rez@zou2007$conf.int[2],
+    z = rez@fisher1925$statistic,
+    p = rez@fisher1925$p.value,
+    n_Obs1 = x$n_Obs,
+    n_Obs2 = y$n_Obs,
+    Method = "Fisher's z (independent groups)",
+    stringsAsFactors = FALSE
+  )
+}
+
+.cor_diff_bayesian <- function(x, y, ci = 0.95, iterations = 4000) {
+  insight::check_if_installed("BayesFactor", "for Bayesian correlations")
+  insight::check_if_installed("bayestestR", "for Bayesian correlations")
+
+  draws <- function(obj) {
+    d <- attributes(obj)$data
+    vars <- c(obj$Parameter1, obj$Parameter2)
+    d <- d[stats::complete.cases(d[vars]), vars]
+    bf <- suppressWarnings(
+      BayesFactor::correlationBF(d[[1]], d[[2]], rscale = "medium")
+    )
+    as.numeric(BayesFactor::posterior(
+      bf,
+      iterations = iterations,
+      progress = FALSE
+    )[, "rho"])
+  }
+  delta <- draws(x) - draws(y)
+  interval <- bayestestR::hdi(delta, ci = ci)
+
+  data.frame(
+    Parameter1 = .cor_diff_label(x),
+    Parameter2 = .cor_diff_label(y),
+    Difference = stats::median(delta),
+    CI = ci,
+    CI_low = interval$CI_low,
+    CI_high = interval$CI_high,
+    pd = as.numeric(bayestestR::p_direction(delta)),
+    n_Obs1 = x$n_Obs,
+    n_Obs2 = y$n_Obs,
+    Method = "Bayesian difference of posterior draws",
+    stringsAsFactors = FALSE
+  )
+}
+
+.cor_diff_label <- function(x) {
+  paste(x$Parameter1, x$Parameter2, sep = " - ")
+}
