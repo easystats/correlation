@@ -63,6 +63,7 @@ Imports:
 Suggests:
     BayesFactor,
     discovr,
+    effectsize,
     energy,
     ggplot2,
     ggraph,

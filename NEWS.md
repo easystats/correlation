@@ -2,6 +2,10 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` gain `method = "eta"`, the correlation ratio
+  of a numeric variable and a categorical variable (the square root of eta
+  squared, with a noncentral-F CI). Requires the effectsize package (#356).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
