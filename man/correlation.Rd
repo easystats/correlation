@@ -108,7 +108,9 @@ Ordered factors are converted to the ranks of their levels. If \code{FALSE},
 factors are removed upfront.}
 
 \item{partial}{Can be \code{TRUE} or \code{"semi"} for partial and semi-partial
-correlations, respectively.}
+correlations, respectively. With \code{TRUE}, \code{x} and \code{y} are adjusted for all
+other columns of \code{data}. A character vector of column names adjusts \code{x} and
+\code{y} for these columns only, so that the other columns are ignored.}
 
 \item{partial_bayesian}{If partial correlations under a Bayesian framework
 are needed, you will also need to set \code{partial_bayesian} to \code{TRUE} to

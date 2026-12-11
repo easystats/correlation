@@ -34,7 +34,9 @@
 #'   Ordered factors are converted to the ranks of their levels. If `FALSE`,
 #'   factors are removed upfront.
 #' @param partial Can be `TRUE` or `"semi"` for partial and semi-partial
-#'   correlations, respectively.
+#'   correlations, respectively. With `TRUE`, `x` and `y` are adjusted for all
+#'   other columns of `data`. A character vector of column names adjusts `x` and
+#'   `y` for these columns only, so that the other columns are ignored.
 #' @inheritParams datawizard::adjust
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
@@ -190,6 +192,12 @@ cor_test <- function(
     insight::format_error(
       "The names you entered for x and y are not available in the dataset. Make sure there are no typos!"
     )
+  }
+
+  # partial correlations adjusted for named columns only
+  if (is.character(partial) && !identical(partial, "semi")) {
+    data <- .partial_variables_data(data, x, y, partial, cluster)
+    partial <- TRUE
   }
 
   if (ci == "default") {
@@ -537,6 +545,26 @@ cor_test <- function(
 
 
 # Utilities ---------------------------------------------------------------
+
+# Keep `x`, `y`, the columns to adjust for, and the cluster column, so that
+# `partial = TRUE` adjusts for the named columns only
+#' @keywords internal
+.partial_variables_data <- function(data, x, y, partial, cluster = NULL) {
+  missing_vars <- setdiff(partial, names(data))
+  if (length(missing_vars) > 0L) {
+    insight::format_error(paste0(
+      "The variables in `partial` are not in the data: ",
+      toString(missing_vars),
+      "."
+    ))
+  }
+  if (any(partial %in% c(x, y, cluster))) {
+    insight::format_error(
+      "`partial` cannot contain `x`, `y`, or the `cluster` column."
+    )
+  }
+  data[unique(c(x, y, partial, cluster))]
+}
 
 # Partial, winsorize, and rank transform x and y, in this order
 #' @keywords internal
