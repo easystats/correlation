@@ -581,6 +581,16 @@ correlation <- function(
     )
   )
 
+  # `params <- result` above carried the `ci_method` of the first pair; a
+  # table of mixed methods (`method = "auto"`) has no single label
+  if (!isTRUE(bootstrap) && !bayesian) {
+    attr(out, "ci_method") <- if (tolower(method) == "auto") {
+      NULL
+    } else {
+      .frequentist_ci_method_label(method, ...)
+    }
+  }
+
   # bootstrap attributes: `params <- result` above carried the first pair's
   # `ci_method`, `iterations` (kept), and `bootstrap_replicates` into `out`;
   # overwrite the first two with the whole-table values (`iterations` is the
