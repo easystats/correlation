@@ -417,3 +417,21 @@ test_that("cor_test 2 valid observations", {
   )))
   expect_true(is.na(out$r))
 })
+
+test_that("cor_test() errors for unordered factors and text with 3+ values (#419)", {
+  d <- mtcars
+  d$cyl_f <- factor(d$cyl)
+  d$cyl_chr <- c("four", "six", "eight")[match(d$cyl, c(4, 6, 8))]
+  expect_error(cor_test(d, "mpg", "cyl_f"), "unordered factor")
+  expect_error(cor_test(d, "cyl_chr", "mpg"), "unordered factor")
+
+  # ordered factors, two-level factors, and numeric text are not affected
+  d$cyl_o <- factor(d$cyl, ordered = TRUE)
+  expect_no_error(cor_test(d, "mpg", "cyl_o"))
+  d$am_f <- factor(d$am)
+  expect_no_error(cor_test(d, "mpg", "am_f"))
+  d$cyl_num <- as.character(d$cyl)
+  expect_no_error(cor_test(d, "mpg", "cyl_num"))
+  # polychoric correlations assume ordered levels
+  expect_no_error(cor_test(d, "cyl_f", "gear", method = "polychoric"))
+})

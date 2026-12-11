@@ -17,6 +17,12 @@
 
 ## Changes
 
+- `cor_test()` now stops when `x` or `y` is an unordered factor or a text
+  column with three or more values (text that holds only numbers is exempt).
+  Their integer codes, and so the coefficient, depended on the order of the
+  levels. Use `correlation(include_factors = TRUE)` to dummy-code them, or an
+  ordered factor (#419).
+
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
   2018), instead of a Bayesian Pearson correlation of the raw data (#224).
