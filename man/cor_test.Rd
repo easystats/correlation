@@ -221,6 +221,18 @@ reduce the effect of possibly spurious outliers.
 estimator is a simple and well-performing alternative for robust rank
 correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 the ranks.
+\item \strong{Correlation ratio (eta)}: \code{method = "eta"} measures the association
+between a categorical variable (factor, character or logical) and a numeric
+variable, including nonlinear association. It is the square root of the
+proportion of the variance of the numeric variable that the groups explain
+(eta squared of a one-way ANOVA), which is the multiple R of the model.
+The CI is the square root of the two-sided noncentral-F CI of eta squared
+(\code{\link[effectsize:F_to_eta2]{effectsize::F_to_eta2()}}), and the test statistic and p-value are those
+of the ANOVA F test. Eta is asymmetric: it describes the numeric variable
+given the groups, and each pair needs one categorical and one numeric
+variable. In \code{correlation()}, factors are kept as groups, and only pairs
+of one categorical and one numeric column are tested. It needs the
+effectsize package.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
