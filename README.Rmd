@@ -197,7 +197,7 @@ correlations *adjusted* for some group (*hierarchical*) variability.
 
 ```{r README-13}
 iris %>%
-  correlation(partial = TRUE, multilevel = TRUE) %>%
+  correlation(partial = TRUE, random_factors = TRUE) %>%
   summary()
 ```
 
@@ -207,7 +207,7 @@ correlations:
 
 ```{r README-14}
 iris %>%
-  correlation(partial = FALSE, multilevel = TRUE) %>%
+  correlation(partial = FALSE, random_factors = TRUE) %>%
   summary()
 ```
 

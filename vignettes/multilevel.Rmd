@@ -112,16 +112,16 @@ entered as a random effect in a mixed linear regression.
 
 You can compute them with the
 [**correlations**](https://github.com/easystats/correlation) package by setting
-the `multilevel` argument to `TRUE`.
+the `random_factors` argument to `TRUE`.
 
 ```{r}
-correlation(data, multilevel = TRUE)
+correlation(data, random_factors = TRUE)
 ```
 
 For completeness, let's also see if its Bayesian cousin agrees with it:
 
 ```{r}
-correlation(data, multilevel = TRUE, bayesian = TRUE)
+correlation(data, random_factors = TRUE, bayesian = TRUE)
 ```
 
 **Dayum!** 

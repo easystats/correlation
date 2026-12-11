@@ -30,12 +30,17 @@
 #'   pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 #'   frequentist partialization).
 #' @param include_factors If `TRUE`, the factors are kept and eventually
-#'   converted to numeric or used as random effects (depending of `multilevel`).
+#'   converted to numeric or used as random effects (depending of `random_factors`).
 #'   Ordered factors are converted to the ranks of their levels. If `FALSE`,
 #'   factors are removed upfront.
 #' @param partial Can be `TRUE` or `"semi"` for partial and semi-partial
 #'   correlations, respectively.
-#' @inheritParams datawizard::adjust
+#' @param random_factors If `TRUE`, the factors are included as random factors
+#'   (random intercepts) of a mixed model, and the correlation is adjusted for
+#'   them (multilevel correlation). See the section on multilevel correlations.
+#'   Use [cor_between_within()] to get the correlations within and between the
+#'   levels of a grouping factor.
+#' @param multilevel Deprecated. Use `random_factors` instead.
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
 #'   These correspond to scale values of `1/sqrt(27)`, `1/3`, `1/sqrt(3)` and
@@ -156,7 +161,7 @@
 #' # Partial
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", partial = TRUE)
 #' if (require("lme4", quietly = TRUE)) {
-#'   cor_test(iris, "Sepal.Length", "Sepal.Width", multilevel = TRUE)
+#'   cor_test(iris, "Sepal.Length", "Sepal.Width", random_factors = TRUE)
 #' }
 #' if (require("rstanarm", quietly = TRUE)) {
 #'   cor_test(iris, "Sepal.Length", "Sepal.Width", partial_bayesian = TRUE)
@@ -177,6 +182,7 @@ cor_test <- function(
   partial = FALSE,
   partial_bayesian = FALSE,
   multilevel = FALSE,
+  random_factors = FALSE,
   ranktransform = FALSE,
   winsorize = FALSE,
   bootstrap = FALSE,
@@ -185,6 +191,9 @@ cor_test <- function(
   verbose = TRUE,
   ...
 ) {
+  # `multilevel` is deprecated in favor of `random_factors`
+  multilevel <- .resolve_random_factors(random_factors, multilevel, !missing(multilevel))
+
   # valid matrix checks
   if (!all(x %in% names(data)) || !all(y %in% names(data))) {
     insight::format_error(
@@ -240,7 +249,7 @@ cor_test <- function(
     }
     if (multilevel) {
       insight::format_error(
-        "Bootstrap confidence intervals are not available for multilevel correlations (`multilevel = TRUE`)."
+        "Bootstrap confidence intervals are not available for multilevel correlations (`random_factors = TRUE`)."
       )
     }
     iterations <- .validate_iterations(iterations)

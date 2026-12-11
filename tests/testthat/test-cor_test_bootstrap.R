@@ -371,7 +371,7 @@ test_that("bootstrap is refused for Bayesian and multilevel correlations", {
       "Sepal.Length",
       "Petal.Length",
       bootstrap = TRUE,
-      multilevel = TRUE
+      random_factors = TRUE
     ),
     "not available for multilevel"
   )

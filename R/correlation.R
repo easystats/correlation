@@ -180,13 +180,16 @@
 #' effect in a mixed model (note that the remaining continuous variables of the
 #' dataset will still be included as fixed effects, similarly to regular partial
 #' correlations). The model is a random intercept model, i.e. the multilevel
-#' correlation is adjusted for `(1 | groupfactor)`.That said, there is an
+#' correlation is adjusted for `(1 | groupfactor)`. The argument `multilevel` is
+#' the deprecated name of `random_factors`. To get the correlations within and
+#' between the levels of a grouping factor, use [cor_between_within()]. That
+#' said, there is an
 #' important difference between using `cor_test()` and `correlation()`: If you
-#' set `multilevel=TRUE` in `correlation()` but `partial` is set to `FALSE` (as
+#' set `random_factors=TRUE` in `correlation()` but `partial` is set to `FALSE` (as
 #' per default), then a back-transformation from partial to non-partial
 #' correlation will be attempted (through [`pcor_to_cor()`][pcor_to_cor]).
 #' However, this is not possible when using `cor_test()` so that if you set
-#' `multilevel=TRUE` in it, the resulting correlations are partial one. Note
+#' `random_factors=TRUE` in it, the resulting correlations are partial one. Note
 #' that for Bayesian multilevel correlations, if `partial = FALSE`, the back
 #' transformation will also recompute *p*-values based on the new *r* scores,
 #' and will drop the Bayes factors (as they are not relevant anymore). To keep
@@ -384,6 +387,7 @@ correlation <- function(
   partial = FALSE,
   partial_bayesian = FALSE,
   multilevel = FALSE,
+  random_factors = FALSE,
   ranktransform = FALSE,
   winsorize = FALSE,
   bootstrap = FALSE,
@@ -393,6 +397,9 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  # `multilevel` is deprecated in favor of `random_factors`
+  multilevel <- .resolve_random_factors(random_factors, multilevel, !missing(multilevel))
+
   # valid matrix checks
   if (!partial && multilevel) {
     partial <- TRUE
@@ -869,7 +876,7 @@ correlation <- function(
       bayesian_test = bayesian_test,
       partial = partial,
       partial_bayesian = partial_bayesian,
-      multilevel = multilevel,
+      random_factors = multilevel,
       ranktransform = ranktransform,
       winsorize = winsorize,
       bootstrap = bootstrap,

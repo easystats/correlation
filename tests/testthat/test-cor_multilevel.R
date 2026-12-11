@@ -15,7 +15,7 @@ test_that("comparison rmcorr", {
     "Sepal.Length",
     "Sepal.Width",
     partial = TRUE,
-    multilevel = TRUE
+    random_factors = TRUE
   )
 
   expect_equal(rez$r, rez_rmcorr$r, tolerance = 0.001)
@@ -50,12 +50,12 @@ test_that("Reductio ad absurdum", {
   rez <- correlation(data)
   expect_equal(max(as.matrix(rez) - cormatrix), 0, tolerance = 0.000001)
 
-  rez <- suppressMessages(correlation(data, multilevel = TRUE, verbose = FALSE))
+  rez <- suppressMessages(correlation(data, random_factors = TRUE, verbose = FALSE))
   expect_equal(max(as.matrix(rez) - cormatrix), 0, tolerance = 0.01)
 
   rez <- suppressMessages(correlation(
     data,
-    multilevel = TRUE,
+    random_factors = TRUE,
     partial = TRUE,
     verbose = FALSE
   ))
@@ -74,14 +74,14 @@ test_that("multilevel back-conversion works with select2", {
   full <- correlation(
     d,
     select = c("gear", "hp", "wt", "mpg"),
-    multilevel = TRUE
+    random_factors = TRUE
   )
   expect_silent({
     rez <- correlation(
       d,
       select = c("gear", "hp", "wt"),
       select2 = "mpg",
-      multilevel = TRUE
+      random_factors = TRUE
     )
   })
 
@@ -102,7 +102,7 @@ test_that("multilevel back-conversion keeps the Method label", {
   rez <- correlation(
     d,
     select = c("gear", "hp", "wt", "mpg"),
-    multilevel = TRUE,
+    random_factors = TRUE,
     method = "spearman"
   )
   expect_identical(unique(rez$Method), "Spearman correlation")
@@ -110,7 +110,7 @@ test_that("multilevel back-conversion keeps the Method label", {
   rez <- correlation(
     d,
     select = c("gear", "hp", "wt", "mpg"),
-    multilevel = TRUE
+    random_factors = TRUE
   )
   expect_identical(unique(rez$Method), "Pearson correlation")
 })
@@ -123,7 +123,7 @@ test_that("multilevel back-conversion works with grouped data", {
   rez <- correlation(
     datawizard::data_group(d, "am"),
     select = c("gear", "hp", "wt", "mpg"),
-    multilevel = TRUE
+    random_factors = TRUE
   )
   expect_identical(unique(rez$Group), c("0", "1"))
 
@@ -131,7 +131,7 @@ test_that("multilevel back-conversion works with grouped data", {
     expected <- correlation(
       d[d$am == g, ],
       select = c("gear", "hp", "wt", "mpg"),
-      multilevel = TRUE
+      random_factors = TRUE
     )
     observed <- rez[rez$Group == as.character(g), ]
     expect_equal(observed$r, expected$r, tolerance = 1e-10)
@@ -150,9 +150,54 @@ test_that("multilevel back-conversion gives a clear error for Somers' D", {
       d,
       select = c("gear", "vs", "mpg"),
       method = "somers",
-      multilevel = TRUE
+      random_factors = TRUE
     ),
     regexp = "not available",
+    fixed = TRUE
+  )
+})
+
+test_that("random_factors replaces multilevel, #253", {
+  skip_if_not_or_load_if_installed("lme4")
+  set.seed(123)
+  new <- cor_test(
+    iris[c(1, 2, 5)],
+    "Sepal.Length",
+    "Sepal.Width",
+    random_factors = TRUE
+  )
+  expect_no_warning(
+    cor_test(iris[c(1, 2, 5)], "Sepal.Length", "Sepal.Width", random_factors = TRUE)
+  )
+  set.seed(123)
+  expect_warning(
+    old <- cor_test(
+      iris[c(1, 2, 5)],
+      "Sepal.Length",
+      "Sepal.Width",
+      multilevel = TRUE
+    ),
+    "`multilevel` is deprecated",
+    fixed = TRUE
+  )
+  expect_equal(as.data.frame(new), as.data.frame(old), ignore_attr = TRUE)
+
+  set.seed(123)
+  new <- correlation(iris, random_factors = TRUE, include_factors = TRUE)
+  expect_no_warning(correlation(iris, random_factors = TRUE, include_factors = TRUE))
+  set.seed(123)
+  expect_warning(
+    old <- correlation(iris, multilevel = TRUE, include_factors = TRUE),
+    "`multilevel` is deprecated",
+    fixed = TRUE
+  )
+  expect_equal(as.data.frame(new), as.data.frame(old), ignore_attr = TRUE)
+
+  expect_error(
+    suppressWarnings(
+      cor_test(iris, "Sepal.Length", "Sepal.Width", multilevel = TRUE, random_factors = "a")
+    ),
+    "only `random_factors`",
     fixed = TRUE
   )
 })

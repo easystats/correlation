@@ -2,6 +2,10 @@
 
 ## New features
 
+- New function `cor_between_within()` returns the correlation matrices within and between the levels of a grouping variable, with p-values and confidence intervals, using `psych::statsBy()` (#253).
+
+- `cor_test()` and `correlation()` gain the argument `random_factors`. The argument `multilevel` is deprecated in its favor and signals a warning when used. Results are unchanged (#253).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian

@@ -23,6 +23,7 @@ correlation(
   partial = FALSE,
   partial_bayesian = FALSE,
   multilevel = FALSE,
+  random_factors = FALSE,
   ranktransform = FALSE,
   winsorize = FALSE,
   bootstrap = FALSE,
@@ -103,7 +104,7 @@ These correspond to scale values of \code{1/sqrt(27)}, \code{1/3}, \code{1/sqrt(
 correlation is repeated two times).}
 
 \item{include_factors}{If \code{TRUE}, the factors are kept and eventually
-converted to numeric or used as random effects (depending of \code{multilevel}).
+converted to numeric or used as random effects (depending of \code{random_factors}).
 Ordered factors are converted to the ranks of their levels. If \code{FALSE},
 factors are removed upfront.}
 
@@ -116,9 +117,13 @@ obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
-\item{multilevel}{If \code{TRUE}, the factors are included as random factors.
-Else, if \code{FALSE} (default), they are included as fixed effects in the
-simple regression model.}
+\item{multilevel}{Deprecated. Use \code{random_factors} instead.}
+
+\item{random_factors}{If \code{TRUE}, the factors are included as random factors
+(random intercepts) of a mixed model, and the correlation is adjusted for
+them (multilevel correlation). See the section on multilevel correlations.
+Use \code{\link[=cor_between_within]{cor_between_within()}} to get the correlations within and between the
+levels of a grouping factor.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more
@@ -308,13 +313,16 @@ the variable to be adjusted for is a factor and is included as a random
 effect in a mixed model (note that the remaining continuous variables of the
 dataset will still be included as fixed effects, similarly to regular partial
 correlations). The model is a random intercept model, i.e. the multilevel
-correlation is adjusted for \code{(1 | groupfactor)}.That said, there is an
+correlation is adjusted for \code{(1 | groupfactor)}. The argument \code{multilevel} is
+the deprecated name of \code{random_factors}. To get the correlations within and
+between the levels of a grouping factor, use \code{\link[=cor_between_within]{cor_between_within()}}. That
+said, there is an
 important difference between using \code{cor_test()} and \code{correlation()}: If you
-set \code{multilevel=TRUE} in \code{correlation()} but \code{partial} is set to \code{FALSE} (as
+set \code{random_factors=TRUE} in \code{correlation()} but \code{partial} is set to \code{FALSE} (as
 per default), then a back-transformation from partial to non-partial
 correlation will be attempted (through \code{\link[=pcor_to_cor]{pcor_to_cor()}}).
 However, this is not possible when using \code{cor_test()} so that if you set
-\code{multilevel=TRUE} in it, the resulting correlations are partial one. Note
+\code{random_factors=TRUE} in it, the resulting correlations are partial one. Note
 that for Bayesian multilevel correlations, if \code{partial = FALSE}, the back
 transformation will also recompute \emph{p}-values based on the new \emph{r} scores,
 and will drop the Bayes factors (as they are not relevant anymore). To keep
