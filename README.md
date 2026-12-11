@@ -311,7 +311,7 @@ They can be see as correlations *adjusted* for some group
 
 ``` r
 iris %>%
-  correlation(partial = TRUE, multilevel = TRUE) %>%
+  correlation(partial = TRUE, random_factors = TRUE) %>%
   summary()
 ## # Correlation Matrix (pearson-method)
 ## 
@@ -330,7 +330,7 @@ convert the partial coefficient into regular ones.These can be
 
 ``` r
 iris %>%
-  correlation(partial = FALSE, multilevel = TRUE) %>%
+  correlation(partial = FALSE, random_factors = TRUE) %>%
   summary()
 ## Parameter    | Petal.Width | Petal.Length | Sepal.Width
 ## -------------------------------------------------------

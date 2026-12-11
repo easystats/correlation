@@ -211,7 +211,7 @@ test_that("format checks", {
   out <- suppressWarnings(correlation(
     iris,
     include_factors = TRUE,
-    multilevel = TRUE,
+    random_factors = TRUE,
     bayesian = TRUE,
     partial = TRUE,
     partial_bayesian = TRUE
@@ -568,14 +568,14 @@ test_that("biserial correlations keep the multilevel grouping factor", {
     with_factors <- suppressMessages(suppressWarnings(correlation(
       d,
       method = m,
-      multilevel = TRUE,
+      random_factors = TRUE,
       partial = TRUE,
       include_factors = TRUE
     )))
     ref <- suppressMessages(suppressWarnings(correlation(
       d,
       method = m,
-      multilevel = TRUE,
+      random_factors = TRUE,
       partial = TRUE
     )))
     expect_identical(nrow(with_factors), 1L)
