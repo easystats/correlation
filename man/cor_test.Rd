@@ -66,7 +66,10 @@ These correspond to scale values of \code{1/sqrt(27)}, \code{1/3}, \code{1/sqrt(
 
 \item{include_factors}{If \code{TRUE}, the factors are kept and eventually
 converted to numeric or used as random effects (depending of \code{multilevel}).
-Ordered factors are converted to the ranks of their levels. If \code{FALSE},
+Ordered factors are converted to the ranks of their levels. If \code{"binary"}
+(\code{correlation()} only), factors with two levels become one 0/1 column, so
+that Pearson correlations with them are point-biserial (or phi)
+coefficients, and the other factors are kept as with \code{TRUE}. If \code{FALSE},
 factors are removed upfront.}
 
 \item{partial}{Can be \code{TRUE} or \code{"semi"} for partial and semi-partial
