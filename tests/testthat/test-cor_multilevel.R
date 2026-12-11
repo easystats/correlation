@@ -156,3 +156,52 @@ test_that("multilevel back-conversion gives a clear error for Somers' D", {
     fixed = TRUE
   )
 })
+
+test_that("multilevel = 'factors' adjusts for the grouping factors only (#290)", {
+  skip_if_not_or_load_if_installed("lme4")
+  r2 <- cor_test(
+    iris[c(1, 2, 5)],
+    "Sepal.Length",
+    "Sepal.Width",
+    multilevel = "factors"
+  )
+  r3 <- cor_test(
+    iris[c(1, 2, 3, 5)],
+    "Sepal.Length",
+    "Sepal.Width",
+    multilevel = "factors"
+  )
+  # extra numeric columns do not change the coefficient
+  expect_equal(r2$r, r3$r, tolerance = 1e-8)
+  # same as the two-column multilevel correlation
+  r_true <- cor_test(
+    iris[c(1, 2, 5)],
+    "Sepal.Length",
+    "Sepal.Width",
+    multilevel = TRUE
+  )
+  expect_equal(r2$r, r_true$r, tolerance = 1e-8)
+
+  # multilevel = TRUE still adjusts for all other columns
+  r3_true <- cor_test(
+    iris[c(1, 2, 3, 5)],
+    "Sepal.Length",
+    "Sepal.Width",
+    multilevel = TRUE
+  )
+  expect_false(isTRUE(all.equal(r3_true$r, r2$r, tolerance = 1e-6)))
+
+  # correlation(): the coefficient is the same for a subset of the columns
+  all_cols <- as.data.frame(correlation(iris, multilevel = "factors"))
+  sub <- as.data.frame(correlation(iris[c(1, 2, 5)], multilevel = "factors"))
+  expect_equal(
+    all_cols$r[all_cols$Parameter1 == "Sepal.Length" & all_cols$Parameter2 == "Sepal.Width"],
+    sub$r,
+    tolerance = 1e-8
+  )
+
+  expect_error(
+    cor_test(iris, "Sepal.Length", "Sepal.Width", multilevel = "foo"),
+    regex = "must be"
+  )
+})
