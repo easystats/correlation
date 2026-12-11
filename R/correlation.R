@@ -137,6 +137,14 @@
 #' correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 #' the ranks.
 #'
+#' - **Predictive power score**: Score of a decision tree that predicts the
+#' second variable of a pair from the first (`ppsr::score()`), relative to a
+#' naive baseline. It ranges from 0 (no predictive power) to 1 (perfect
+#' prediction), detects non-linear relationships and works with numeric and
+#' categorical variables. It is asymmetric (`x` predicts `y`) and has no sign,
+#' confidence interval, or p-value. The pair `(x, y)` and the pair `(y, x)`
+#' have different scores.
+#'
 #' - **Polychoric correlation**: Correlation between two theorized
 #' normally distributed continuous latent variables, from two observed ordinal
 #' variables.

@@ -417,3 +417,26 @@ test_that("cor_test 2 valid observations", {
   )))
   expect_true(is.na(out$r))
 })
+
+test_that("cor_test pps", {
+  skip_if_not_installed("ppsr")
+
+  out <- cor_test(iris, "Petal.Length", "Sepal.Length", method = "pps")
+  ref <- ppsr::score(iris, x = "Petal.Length", y = "Sepal.Length")
+  expect_equal(out$r, ref$pps)
+  expect_identical(out$Method, "Predictive Power Score")
+
+  # asymmetric: a non-linear relationship is predicted in one direction only
+  d <- data.frame(x = seq(-3, 3, length.out = 200))
+  d$y <- d$x^2
+  forward <- cor_test(d, "x", "y", method = "pps")$r
+  backward <- cor_test(d, "y", "x", method = "pps")$r
+  expect_gt(forward, 0.7)
+  expect_lt(backward, 0.1)
+  expect_lt(abs(cor_test(d, "x", "y")$r), 0.1)
+
+  expect_error(
+    cor_test(iris, "Petal.Length", "Sepal.Length", method = "pps", bayesian = TRUE),
+    "not supported"
+  )
+})
