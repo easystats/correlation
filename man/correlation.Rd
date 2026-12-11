@@ -454,7 +454,6 @@ correlation(iris, select = c("Sepal.Length", "Petal.Length"), cluster = "id", it
 \itemize{
 \item Bakdash, J. Z., & Marusich, L. R. (2017). Repeated measures correlation.
 Frontiers in Psychology, 8, 456.
-
 \item Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
 application. Cambridge University Press.
 \item Efron, B., & Tibshirani, R. J. (1993). An introduction to the bootstrap.
