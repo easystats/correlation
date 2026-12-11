@@ -12,7 +12,7 @@ test_that("summary.correlation - target column", {
   expect_error(summary(
     correlation(ggplot2::msleep),
     target = "not_a_column_name"
-  ))
+  ), regexp = "column name")
 })
 
 test_that("subsetting a correlation matrix keeps its attributes", {
