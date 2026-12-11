@@ -38,6 +38,13 @@
 
 ## Bug Fixes
 
+- `cor_test()` and `correlation()` with `method = "spearman"` and
+  `partial = TRUE` now rank the numeric variables before partialling, then
+  correlate the residuals and test them on n - 2 - k degrees of freedom, as
+  `ppcor::pcor(method = "spearman")` does. The coefficient and p-value
+  changed. Before, the raw variables were partialled and the residuals were
+  ranked (#200).
+
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
   intervals were usually too narrow and the p-values too small, and a biserial

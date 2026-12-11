@@ -296,7 +296,15 @@ partial correlations (before \code{p_adjust}) then match \code{ppcor} and the
 coefficient test of a linear model. Other methods, and Bayesian and
 multilevel partial correlations, treat the residuals as a new dataset, so
 their test statistics, p-values, CIs and BFs (but \emph{not} the correlation
-coefficient) can differ from other implementations. Such partial
+coefficient) can differ from other implementations. For
+\code{method = "spearman"}, the numeric variables are rank-transformed on the
+complete cases first (average ranks), the ranks are partialled, and the
+residuals are correlated and tested as Pearson correlations on n - 2 - k
+degrees of freedom, as \code{ppcor::pcor(method = "spearman")} does. The
+bootstrap ranks within each resample. For \code{method = "kendall"}, no
+rank-based partialling exists. The residuals of the raw variables are
+correlated, so the coefficient differs from the Kendall option of
+\code{ppcor::pcor()}. Such partial
 correlations can be represented as Gaussian Graphical Models (GGM), an
 increasingly popular tool in psychology. A GGM traditionally include a set of
 variables depicted as circles ("nodes"), and a set of lines that visualize
