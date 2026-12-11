@@ -638,3 +638,71 @@ test_that("full Bayesian partial correlations use partial_bayesian (#301)", {
   expect_equal(out$rho[1], ref$rho, tolerance = 1e-8)
   expect_true(attributes(out)$partial)
 })
+
+test_that("correlation() errors clearly with fewer than two numeric variables (#420)", {
+  # the error message is wrapped, so compare it with whitespace collapsed
+  error_text <- function(expr) {
+    gsub("\\s+", " ", tryCatch(expr, error = conditionMessage))
+  }
+  df <- data.frame(
+    x = as.Date("2020-01-01") + 0:9,
+    y = c(1, 3, 2, 5, 4, 6, 8, 7, 9, 10),
+    z = c(2, 1, 4, 3, 6, 5, 7, 9, 8, 10)
+  )
+
+  err <- error_text(correlation(df[c("x", "y")]))
+  expect_match(err, "At least two numeric variables", fixed = TRUE)
+  expect_match(err, "`x` (Date)", fixed = TRUE)
+  expect_false(grepl("include_factors", err, fixed = TRUE))
+
+  err <- error_text(correlation(data.frame(x = letters[1:10], y = 1:10)))
+  expect_match(err, "`x` (character)", fixed = TRUE)
+  expect_match(err, "include_factors = TRUE", fixed = TRUE)
+
+  # a single numeric column: no column was left out
+  err <- error_text(correlation(df["y"]))
+  expect_match(err, "At least two numeric variables", fixed = TRUE)
+  expect_false(grepl("not numeric", err, fixed = TRUE))
+
+  # with three columns, factors are not switched on, so a factor is left out
+  df3 <- data.frame(df[c("x", "y")], f = factor(rep(c("a", "b"), 5)))
+  err <- error_text(correlation(df3))
+  expect_match(err, "`x` (Date), `f` (factor)", fixed = TRUE)
+  expect_match(err, "include_factors = TRUE", fixed = TRUE)
+  df3$f <- factor(df3$f, ordered = TRUE)
+  err <- error_text(correlation(df3))
+  expect_match(err, "`f` (ordered)", fixed = TRUE)
+  expect_match(err, "include_factors = TRUE", fixed = TRUE)
+
+  # data2, select/select2 and grouped data reach the same check
+  expect_match(
+    error_text(correlation(df["y"], data2 = df["x"])),
+    "`x` (Date)",
+    fixed = TRUE
+  )
+  expect_match(
+    error_text(correlation(df["x"], data2 = df["y"])),
+    "`x` (Date)",
+    fixed = TRUE
+  )
+  expect_match(
+    error_text(correlation(df, select = "y", select2 = "x")),
+    "`x` (Date)",
+    fixed = TRUE
+  )
+  dfg <- data.frame(g = rep(c("a", "b"), each = 5), df[c("x", "y")])
+  expect_match(
+    error_text(correlation(datawizard::data_group(dfg, "g"))),
+    "`x` (Date)",
+    fixed = TRUE
+  )
+
+  # with `multilevel`, factors are random effects, not left out
+  err <- error_text(correlation(
+    data.frame(y = df$y, grp = factor(rep(1:2, 5))),
+    multilevel = TRUE,
+    verbose = FALSE
+  ))
+  expect_match(err, "At least two numeric variables", fixed = TRUE)
+  expect_false(grepl("not numeric", err, fixed = TRUE))
+})

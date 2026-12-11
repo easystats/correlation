@@ -836,6 +836,12 @@ correlation <- function(
     method = method,
     keep_ordinal = keep_ordinal
   )
+  if (nrow(combinations) == 0L) {
+    .error_too_few_variables(
+      data,
+      left_out = !include_factors && !keep_factors
+    )
+  }
   data <- .clean_data(
     data,
     include_factors = include_factors,
@@ -943,6 +949,37 @@ correlation <- function(
   }
 
   list(params = params, data = data)
+}
+
+
+# `left_out` is TRUE when cleaning dropped the non-numeric columns of `data`;
+# otherwise they were converted or kept as factors, so none is named
+#' @keywords internal
+.error_too_few_variables <- function(data, left_out = TRUE) {
+  not_numeric <- !vapply(data, is.numeric, logical(1))
+  if (!left_out || !any(not_numeric)) {
+    insight::format_error(
+      "At least two numeric variables are needed to compute correlations."
+    )
+  }
+  dropped <- data[not_numeric]
+  classes <- vapply(dropped, function(i) class(i)[1], character(1))
+  factor_like <- vapply(
+    dropped,
+    function(i) is.factor(i) || is.character(i),
+    logical(1)
+  )
+  insight::format_error(
+    "At least two numeric variables are needed to compute correlations.",
+    paste0(
+      "These columns are not numeric and were left out: ",
+      toString(paste0("`", names(classes), "` (", classes, ")")),
+      "."
+    ),
+    if (any(factor_like)) {
+      "Use `include_factors = TRUE` to include factors and character columns."
+    }
+  )
 }
 
 
