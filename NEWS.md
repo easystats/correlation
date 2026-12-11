@@ -2,6 +2,11 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` gain `method = "xi"` (Chatterjee's xi, the
+  extent to which `y` is a function of `x`), from the XICOR package, which
+  moves to Suggests. xi is not symmetric, has no CI, and has a one-sided
+  p-value (#314).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian

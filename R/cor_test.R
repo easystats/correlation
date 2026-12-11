@@ -13,7 +13,7 @@
 #'   `"polychoric"`, `"tetrachoric"`, `"biweight"`, `"distance"`, `"percentage"`
 #'   (for percentage bend correlation), `"blomqvist"` (for Blomqvist's
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
-#'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
+#'   (for Gaussian Rank correlation), `"xi"` (for Chatterjee's xi) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
 #'   method: Spearman when an ordered factor with three or more levels is paired
 #'   with a numeric or logical variable, a factor with two levels, or another
@@ -228,6 +228,11 @@ cor_test <- function(
     bootstrap <- TRUE
   }
   if (bootstrap) {
+    if (tolower(method) %in% c("xi", "chatterjee")) {
+      insight::format_error(
+        "Bootstrap confidence intervals are not available for Chatterjee's xi, because the bootstrap is not consistent for it (Lin & Han, 2024)."
+      )
+    }
     if (bayesian) {
       insight::format_error(
         "Bootstrap confidence intervals are not available for Bayesian correlations (`bayesian = TRUE`)."
@@ -464,6 +469,10 @@ cor_test <- function(
   } else if (method == "gamma") {
     insight::format_error(
       "Bayesian gamma correlations are not supported yet. Get in touch if you want to contribute."
+    )
+  } else if (method %in% c("xi", "chatterjee")) {
+    insight::format_error(
+      "Bayesian Chatterjee's xi correlations are not supported yet. Get in touch if you want to contribute."
     )
   } else if (method %in% c("shepherd", "sheperd", "shepherdspi", "pi")) {
     out <- .cor_test_shepherd(data, x, y, ci = ci, bayesian = TRUE, ...)
@@ -777,6 +786,8 @@ cor_test <- function(
     .cor_test_hoeffding(data, x, y, ci = ci, ...)
   } else if (method == "somers") {
     .cor_test_somers(data, x, y, ci = ci, ...)
+  } else if (method %in% c("xi", "chatterjee")) {
+    .cor_test_xi(data, x, y, ci = ci, ...)
   } else if (method == "gamma") {
     .cor_test_gamma(data, x, y, ci = ci, ...)
   } else if (method == "gaussian") {
