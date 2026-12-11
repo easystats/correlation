@@ -137,6 +137,15 @@
 #' correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 #' the ranks.
 #'
+#' - **Phik correlation**: Coefficient of association between categorical,
+#' ordinal, and interval variables (Baak et al., 2020). Numeric variables are
+#' cut into `bins` intervals. Phik is the correlation of the bivariate normal
+#' distribution that, with the marginals of the observed table, has the same
+#' Pearson chi-square statistic as the observed table. It ranges from 0 to 1,
+#' captures non-linear associations, and equals the Pearson correlation for
+#' bivariate normal data. The p-value is the one of the chi-square test of
+#' independence on the table. No confidence interval is computed.
+#'
 #' - **Polychoric correlation**: Correlation between two theorized
 #' normally distributed continuous latent variables, from two observed ordinal
 #' variables.
@@ -329,6 +338,11 @@
 #'
 #' - Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data. Journal
 #'   of the Royal Statistical Society: Series B, 69(3), 369-390.
+#'
+#' - Baak, M., Koopman, R., Snoek, H., & Klous, S. (2020). A new correlation
+#'   coefficient between categorical, ordinal and interval variables with
+#'   Pearson characteristics. Computational Statistics & Data Analysis, 152,
+#'   107043.
 #'
 #' - Boudt, K., Cornelissen, J., & Croux, C. (2012). The Gaussian rank
 #'   correlation estimator: robustness properties. Statistics and Computing,

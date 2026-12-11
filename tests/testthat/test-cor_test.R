@@ -417,3 +417,41 @@ test_that("cor_test 2 valid observations", {
   )))
   expect_true(is.na(out$r))
 })
+
+test_that("cor_test phik", {
+  skip_if_not_installed("pbivnorm")
+
+  set.seed(1)
+  n <- 5000
+  d <- data.frame(x = rnorm(n))
+  d$y <- 0.6 * d$x + 0.8 * rnorm(n)
+  d$w <- rnorm(n)
+  d$s <- d$x^2
+
+  # about the Pearson correlation for bivariate normal data
+  out <- cor_test(d, "x", "y", method = "phik")
+  expect_equal(out$r, 0.6, tolerance = 0.07)
+  expect_lt(out$p, 0.001)
+  expect_identical(out$Method, "Phik")
+
+  # detects a non-linear association that Pearson does not detect
+  expect_gt(cor_test(d, "x", "s", method = "phik")$r, 0.9)
+  expect_lt(abs(cor_test(d, "x", "s")$r), 0.1)
+
+  # independence and a categorical variable
+  expect_lt(cor_test(d, "x", "w", method = "phik")$r, 0.2)
+  out <- cor_test(iris, "Species", "Sepal.Length", method = "phik")
+  expect_gt(out$r, 0.7)
+  expect_lte(out$r, 1)
+
+  # symmetric
+  expect_equal(
+    cor_test(d, "y", "x", method = "phik")$r,
+    cor_test(d, "x", "y", method = "phik")$r
+  )
+
+  expect_error(
+    cor_test(d, "x", "y", method = "phik", bayesian = TRUE),
+    "not supported"
+  )
+})
