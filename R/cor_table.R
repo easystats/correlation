@@ -57,7 +57,7 @@ cor_table <- function(
     x2 <- x
   }
 
-  vars <- unique(c(rbind(x$Parameter1, x$Parameter2)))
+  vars <- unique(as.vector(rbind(x$Parameter1, x$Parameter2)))
   n <- length(vars)
 
   if (!is.null(diagonal)) {
@@ -73,45 +73,13 @@ cor_table <- function(
     }
   }
 
-  cell <- function(obj, a, b, what) {
-    row <- obj[
-      (obj$Parameter1 == a & obj$Parameter2 == b) |
-        (obj$Parameter1 == b & obj$Parameter2 == a),
-      ,
-      drop = FALSE
-    ][1, ]
-    if (is.na(row$Parameter1)) {
-      return("")
-    }
-    if (what == "CI") {
-      return(paste0(
-        "[",
-        insight::format_value(row$CI_low, digits = digits),
-        ", ",
-        insight::format_value(row$CI_high, digits = digits),
-        "]"
-      ))
-    }
-    if (!what %in% names(row)) {
-      insight::format_error("`", what, "` is not a column of the correlation object.")
-    }
-    if (what == "p") {
-      return(insight::format_p(row$p, name = NULL, digits = 3))
-    }
-    out <- insight::format_value(row[[what]], digits = digits)
-    if (stars && what %in% c("r", "rho", "tau") && "p" %in% names(row)) {
-      out <- paste0(out, insight::format_p(row$p, stars_only = TRUE))
-    }
-    out
-  }
-
   out <- matrix("", n, n, dimnames = list(vars, vars))
   for (i in seq_len(n)) {
     for (j in seq_len(n)) {
       if (i > j) {
-        out[i, j] <- cell(x, vars[i], vars[j], lower)
+        out[i, j] <- .cor_table_cell(x, vars[i], vars[j], lower, digits, stars)
       } else if (i < j) {
-        out[i, j] <- cell(x2, vars[i], vars[j], upper)
+        out[i, j] <- .cor_table_cell(x2, vars[i], vars[j], upper, digits, stars)
       } else if (!is.null(diagonal)) {
         out[i, j] <- insight::format_value(diagonal[[i]], digits = digits)
       }
@@ -121,22 +89,58 @@ cor_table <- function(
   out <- data.frame(Parameter = vars, out, check.names = FALSE, row.names = NULL)
 
   if (descriptives) {
-    data <- attributes(x)$data
-    if (is.null(data)) {
+    x_data <- attributes(x)$data
+    if (is.null(x_data)) {
       insight::format_error("`x` does not contain the data for descriptive statistics.")
     }
-    out$M <- vapply(
-      vars,
-      function(v) if (is.numeric(data[[v]])) mean(data[[v]], na.rm = TRUE) else NA_real_,
-      numeric(1)
-    )
-    out$SD <- vapply(
-      vars,
-      function(v) if (is.numeric(data[[v]])) stats::sd(data[[v]], na.rm = TRUE) else NA_real_,
-      numeric(1)
-    )
+    out$M <- .cor_table_stat(x_data, vars, mean)
+    out$SD <- .cor_table_stat(x_data, vars, stats::sd)
     row.names(out) <- NULL
   }
 
   out
+}
+
+#' @keywords internal
+.cor_table_cell <- function(obj, a, b, what, digits, stars) {
+  cell_row <- obj[
+    (obj$Parameter1 == a & obj$Parameter2 == b) |
+      (obj$Parameter1 == b & obj$Parameter2 == a),
+    ,
+    drop = FALSE
+  ][1, ]
+  if (is.na(cell_row$Parameter1)) {
+    return("")
+  }
+  if (what == "CI") {
+    return(paste0(
+      "[",
+      insight::format_value(cell_row$CI_low, digits = digits),
+      ", ",
+      insight::format_value(cell_row$CI_high, digits = digits),
+      "]"
+    ))
+  }
+  if (!what %in% names(cell_row)) {
+    insight::format_error("`", what, "` is not a column of the correlation object.")
+  }
+  if (what == "p") {
+    return(insight::format_p(cell_row$p, name = NULL, digits = 3))
+  }
+  out <- insight::format_value(cell_row[[what]], digits = digits)
+  if (stars && what %in% c("r", "rho", "tau") && "p" %in% names(cell_row)) {
+    out <- paste0(out, insight::format_p(cell_row$p, stars_only = TRUE))
+  }
+  out
+}
+
+#' @keywords internal
+.cor_table_stat <- function(data, vars, fun) {
+  vapply(
+    vars,
+    function(v) {
+      if (is.numeric(data[[v]])) fun(data[[v]], na.rm = TRUE) else NA_real_
+    },
+    numeric(1)
+  )
 }
