@@ -208,8 +208,12 @@
 #' interval, probability of direction, and ROPE percentage of the draws. The
 #' draws come from a nonparametric model without a prior, so `bayesian_prior`
 #' has no effect, and no Bayes factor is available (`BF` is `NA`). Set a seed
-#' for reproducible results. Bayesian polyserial and point-biserial
-#' correlations are not available.
+#' for reproducible results. With 1000 draws and 200 observations, the
+#' biserial correlation takes well under a second, the tetrachoric correlation
+#' about 1 to 4 seconds, and a polychoric correlation of two 4-level variables
+#' about 4 to 13 seconds, depending on the machine; lower `iterations` to
+#' speed it up. Bayesian polyserial and point-biserial correlations are not
+#' available.
 #'
 #' Kendall correlations when `bayesian=TRUE` follow van Doorn et al. (2018).
 #' The prior on tau comes from a stretched beta prior on the Pearson
