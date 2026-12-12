@@ -206,6 +206,10 @@ generate_results <- function(r, n = 100, transformation = "none") {
 ### Effect of Relationship Type
 
 ```{r}
+#| fig.alt: >-
+#|   Twelve-panel line plot, one panel per transformation of the
+#|   relationship. Each panel shows smoothed correlation estimates of five
+#|   methods against the true r, with dashed reference lines at 0.5.
 data <- data.frame()
 for (r in seq(0, 0.999, length.out = 200)) {
   for (n in 100) {
