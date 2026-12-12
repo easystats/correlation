@@ -95,13 +95,14 @@ These correspond to scale values of \code{1/sqrt(27)}, \code{1/3}, \code{1/sqrt(
 \code{1}, respectively. See the \code{BayesFactor::correlationBF} function. For
 \code{method = "kendall"}, a numeric scale must be in (0, 2].
 \code{bayesian_prior} is ignored for \code{method = "tetrachoric"},
-\code{"polychoric"}, and \code{"biserial"}, which use the Bayesian bootstrap and
-have no prior.}
+\code{"polychoric"}, \code{"biserial"}, and \code{"pointbiserial"}, which use the
+Bayesian bootstrap and have no prior.}
 
 \item{bayesian_ci_method, bayesian_test}{See arguments in
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}} for \code{BayesFactor} tests. For
-\code{method = "kendall"}, \code{"tetrachoric"}, \code{"polychoric"}, and
-\code{"biserial"}, \code{bayesian_ci_method} must be \code{"hdi"} or \code{"eti"}.}
+\code{method = "kendall"}, \code{"tetrachoric"}, \code{"polychoric"}, \code{"biserial"},
+and \code{"pointbiserial"}, \code{bayesian_ci_method} must be \code{"hdi"} or
+\code{"eti"}.}
 
 \item{redundant}{Should the data include redundant rows (where each given
 correlation is repeated two times).}
@@ -150,7 +151,7 @@ are two-sided, so \code{alternative} (passed through \code{...}) must be
 
 \item{iterations}{Number of bootstrap resamples (default \code{1000}). Used when
 \code{bootstrap = TRUE} or \code{cluster} is given, and as the number of draws of
-the Bayesian bootstrap for \code{bayesian = TRUE} with \code{method = "tetrachoric"}, \code{"polychoric"}, or \code{"biserial"}.}
+the Bayesian bootstrap for \code{bayesian = TRUE} with \code{method = "tetrachoric"}, \code{"polychoric"}, \code{"biserial"}, or \code{"pointbiserial"}.}
 
 \item{cluster}{Name of a column in \code{data} identifying clusters of rows
 (for example, participants with repeated measures). If given, a cluster
@@ -331,22 +332,27 @@ Spearman correlations when \code{bayesian=TRUE}: These are technically Pearson
 Bayesian correlations of rank transformed data, rather than pure Bayesian
 rank correlations (which have different priors).
 
-Tetrachoric, polychoric, and biserial correlations when \code{bayesian=TRUE} use
-the Bayesian bootstrap (Rubin, 1981), as the archived BBcor package did. Each
-of \code{iterations} draws (default 1000) gives every complete observation a
-weight from a Dirichlet(1, ..., 1) distribution and recomputes the
-coefficient with these weights (\code{psych::tetrachoric()} and
-\code{psych::polychoric()} with their \code{weight} argument, and the weighted version
-of the biserial formula). The posterior median is reported as \code{rho}, with the
+Tetrachoric, polychoric, polyserial, biserial, and point-biserial
+correlations when \code{bayesian=TRUE} use the Bayesian bootstrap (Rubin, 1981),
+as the archived BBcor package did. Each of \code{iterations} draws (default 1000)
+gives every complete observation a weight from a Dirichlet(1, ..., 1)
+distribution and recomputes the coefficient with these weights. The
+tetrachoric and polychoric correlations come from \code{psych::tetrachoric()}
+and \code{psych::polychoric()} with their \code{weight} argument. The biserial
+correlation, the two-step polyserial estimate of \code{polycor::polyserial()},
+and the point-biserial (Pearson) correlation use weighted means, variances,
+and proportions. The posterior median is reported as \code{rho}, with the
 interval, probability of direction, and ROPE percentage of the draws. The
 draws come from a nonparametric model without a prior, so \code{bayesian_prior}
-has no effect, and no Bayes factor is available (\code{BF} is \code{NA}). Set a seed
-for reproducible results. With 1000 draws and 200 observations, the
-biserial correlation takes well under a second, the tetrachoric correlation
-about 1 to 4 seconds, and a polychoric correlation of two 4-level variables
-about 4 to 13 seconds, depending on the machine; lower \code{iterations} to
-speed it up. Bayesian polyserial and point-biserial correlations are not
-available.
+has no effect, and no Bayes factor is available (\code{BF} is \code{NA}). An empty
+cell of a 2x2 table has a weight of zero in every draw. The interval of a
+tetrachoric correlation from such a table then understates the
+uncertainty, and a warning is given. Set a seed for reproducible results.
+With 1000 draws and 200 observations, the biserial, polyserial, and
+point-biserial correlations take well under a second, the tetrachoric
+correlation about 1 to 4 seconds, and a polychoric correlation of two
+4-level variables about 4 to 13 seconds, depending on the machine; lower
+\code{iterations} to speed it up.
 
 Kendall correlations when \code{bayesian=TRUE} follow van Doorn et al. (2018).
 The prior on tau comes from a stretched beta prior on the Pearson

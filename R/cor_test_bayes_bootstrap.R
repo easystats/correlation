@@ -1,6 +1,7 @@
-# Bayesian bootstrap (Rubin, 1981) for tetrachoric, polychoric, and biserial
-# correlations. Each draw weights the observations with Dirichlet(1, ..., 1)
-# weights and recomputes the coefficient with these weights.
+# Bayesian bootstrap (Rubin, 1981) for tetrachoric, polychoric, polyserial,
+# biserial, and point-biserial correlations. Each draw weights the observations
+# with Dirichlet(1, ..., 1) weights and recomputes the coefficient with these
+# weights.
 
 #' @keywords internal
 .cor_test_bayes_bootstrap <- function(
@@ -12,6 +13,7 @@
   iterations = 1000,
   bayesian_ci_method = "hdi",
   bayesian_test = c("pd", "rope", "bf"),
+  verbose = TRUE,
   ...
 ) {
   insight::check_if_installed("bayestestR")
@@ -20,12 +22,13 @@
   if (
     !(length(bayesian_ci_method) == 1 && bayesian_ci_method %in% c("hdi", "eti"))
   ) {
-    insight::format_error(
-      "`bayesian_ci_method` must be \"hdi\" or \"eti\" for Bayesian tetrachoric, polychoric, and biserial correlations."
-    )
+    insight::format_error(paste(
+      "`bayesian_ci_method` must be \"hdi\" or \"eti\" for Bayesian tetrachoric,",
+      "polychoric, polyserial, biserial, and point-biserial correlations."
+    ))
   }
 
-  draws <- .bayes_bootstrap_draws(data, x, y, method, iterations)
+  draws <- .bayes_bootstrap_draws(data, x, y, method, iterations, verbose)
   est <- .bayes_bootstrap_summary(draws$draws, ci, bayesian_ci_method)
 
   out <- data.frame(
@@ -55,7 +58,15 @@
 
 # The draws of the coefficient from the Bayesian bootstrap and the method label
 #' @keywords internal
-.bayes_bootstrap_draws <- function(data, x, y, method, iterations = 1000) {
+.bayes_bootstrap_draws <- function(
+  data,
+  x,
+  y,
+  method,
+  iterations = 1000,
+  verbose = TRUE
+) {
+  contingency_table <- FALSE
   if (method %in% c("tetra", "tetrachoric")) {
     insight::check_if_installed("psych", "for 'tetrachoric' correlations")
     var_x <- .complete_variable_x(data, x, y)
@@ -67,8 +78,8 @@
     }
     fun <- .weighted_tetrachoric
     label <- "Bayesian Tetrachoric"
+    contingency_table <- TRUE
   } else if (method %in% c("poly", "polychoric")) {
-    insight::check_if_installed("psych", "for 'polychoric' correlations")
     var_x <- .complete_variable_x(data, x, y)
     var_y <- .complete_variable_y(data, x, y)
     if (!is.factor(var_x) && !is.factor(var_y)) {
@@ -76,38 +87,64 @@
         "Polychoric correlations can only be ran on ordinal factors."
       )
     }
-    if (!is.factor(var_x) || !is.factor(var_y)) {
-      insight::format_error(
-        "Bayesian polyserial correlations are not supported yet. Get in touch if you want to contribute."
-      )
+    if (is.factor(var_x) && is.factor(var_y)) {
+      insight::check_if_installed("psych", "for 'polychoric' correlations")
+      fun <- .weighted_polychoric
+      label <- "Bayesian Polychoric"
+      contingency_table <- TRUE
+    } else {
+      # polyserial, with `var_x` continuous and `var_y` the factor
+      if (is.factor(var_x)) {
+        factor_x <- var_x
+        var_x <- var_y
+        var_y <- factor_x
+      }
+      fun <- .weighted_polyserial
+      label <- "Bayesian Polyserial"
     }
-    fun <- .weighted_polychoric
-    label <- "Bayesian Polychoric"
   } else {
     prepared <- .biserial_variables(data, x, y)
     cont <- prepared$continuous
     bin <- prepared$binary
     var_x <- .complete_variable_x(prepared$data, cont, bin)
     var_y <- .complete_variable_y(prepared$data, cont, bin)
-    fun <- .weighted_biserial
-    label <- "Bayesian Biserial"
+    if (method == "biserial") {
+      fun <- .weighted_biserial
+      label <- "Bayesian Biserial"
+    } else {
+      fun <- .weighted_pearson
+      label <- "Bayesian Point-biserial"
+    }
   }
   var_x <- as.numeric(var_x)
   var_y <- as.numeric(var_y)
   n <- length(var_x)
 
+  # The weights of an empty cell sum to zero in every draw. In a 2x2 table, an
+  # empty cell puts the estimate at the bound of -1 or 1 (or at the value set
+  # by the continuity correction), and the draws vary less than the estimate.
+  if (isTRUE(verbose) && contingency_table) {
+    cells <- table(var_x, var_y)
+    if (all(dim(cells) == 2L) && any(cells == 0)) {
+      insight::format_warning(
+        sprintf("The 2x2 table of `%s` and `%s` has an empty cell.", x, y),
+        "The Bayesian bootstrap keeps this cell empty in every draw, so the interval understates the uncertainty."
+      )
+    }
+  }
+
   # Dirichlet(1, ..., 1) weights, scaled to sum to n so that a weight of one
   # for every row is the unweighted estimate (the weighted psych functions
   # treat the weights as frequencies)
-  weights <- matrix(stats::rexp(n * iterations), nrow = n)
-  weights <- t(t(weights) * (n / colSums(weights)))
+  draw_weights <- matrix(stats::rexp(n * iterations), nrow = n)
+  draw_weights <- t(t(draw_weights) * (n / colSums(draw_weights)))
 
   # psych prints and warns about empty cells; the draws are checked below
   draws <- NULL
   junk <- utils::capture.output({
     draws <- suppressMessages(suppressWarnings(vapply(
       seq_len(iterations),
-      function(i) fun(var_x, var_y, weights[, i]),
+      function(i) fun(var_x, var_y, draw_weights[, i]),
       numeric(1)
     )))
   })
@@ -175,4 +212,30 @@
   zp <- stats::dnorm(stats::qnorm(quan))
   sd_x <- sqrt(stats::cov.wt(matrix(var_x, ncol = 1), wt = w)$cov[1, 1])
   ((m1 - m0) * (p * quan / zp)) / sd_x
+}
+
+
+# `var_x` continuous and `var_y` the codes of the ordinal variable. The
+# two-step estimate of `polycor::polyserial()` with the weighted thresholds,
+# standard deviation of the codes, and Pearson correlation, within the same
+# bound of 0.9999.
+#' @keywords internal
+.weighted_polyserial <- function(var_x, var_y, w) {
+  w <- w / sum(w)
+  var_y <- as.numeric(as.factor(var_y))
+  # the last cumulative proportion is 1 and has no threshold
+  cumulative <- cumsum(rowsum(w, var_y)[, 1])
+  cuts <- stats::qnorm(cumulative[-length(cumulative)])
+  sd_y <- sqrt(sum(w * (var_y - sum(w * var_y))^2))
+  r <- stats::cov.wt(cbind(var_x, var_y), wt = w, cor = TRUE)$cor[1, 2]
+  rho <- sd_y * r / sum(stats::dnorm(cuts))
+  max(min(rho, 0.9999), -0.9999)
+}
+
+
+# The point-biserial correlation is the Pearson correlation with the 0/1
+# variable
+#' @keywords internal
+.weighted_pearson <- function(var_x, var_y, w) {
+  stats::cov.wt(cbind(var_x, var_y), wt = w, cor = TRUE)$cor[1, 2]
 }

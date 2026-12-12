@@ -38,6 +38,24 @@ test_that("weights of one reproduce the frequentist estimates", {
     cor_test(d, "xc", "yb", method = "biserial")$rho,
     tolerance = 1e-10
   )
+  expect_equal(
+    .weighted_polyserial(d$xc, as.numeric(d$yo), ones),
+    cor_test(d, "xc", "yo", method = "polychoric")$rho,
+    tolerance = 1e-10
+  )
+  # codes with a gap, as from a factor level without observations
+  codes <- as.numeric(d$yo)
+  codes[codes >= 3] <- codes[codes >= 3] + 1
+  expect_equal(
+    .weighted_polyserial(d$xc, codes, ones),
+    polycor::polyserial(d$xc, codes),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    .weighted_pearson(d$xc, d$yb, ones),
+    cor_test(d, "xc", "yb", method = "pointbiserial")$rho,
+    tolerance = 1e-10
+  )
 })
 
 test_that("the weighted estimates do not depend on the scale of the weights", {
@@ -56,18 +74,21 @@ test_that("the weighted estimates do not depend on the scale of the weights", {
   )
 })
 
-test_that("cor_test() with bayesian = TRUE and the three methods", {
+test_that("cor_test() with bayesian = TRUE and the five methods", {
   skip_if_not_installed("psych")
   skip_if_not_installed("polycor")
   skip_if_not_installed("bayestestR")
   d <- .bb_data()
   cases <- list(
-    tetrachoric = c("xb", "yb"),
-    polychoric = c("xo", "yo"),
-    biserial = c("xc", "yb")
+    list("tetrachoric", "xb", "yb", "Bayesian Tetrachoric"),
+    list("polychoric", "xo", "yo", "Bayesian Polychoric"),
+    list("polychoric", "yo", "xc", "Bayesian Polyserial"),
+    list("biserial", "xc", "yb", "Bayesian Biserial"),
+    list("pointbiserial", "yb", "xc", "Bayesian Point-biserial")
   )
-  for (m in names(cases)) {
-    v <- cases[[m]]
+  for (case in cases) {
+    m <- case[[1]]
+    v <- c(case[[2]], case[[3]])
     set.seed(1)
     out <- suppressMessages(
       cor_test(d, v[1], v[2], method = m, bayesian = TRUE, iterations = 200)
@@ -81,7 +102,8 @@ test_that("cor_test() with bayesian = TRUE and the three methods", {
         "ROPE_Percentage", "BF", "Method", "n_Obs"
       )
     )
-    expect_identical(out$Method, paste("Bayesian", tools::toTitleCase(m)))
+    expect_identical(out$Parameter1, v[1])
+    expect_identical(out$Method, case[[4]])
     expect_true(is.na(out$BF))
     expect_equal(out$n_Obs, 200)
     expect_lt(out$CI_low, out$rho)
@@ -142,6 +164,42 @@ test_that("correlation() with bayesian = TRUE", {
   expect_equal(nrow(out), 1)
   expect_true(all(c("rho", "CI_low", "CI_high", "pd", "BF") %in% names(out)))
   expect_match(out$Method, "Bayesian Tetrachoric")
+
+  # continuous and ordinal variables together
+  set.seed(1)
+  out <- suppressMessages(correlation(
+    d[c("xc", "xo", "yo")],
+    method = "polychoric",
+    bayesian = TRUE,
+    include_factors = TRUE,
+    iterations = 100
+  ))
+  expect_equal(nrow(out), 3)
+  expect_setequal(
+    out$Method,
+    c("Bayesian Polyserial correlation", "Bayesian Polychoric correlation")
+  )
+})
+
+test_that("an empty cell of a 2x2 table gives a warning", {
+  skip_if_not_installed("psych")
+  skip_if_not_installed("bayestestR")
+  d <- data.frame(
+    a = rep(c(0, 1), each = 30),
+    b = c(rep(0, 40), rep(1, 20))
+  )
+  set.seed(1)
+  expect_warning(
+    cor_test(d, "a", "b", method = "tetrachoric", bayesian = TRUE, iterations = 50),
+    regexp = "empty cell"
+  )
+  expect_silent(
+    cor_test(
+      d, "a", "b",
+      method = "tetrachoric", bayesian = TRUE, iterations = 50,
+      verbose = FALSE
+    )
+  )
 })
 
 test_that("errors", {
@@ -150,14 +208,6 @@ test_that("errors", {
   expect_error(
     cor_test(d, "xb", "yb", method = "tetrachoric", bayesian = TRUE, iterations = 1),
     regexp = "iterations"
-  )
-  expect_error(
-    cor_test(d, "xc", "yo", method = "polychoric", bayesian = TRUE),
-    regexp = "polyserial"
-  )
-  expect_error(
-    cor_test(d, "xc", "yb", method = "pointbiserial", bayesian = TRUE),
-    regexp = "Point-biserial"
   )
   expect_error(
     cor_test(d, "xb", "yb", method = "tetrachoric", bayesian = TRUE, bayesian_ci_method = "si"),

@@ -42,12 +42,13 @@
 #'   `1`, respectively. See the `BayesFactor::correlationBF` function. For
 #'   `method = "kendall"`, a numeric scale must be in (0, 2].
 #'   `bayesian_prior` is ignored for `method = "tetrachoric"`,
-#'   `"polychoric"`, and `"biserial"`, which use the Bayesian bootstrap and
-#'   have no prior.
+#'   `"polychoric"`, `"biserial"`, and `"pointbiserial"`, which use the
+#'   Bayesian bootstrap and have no prior.
 #' @param bayesian_ci_method,bayesian_test See arguments in
 #'   [`parameters::model_parameters()`] for `BayesFactor` tests. For
-#'   `method = "kendall"`, `"tetrachoric"`, `"polychoric"`, and
-#'   `"biserial"`, `bayesian_ci_method` must be `"hdi"` or `"eti"`.
+#'   `method = "kendall"`, `"tetrachoric"`, `"polychoric"`, `"biserial"`,
+#'   and `"pointbiserial"`, `bayesian_ci_method` must be `"hdi"` or
+#'   `"eti"`.
 #' @param ranktransform If `TRUE`, will rank-transform the variables prior to
 #'   estimating the correlation, which is one way of making the analysis more
 #'   resistant to extreme values (outliers). Note that, for instance, a
@@ -72,7 +73,7 @@
 #' @param iterations Number of bootstrap resamples (default `1000`). Used when
 #'   `bootstrap = TRUE` or `cluster` is given, and as the number of draws of
 #'   the Bayesian bootstrap for `bayesian = TRUE` with `method =
-#'   "tetrachoric"`, `"polychoric"`, or `"biserial"`.
+#'   "tetrachoric"`, `"polychoric"`, `"biserial"`, or `"pointbiserial"`.
 #' @param cluster Name of a column in `data` identifying clusters of rows
 #'   (for example, participants with repeated measures). If given, a cluster
 #'   bootstrap is run (`bootstrap` is set to `TRUE`): whole clusters, rather
@@ -440,7 +441,16 @@ cor_test <- function(
 
     # Bayesian
   } else if (
-    method %in% c("tetra", "tetrachoric", "poly", "polychoric", "biserial")
+    method %in%
+      c(
+        "tetra",
+        "tetrachoric",
+        "poly",
+        "polychoric",
+        "biserial",
+        "pointbiserial",
+        "point-biserial"
+      )
   ) {
     out <- .cor_test_bayes_bootstrap(
       data,
@@ -451,11 +461,8 @@ cor_test <- function(
       iterations = iterations,
       bayesian_ci_method = bayesian_ci_method,
       bayesian_test = bayesian_test,
+      verbose = verbose,
       ...
-    )
-  } else if (method %in% c("pointbiserial", "point-biserial")) {
-    insight::format_error(
-      "Point-biserial Bayesian correlations are not supported yet. Get in touch if you want to contribute."
     )
   } else if (method == "biweight") {
     insight::format_error(
