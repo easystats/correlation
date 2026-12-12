@@ -42,9 +42,19 @@
 \item{show_data}{Show data. For correlation matrices, can be \code{"tile"}
 (default) or \code{"point"}.}
 
-\item{show_text}{Show labels with matrix values.}
+\item{show_text}{For correlation tests, where to show the text returned by
+\code{\link[=cor_text]{cor_text()}}: \code{"subtitle"} (default), \code{"title"}, or inside the plot panel
+with \code{"text"} or \code{"label"}. For correlation matrices, whether to show the
+values in the cells. \code{FALSE} removes the text. For correlation matrices,
+\code{show_values = FALSE} is an alias.}
 
-\item{...}{Other arguments passed to other functions.}
+\item{...}{Other arguments. For correlation tests, they are passed to
+\code{\link[=cor_text]{cor_text()}}, for example \code{show_ci}, \code{show_statistic} or \code{show_sig}, and
+from there to \code{\link[insight:format_p]{insight::format_p()}}, for example \code{stars = TRUE}. For
+correlation matrices, \code{show_p = FALSE} removes the significance stars from
+the cell values. For a matrix from \code{summary()}, other arguments, such as
+\code{digits}, \code{p_digits}, \code{stars} or \code{zap_small}, are passed to its \code{format()}
+method.}
 
 \item{show_legend}{Show legend. Can be set to \code{FALSE} to remove the legend.}
 

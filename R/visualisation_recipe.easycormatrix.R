@@ -7,14 +7,24 @@
 #' See examples [**here**](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.html#ref-examples).
 #'
 #' @param x A correlation object.
-#' @param show_text Show labels with matrix values.
+#' @param show_text For correlation tests, where to show the text returned by
+#'   [cor_text()]: `"subtitle"` (default), `"title"`, or inside the plot panel
+#'   with `"text"` or `"label"`. For correlation matrices, whether to show the
+#'   values in the cells. `FALSE` removes the text. For correlation matrices,
+#'   `show_values = FALSE` is an alias.
 #' @param show_data Show data. For correlation matrices, can be `"tile"`
 #'   (default) or `"point"`.
 #' @param show_legend Show legend. Can be set to `FALSE` to remove the legend.
 #' @param type Alias for `show_data`, for backwards compatibility.
 #' @param tile,point,text,scale,scale_fill,smooth,labs Additional aesthetics and
 #'   parameters for the geoms (see customization example).
-#' @param ... Other arguments passed to other functions.
+#' @param ... Other arguments. For correlation tests, they are passed to
+#'   [cor_text()], for example `show_ci`, `show_statistic` or `show_sig`, and
+#'   from there to [insight::format_p()], for example `stars = TRUE`. For
+#'   correlation matrices, `show_p = FALSE` removes the significance stars from
+#'   the cell values. For a matrix from `summary()`, other arguments, such as
+#'   `digits`, `p_digits`, `stars` or `zap_small`, are passed to its `format()`
+#'   method.
 #'
 #' @examplesIf require("see")
 #' \donttest{
@@ -66,7 +76,7 @@ visualisation_recipe.easycormatrix <- function(
 
   # process dot-arguments ------------------------------
   ellipses <- list(...)
-  show_text <- !isFALSE(ellipses$show_values)
+  show_text <- !isFALSE(show_text) && !isFALSE(ellipses$show_values)
   show_p <- !isFALSE(ellipses$show_p)
 
   # default style for tiles
