@@ -160,7 +160,9 @@ visualisation_recipe.easycor_test <- function(
   l <- l + 1
 
   # Side density
-  # TODO: wait 'til https://github.com/jtlandis/ggside/issues/31 is fixed
+  # Disabled: jtlandis/ggside#31 was closed without a code change (the side
+  # geoms cannot check global mappings before the plot is built). The y side
+  # density needs `orientation = "x"` when only an x aesthetic is mapped.
   # insight::check_if_installed("ggside")
   # layers[[paste0("l", l)]] <- list(geom = "ggside::geom_xsidedensity",
   #                                  data = data,

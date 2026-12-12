@@ -35,11 +35,7 @@ cor_to_ci <- function(
 .cor_to_ci_kendall <- function(cor, n, ci = 0.95, correction = "fieller", ...) {
   # by @tsbaguley (https://rpubs.com/seriousstats/616206)
 
-  if (correction == "fieller") {
-    tau.se <- (0.437 / (n - 4))^0.5
-  } else {
-    tau.se <- 1 / (n - 3)^0.5
-  }
+  tau.se <- z_fisher_se(n, method = "kendall", correction = correction)
 
   moe <- stats::qnorm(1 - (1 - ci) / 2) * tau.se
   zu <- atanh(cor) + moe
@@ -63,13 +59,12 @@ cor_to_ci <- function(
 ) {
   # by @tsbaguley (https://rpubs.com/seriousstats/616206)
 
-  if (correction == "fieller") {
-    zrs.se <- (1.06 / (n - 3))^0.5
-  } else if (correction == "bw") {
-    zrs.se <- ((1 + (cor^2) / 2) / (n - 3))^0.5
-  } else {
-    zrs.se <- 1 / (n - 3)^0.5
-  }
+  zrs.se <- z_fisher_se(
+    n,
+    method = "spearman",
+    r = cor,
+    correction = correction
+  )
 
   moe <- stats::qnorm(1 - (1 - ci) / 2) * zrs.se
 
