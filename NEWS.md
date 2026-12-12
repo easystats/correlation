@@ -38,7 +38,7 @@
 
 ## Bug Fixes
 
-- `visualisation_recipe()` and `plot()` now honour `show_text = FALSE` for
+- `visualisation_recipe()` and `plot()` now respect `show_text = FALSE` for
   correlation matrices and `show_text = "text"` or `"label"` for `cor_test()`
   results. Both were ignored. The help documents the arguments passed through
   `...` (#275).
