@@ -17,6 +17,11 @@
 
 ## Changes
 
+- The plot of `visualisation_recipe()` for `cor_test()` shows the density of
+  each variable at the top and right of the scatter plot when the ggside
+  package is installed. ggside needs an explicit `orientation` for layers
+  with one mapped aesthetic (jtlandis/ggside#31) (#298).
+
 - `cor_sort()` now sorts non-redundant correlation matrices, such as
   `summary(correlation(data))`. The missing triangle is completed, the
   variables are sorted, and the result keeps the non-redundant layout, with

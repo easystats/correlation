@@ -159,26 +159,36 @@ visualisation_recipe.easycor_test <- function(
   }
   l <- l + 1
 
-  # Side density
-  # Disabled: jtlandis/ggside#31 was closed without a code change (the side
-  # geoms cannot check global mappings before the plot is built). The y side
-  # density needs `orientation = "x"` when only an x aesthetic is mapped.
-  # insight::check_if_installed("ggside")
-  # layers[[paste0("l", l)]] <- list(geom = "ggside::geom_xsidedensity",
-  #                                  data = data,
-  #                                  aes = list(x = x)
-  # )
-  # l <- l + 1
-  # layers[[paste0("l", l)]] <- list(geom = "ggside::geom_ysidedensity",
-  #                                  data = data,
-  #                                  aes = list(x = x)
-  # )
-  # l <- l + 1
-  #
-  # layers[[paste0("l", l)]] <- list(geom = "ggside::scale_xsidey_continuous", breaks = NULL)
-  # l <- l + 1
-  # layers[[paste0("l", l)]] <- list(geom = "ggside::scale_ysidex_continuous", breaks = NULL)
-  # l <- l + 1
+  # Side densities (ggside). Each side density maps one aesthetic, so the
+  # orientation must be given (jtlandis/ggside#31): the x side density
+  # (above the plot) shows the distribution of x, the y side density (right of
+  # the plot) the distribution of y.
+  if (insight::check_if_installed("ggside", quietly = TRUE)) {
+    layers[[paste0("l", l)]] <- list(
+      geom = "ggside::geom_xsidedensity",
+      data = data,
+      aes = list(x = x),
+      orientation = "x"
+    )
+    l <- l + 1
+    layers[[paste0("l", l)]] <- list(
+      geom = "ggside::geom_ysidedensity",
+      data = data,
+      aes = list(y = y),
+      orientation = "y"
+    )
+    l <- l + 1
+    layers[[paste0("l", l)]] <- list(
+      geom = "ggside::scale_xsidey_continuous",
+      breaks = NULL
+    )
+    l <- l + 1
+    layers[[paste0("l", l)]] <- list(
+      geom = "ggside::scale_ysidex_continuous",
+      breaks = NULL
+    )
+    l <- l + 1
+  }
 
   # Labs
   layers[[paste0("l", l)]] <- list(
