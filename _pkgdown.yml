@@ -3,3 +3,15 @@ url: https://easystats.github.io/correlation/
 template:
   bootstrap: 5
   package: easystatstemplate
+
+articles:
+  - title: Articles
+    contents:
+      - multilevel
+      - types
+
+  - title: From the easystats blog
+    navbar: ~
+    contents:
+      - articles/correlation_multilevel
+      - articles/correlation_presentation
