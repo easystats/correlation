@@ -198,6 +198,19 @@
 #' Bayesian correlations of rank transformed data, rather than pure Bayesian
 #' rank correlations (which have different priors).
 #'
+#' Tetrachoric, polychoric, and biserial correlations when `bayesian=TRUE` use
+#' the Bayesian bootstrap (Rubin, 1981), as the archived BBcor package did. Each
+#' of `iterations` draws (default 1000) gives every complete observation a
+#' weight from a Dirichlet(1, ..., 1) distribution and recomputes the
+#' coefficient with these weights (`psych::tetrachoric()` and
+#' `psych::polychoric()` with their `weight` argument, and the weighted version
+#' of the biserial formula). The posterior median is reported as `rho`, with the
+#' interval, probability of direction, and ROPE percentage of the draws. The
+#' draws come from a nonparametric model without a prior, so `bayesian_prior`
+#' has no effect, and no Bayes factor is available (`BF` is `NA`). Set a seed
+#' for reproducible results. Bayesian polyserial and point-biserial
+#' correlations are not available.
+#'
 #' Kendall correlations when `bayesian=TRUE` follow van Doorn et al. (2018).
 #' The prior on tau comes from a stretched beta prior on the Pearson
 #' correlation, with alpha = 1/scale (as in `BayesFactor::correlationBF()`).
@@ -338,6 +351,9 @@
 #'   (2019). Using a Gaussian graphical model to explore relationships between
 #'   items and variables in environmental psychology research. Frontiers in
 #'   psychology, 10, 1050.
+#'
+#' - Rubin, D. B. (1981). The Bayesian bootstrap. The Annals of Statistics,
+#'   9(1), 130-134. \doi{10.1214/aos/1176345338}
 #'
 #' - van Doorn, J., Ly, A., Marsman, M., & Wagenmakers, E.-J. (2018). Bayesian
 #'   inference for Kendall's rank correlation coefficient. The American

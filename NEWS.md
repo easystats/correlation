@@ -12,6 +12,11 @@
   and is `NA` for distance correlation and Hoeffding's D, whose bootstrap
   cannot test independence (#14, #167, #168).
 
+- `cor_test()` and `correlation()` with `bayesian = TRUE` now support
+  `method = "tetrachoric"`, `"polychoric"`, and `"biserial"`, using the
+  Bayesian bootstrap (Rubin, 1981) with `iterations` draws. No Bayes factor
+  is reported (#16).
+
 - The bootstrap and cluster bootstrap now work with `partial = TRUE`. Each
   resample is partialled again (#63).
 
