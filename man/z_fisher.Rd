@@ -2,27 +2,60 @@
 % Please edit documentation in R/z_fisher.R
 \name{z_fisher}
 \alias{z_fisher}
+\alias{z_fisher_se}
 \title{Fisher z-transformation}
 \usage{
 z_fisher(r = NULL, z = NULL)
+
+z_fisher_se(n, method = "pearson", r = NULL, correction = "fieller")
 }
 \arguments{
-\item{r, z}{The r or the z' value to be converted.}
+\item{r, z}{The r or the z' value to be converted. For \code{z_fisher_se()}, \code{r}
+is only needed for \code{correction = "bw"}.}
+
+\item{n}{The number of observations.}
+
+\item{method}{The type of correlation: \code{"pearson"}, \code{"spearman"}, or
+\code{"kendall"}.}
+
+\item{correction}{For \code{z_fisher_se()} with \code{method = "spearman"} or
+\code{"kendall"}: \code{"fieller"} (default), \code{"bw"} (Spearman only), or \code{"none"}
+for the Pearson formula.}
 }
 \value{
-The transformed value.
+The transformed value, or the standard error of z' for
+\code{z_fisher_se()}.
 }
 \description{
 The Fisher z-transformation converts the standard Pearson's \emph{r} to a normally
 distributed variable z'. It is used to compute confidence intervals to
 correlations. The z' variable is different from the \emph{z}-statistic.
 }
+\details{
+\code{z_fisher_se()} returns the standard error of z' for a correlation
+coefficient. For Pearson's \emph{r}, it is \code{1 / sqrt(n - 3)}. For Spearman's rho
+and Kendall's tau, the Pearson formula is too narrow or too wide, and Zar
+(2014) gives the corrections of Fieller et al. (1957): \code{sqrt(1.06 / (n - 3))}
+for Spearman and \code{sqrt(0.437 / (n - 4))} for Kendall. Bonett and Wright
+(2000) propose \code{sqrt((1 + rho^2 / 2) / (n - 3))} for Spearman.
+}
 \examples{
 z_fisher(r = 0.7)
 z_fisher(z = 0.867)
 
+z_fisher_se(n = 50)
+z_fisher_se(n = 50, method = "spearman")
+z_fisher_se(n = 50, method = "kendall")
+
 }
 \references{
-Zar, J.H., (2014). Spearman Rank Correlation: Overview. Wiley StatsRef:
+\itemize{
+\item Bonett, D. G., and Wright, T. A. (2000). Sample size requirements for
+estimating Pearson, Kendall and Spearman correlations. Psychometrika,
+65(1), 23-28.
+\item Fieller, E. C., Hartley, H. O., and Pearson, E. S. (1957). Tests for rank
+correlation coefficients. I. Biometrika, 44(3/4), 470-481.
+\item Zar, J.H., (2014). Spearman Rank Correlation: Overview. Wiley StatsRef:
 Statistics Reference Online. doi:10.1002/9781118445112.stat05964
+}
 }

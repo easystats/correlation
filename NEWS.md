@@ -17,6 +17,26 @@
 
 ## Changes
 
+- The plot of `visualisation_recipe()` for `cor_test()` shows the density of
+  each variable at the top and right of the scatter plot when the ggside
+  package is installed. ggside needs an explicit `orientation` for layers
+  with one mapped aesthetic (jtlandis/ggside#31) (#298).
+
+- `cor_sort()` now sorts non-redundant correlation matrices, such as
+  `summary(correlation(data))`. The missing triangle is completed, the
+  variables are sorted, and the result keeps the non-redundant layout, with
+  its p-values and confidence intervals (#298).
+
+- New `z_fisher_se()` returns the standard error of Fisher's z' for Pearson,
+  Spearman (`sqrt(1.06 / (n - 3))`) and Kendall (`sqrt(0.437 / (n - 4))`)
+  correlations (Fieller et al., 1957; Zar, 2014). `cor_to_ci()` uses it. A
+  simulation (bivariate normal, rho = 0.5, 2000 replications, seed 298) gave
+  95% interval coverage of 0.948 (Spearman) and 0.935 (Kendall) at n = 20,
+  and 0.951 for both at n = 50, with this standard error. The Pearson formula
+  `1 / sqrt(n - 3)` gave 0.940 and 0.993 at n = 20, and 0.943 and 0.996 at
+  n = 50. The default of `cor_test()` already used the Fieller standard error
+  and stays unchanged (#298).
+
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
   2018), instead of a Bayesian Pearson correlation of the raw data (#224).

@@ -134,14 +134,19 @@ cor_sort.easycormatrix <- function(
   row.names(m) <- x$Parameter
   m <- as.matrix(m[names(m)[names(m) != "Parameter"]])
 
-  # If non-redundant matrix, fail (## TODO: fix that)
+  # Non-redundant matrices only hold one triangle. Complete it to a symmetric
+  # matrix, sort that, and lay the result out as a non-redundant matrix again.
   # Note that this must not be inferred from the presence of NAs: a redundant
   # matrix legitimately contains NAs when two variables were never observed
   # together (see the na_action argument).
   if (.is_nonredundant_matrix(x, m)) {
-    insight::format_error(
-      "Non-redundant matrices are not supported yet. Try again by setting summary(..., redundant = TRUE)"
-    )
+    return(.cor_sort_nonredundant(
+      x,
+      distance = distance,
+      hclust_method = hclust_method,
+      na_action = na_action,
+      ...
+    ))
   }
 
   # Get sorted matrix
@@ -433,6 +438,63 @@ cor_sort.matrix <- function(
   }
   m <- m[colnames(m), colnames(m), drop = FALSE]
   any(is.na(m) != is.na(t(m)))
+}
+
+
+# Sort a non-redundant easycormatrix (see `summary(..., redundant = FALSE)`):
+# row i holds the pairs of variable i with the variables that follow it, with
+# the columns in reverse order
+.cor_sort_nonredundant <- function(x, ...) {
+  vars <- c(x$Parameter, setdiff(names(x), "Parameter")[1])
+  # Cells of one triangle to a symmetric matrix (unit diagonal for r only)
+  to_symmetric <- function(tab) {
+    full <- matrix(NA, length(vars), length(vars))
+    dimnames(full) <- list(vars, vars)
+    for (column in setdiff(names(tab), "Parameter")) {
+      for (i in which(!is.na(tab[[column]]))) {
+        value <- tab[[column]][i]
+        full[tab$Parameter[i], column] <- value
+        full[column, tab$Parameter[i]] <- value
+      }
+    }
+    full
+  }
+  m <- to_symmetric(x)
+  diag(m) <- 1
+  new_order <- row.names(cor_sort(m, ...))
+
+  # Triangle layout in the new order
+  rows <- new_order[-length(new_order)]
+  cols <- rev(new_order[-1])
+  relayout <- function(tab) {
+    full <- to_symmetric(tab)
+    out <- full[rows, cols, drop = FALSE]
+    out[outer(match(rows, new_order), match(cols, new_order), ">=")] <- NA
+    out <- data.frame(
+      Parameter = rows,
+      out,
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+    row.names(out) <- NULL
+    out
+  }
+
+  reordered <- relayout(x)
+  attributes(reordered) <- utils::modifyList(
+    attributes(x)[!names(attributes(x)) %in% c("names", "row.names")],
+    attributes(reordered)
+  )
+  class(reordered) <- class(x)
+  for (i in names(attributes(x))) {
+    a <- attributes(x)[[i]]
+    if (
+      is.data.frame(a) && identical(names(a), names(x)) && nrow(a) == nrow(x)
+    ) {
+      attr(reordered, i) <- relayout(a)
+    }
+  }
+  reordered
 }
 
 

@@ -42,9 +42,41 @@ test_that("cor_sort", {
 
   # summary(correlation()) --------------------------------------------------
   # Square
-  rez1sum <- summary(rez1) # TODO: doesn't work with non-redundant
-  # TODO: fix
-  expect_error(cor_sort(rez1sum))
+  # Non-redundant: same order as the redundant matrix, same value for each pair
+  rez1sum <- summary(rez1)
+  rez1sumsort <- cor_sort(rez1sum)
+  rez1full <- cor_sort(summary(rez1, redundant = TRUE))
+  expect_s3_class(rez1sumsort, "easycormatrix")
+  expect_identical(
+    c(rez1sumsort$Parameter, names(rez1sumsort)[2]),
+    rez1full$Parameter
+  )
+  expect_false(all(rez1sumsort$Parameter == rez1sum$Parameter))
+  pairs <- function(tab) {
+    m <- as.matrix(tab[-1])
+    row.names(m) <- tab$Parameter
+    out <- which(!is.na(m), arr.ind = TRUE)
+    stats::setNames(
+      m[out],
+      vapply(
+        seq_len(nrow(out)),
+        function(i) {
+          pair <- c(row.names(m)[out[i, 1]], colnames(m)[out[i, 2]])
+          paste(sort(pair), collapse = "-")
+        },
+        character(1)
+      )
+    )
+  }
+  expect_equal(
+    pairs(rez1sumsort)[sort(names(pairs(rez1sumsort)))],
+    pairs(rez1sum)[sort(names(pairs(rez1sum)))]
+  )
+  # p-values are reordered with the coefficients
+  expect_equal(
+    pairs(attributes(rez1sumsort)$p)[sort(names(pairs(rez1sumsort)))],
+    pairs(attributes(rez1sum)$p)[sort(names(pairs(rez1sum)))]
+  )
 
   rez1sum <- summary(rez1, redundant = TRUE)
   rez1sumsort <- cor_sort(rez1sum)
@@ -277,10 +309,11 @@ test_that("cor_sort redundancy check reads the attribute, not the NAs", {
   # Redundant but with NAs: supported
   expect_no_error(cor_sort(summary(rez, redundant = TRUE)))
 
-  # Genuinely non-redundant: still refused
+  # Non-redundant with undefined pairs: sorted as well
+  expect_no_error(cor_sort(summary(rez)))
   expect_error(
-    cor_sort(summary(rez)),
-    regexp = "Non-redundant"
+    cor_sort(summary(rez), na_action = "error"),
+    regexp = "undefined"
   )
 
   # Fallback when the attribute is absent: masked triangle is detected, while
