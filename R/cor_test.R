@@ -41,9 +41,14 @@
 #'   These correspond to scale values of `1/sqrt(27)`, `1/3`, `1/sqrt(3)` and
 #'   `1`, respectively. See the `BayesFactor::correlationBF` function. For
 #'   `method = "kendall"`, a numeric scale must be in (0, 2].
+#'   `bayesian_prior` is ignored for `method = "tetrachoric"`,
+#'   `"polychoric"`, `"biserial"`, and `"pointbiserial"`, which use the
+#'   Bayesian bootstrap and have no prior.
 #' @param bayesian_ci_method,bayesian_test See arguments in
 #'   [`parameters::model_parameters()`] for `BayesFactor` tests. For
-#'   `method = "kendall"`, `bayesian_ci_method` must be `"hdi"` or `"eti"`.
+#'   `method = "kendall"`, `"tetrachoric"`, `"polychoric"`, `"biserial"`,
+#'   and `"pointbiserial"`, `bayesian_ci_method` must be `"hdi"` or
+#'   `"eti"`.
 #' @param ranktransform If `TRUE`, will rank-transform the variables prior to
 #'   estimating the correlation, which is one way of making the analysis more
 #'   resistant to extreme values (outliers). Note that, for instance, a
@@ -65,8 +70,10 @@
 #'   (`partial_bayesian`), or multilevel correlations; the interval and p-value
 #'   are two-sided, so `alternative` (passed through `...`) must be
 #'   `"two.sided"`, the default.
-#' @param iterations Number of bootstrap resamples (default `1000`). Only used
-#'   when `bootstrap = TRUE` or `cluster` is given.
+#' @param iterations Number of bootstrap resamples (default `1000`). Used when
+#'   `bootstrap = TRUE` or `cluster` is given, and as the number of draws of
+#'   the Bayesian bootstrap for `bayesian = TRUE` with `method =
+#'   "tetrachoric"`, `"polychoric"`, `"biserial"`, or `"pointbiserial"`.
 #' @param cluster Name of a column in `data` identifying clusters of rows
 #'   (for example, participants with repeated measures). If given, a cluster
 #'   bootstrap is run (`bootstrap` is set to `TRUE`): whole clusters, rather
@@ -143,6 +150,12 @@
 #'
 #'   # Biserial
 #'   cor_test(data, "Sepal.Width", "Petal.Width_binary", method = "biserial")
+#'
+#'   # Bayesian bootstrap of the tetrachoric correlation
+#'   cor_test(
+#'     data, "Sepal.Width_binary", "Petal.Width_binary",
+#'     method = "tetrachoric", bayesian = TRUE, iterations = 200
+#'   )
 #'
 #'   # Polychoric
 #'   data$Petal.Width_ordinal <- as.factor(round(data$Petal.Width))
@@ -427,17 +440,29 @@ cor_test <- function(
     }
 
     # Bayesian
-  } else if (method %in% c("tetra", "tetrachoric")) {
-    insight::format_error(
-      "Tetrachoric Bayesian correlations are not supported yet. Get in touch if you want to contribute."
-    )
-  } else if (method %in% c("poly", "polychoric")) {
-    insight::format_error(
-      "Polychoric Bayesian correlations are not supported yet. Get in touch if you want to contribute."
-    )
-  } else if (method %in% c("biserial", "pointbiserial", "point-biserial")) {
-    insight::format_error(
-      "Biserial Bayesian correlations are not supported yet. Get in touch if you want to contribute."
+  } else if (
+    method %in%
+      c(
+        "tetra",
+        "tetrachoric",
+        "poly",
+        "polychoric",
+        "biserial",
+        "pointbiserial",
+        "point-biserial"
+      )
+  ) {
+    out <- .cor_test_bayes_bootstrap(
+      data,
+      x,
+      y,
+      ci = ci,
+      method = method,
+      iterations = iterations,
+      bayesian_ci_method = bayesian_ci_method,
+      bayesian_test = bayesian_test,
+      verbose = verbose,
+      ...
     )
   } else if (method == "biweight") {
     insight::format_error(

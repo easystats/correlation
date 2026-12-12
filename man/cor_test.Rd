@@ -58,11 +58,16 @@ framework.}
 recognized: \code{"medium.narrow"}, \code{"medium"}, \code{"wide"}, and \code{"ultrawide"}.
 These correspond to scale values of \code{1/sqrt(27)}, \code{1/3}, \code{1/sqrt(3)} and
 \code{1}, respectively. See the \code{BayesFactor::correlationBF} function. For
-\code{method = "kendall"}, a numeric scale must be in (0, 2].}
+\code{method = "kendall"}, a numeric scale must be in (0, 2].
+\code{bayesian_prior} is ignored for \code{method = "tetrachoric"},
+\code{"polychoric"}, \code{"biserial"}, and \code{"pointbiserial"}, which use the
+Bayesian bootstrap and have no prior.}
 
 \item{bayesian_ci_method, bayesian_test}{See arguments in
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}} for \code{BayesFactor} tests. For
-\code{method = "kendall"}, \code{bayesian_ci_method} must be \code{"hdi"} or \code{"eti"}.}
+\code{method = "kendall"}, \code{"tetrachoric"}, \code{"polychoric"}, \code{"biserial"},
+and \code{"pointbiserial"}, \code{bayesian_ci_method} must be \code{"hdi"} or
+\code{"eti"}.}
 
 \item{include_factors}{If \code{TRUE}, the factors are kept and eventually
 converted to numeric or used as random effects (depending of \code{multilevel}).
@@ -106,8 +111,9 @@ section. Not available for Bayesian, full Bayesian partial
 are two-sided, so \code{alternative} (passed through \code{...}) must be
 \code{"two.sided"}, the default.}
 
-\item{iterations}{Number of bootstrap resamples (default \code{1000}). Only used
-when \code{bootstrap = TRUE} or \code{cluster} is given.}
+\item{iterations}{Number of bootstrap resamples (default \code{1000}). Used when
+\code{bootstrap = TRUE} or \code{cluster} is given, and as the number of draws of
+the Bayesian bootstrap for \code{bayesian = TRUE} with \code{method = "tetrachoric"}, \code{"polychoric"}, \code{"biserial"}, or \code{"pointbiserial"}.}
 
 \item{cluster}{Name of a column in \code{data} identifying clusters of rows
 (for example, participants with repeated measures). If given, a cluster
@@ -281,6 +287,28 @@ Spearman correlations when \code{bayesian=TRUE}: These are technically Pearson
 Bayesian correlations of rank transformed data, rather than pure Bayesian
 rank correlations (which have different priors).
 
+Tetrachoric, polychoric, polyserial, biserial, and point-biserial
+correlations when \code{bayesian=TRUE} use the Bayesian bootstrap (Rubin, 1981),
+as the archived BBcor package did. Each of \code{iterations} draws (default 1000)
+gives every complete observation a weight from a Dirichlet(1, ..., 1)
+distribution and recomputes the coefficient with these weights. The
+tetrachoric and polychoric correlations come from \code{psych::tetrachoric()}
+and \code{psych::polychoric()} with their \code{weight} argument. The biserial
+correlation, the two-step polyserial estimate of \code{polycor::polyserial()},
+and the point-biserial (Pearson) correlation use weighted means, variances,
+and proportions. The posterior median is reported as \code{rho}, with the
+interval, probability of direction, and ROPE percentage of the draws. The
+draws come from a nonparametric model without a prior, so \code{bayesian_prior}
+has no effect, and no Bayes factor is available (\code{BF} is \code{NA}). An empty
+cell of a 2x2 table has a weight of zero in every draw. The interval of a
+tetrachoric correlation from such a table then understates the
+uncertainty, and a warning is given. Set a seed for reproducible results.
+With 1000 draws and 200 observations, the biserial, polyserial, and
+point-biserial correlations take well under a second, the tetrachoric
+correlation about 1 to 4 seconds, and a polychoric correlation of two
+4-level variables about 4 to 13 seconds, depending on the machine; lower
+\code{iterations} to speed it up.
+
 Kendall correlations when \code{bayesian=TRUE} follow van Doorn et al. (2018).
 The prior on tau comes from a stretched beta prior on the Pearson
 correlation, with alpha = 1/scale (as in \code{BayesFactor::correlationBF()}).
@@ -403,6 +431,12 @@ if (require("psych", quietly = TRUE) &&
   # Biserial
   cor_test(data, "Sepal.Width", "Petal.Width_binary", method = "biserial")
 
+  # Bayesian bootstrap of the tetrachoric correlation
+  cor_test(
+    data, "Sepal.Width_binary", "Petal.Width_binary",
+    method = "tetrachoric", bayesian = TRUE, iterations = 200
+  )
+
   # Polychoric
   data$Petal.Width_ordinal <- as.factor(round(data$Petal.Width))
   data$Sepal.Length_ordinal <- as.factor(round(data$Sepal.Length))
@@ -437,6 +471,8 @@ correlation estimator: robustness properties. Statistics and Computing,
 (2019). Using a Gaussian graphical model to explore relationships between
 items and variables in environmental psychology research. Frontiers in
 psychology, 10, 1050.
+\item Rubin, D. B. (1981). The Bayesian bootstrap. The Annals of Statistics,
+9(1), 130-134. \doi{10.1214/aos/1176345338}
 \item van Doorn, J., Ly, A., Marsman, M., & Wagenmakers, E.-J. (2018). Bayesian
 inference for Kendall's rank correlation coefficient. The American
 Statistician, 72(4), 303-308. \doi{10.1080/00031305.2016.1264998}
