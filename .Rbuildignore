@@ -53,3 +53,4 @@ references.bib
 ^CRAN-SUBMISSION$
 ^LICENSE\.md$
 ^[.]?air[.]toml$
+^vignettes/articles$
