@@ -62,7 +62,9 @@ Now let’s visualize the two variables:
 
     ## `geom_smooth()` using formula = 'y ~ x'
 
-![](multilevel_files/figure-html/unnamed-chunk-3-1.png)
+![Scatter plot of V2 against V1 for 1000 simulated trials with one black
+linear regression line, which slopes downward and suggests a negative
+correlation.](multilevel_files/figure-html/unnamed-chunk-3-1.png)
 
 That seems pretty straightforward! It seems like there is a **negative
 correlation** between V1 and V2. Let’s test this.
@@ -105,7 +107,10 @@ Let’s colour our datapoints by group (by individuals):
     ## `geom_smooth()` using formula = 'y ~ x'
     ## `geom_smooth()` using formula = 'y ~ x'
 
-![](multilevel_files/figure-html/unnamed-chunk-5-1.png)
+![Scatter plot of V2 against V1 with points colored by Group, one
+regression line per group and a black overall line. Each group line
+slopes upward while the overall line slopes
+downward.](multilevel_files/figure-html/unnamed-chunk-5-1.png)
 
 Mmh, interesting. It seems like, for each subject, the relationship is
 different. The (global) negative trend seems to be an artifact of

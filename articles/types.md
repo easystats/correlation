@@ -228,7 +228,10 @@ Let’s first load the required libraries for this analysis.
 `  `[`guides`](https://ggplot2.tidyverse.org/reference/guides.html)`(``colour ``=`` `[`guide_legend`](https://ggplot2.tidyverse.org/reference/guide_legend.html)`(``override.aes ``=`` `[`list`](https://rdrr.io/r/base/list.html)`(``alpha ``=`` ``1``)``)``)`` ``+`\
 `  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~``transformation``)`
 
-![](types_files/figure-html/unnamed-chunk-4-1.png)
+![Twelve-panel line plot, one panel per transformation of the
+relationship. Each panel shows smoothed correlation estimates of five
+methods against the true r, with dashed reference lines at
+0.5.](types_files/figure-html/unnamed-chunk-4-1.png)
 
 \
 `model`` ``<-`` ``data`` `[`%>%`](https://nathaneastwood.github.io/poorman/reference/pipe.html)\
