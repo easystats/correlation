@@ -65,6 +65,10 @@ summary(data)
 Now let's visualize the two variables:
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of V2 against V1 for 1000 simulated trials with one black
+#|   linear regression line, which slopes downward and suggests a negative
+#|   correlation.
 library(ggplot2)
 
 ggplot(data, aes(x = V1, y = V2)) +
@@ -94,6 +98,10 @@ Not so fast! Ever heard of the [**Simpson's Paradox**](https://en.wikipedia.org/
 Let's colour our datapoints by group (by individuals):
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of V2 against V1 with points colored by Group, one
+#|   regression line per group and a black overall line. Each group line
+#|   slopes upward while the overall line slopes downward.
 library(ggplot2)
 
 ggplot(data, aes(x = V1, y = V2)) +
