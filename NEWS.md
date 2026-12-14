@@ -78,6 +78,9 @@
 - Fixed issue in `correlation()` when using `method = "auto"` if there is missing
   data.
 
+- `correlation()` and `cor_test()` now direct `partial = "semi"` requests to
+  `cor_to_spcor()` and document the logical values accepted by `partial` (#355).
+
 - `cor_test()` and `correlation()` now respect the `ci` argument when
   `bayesian = TRUE`. Previously, credible intervals were always 95% (#382).
 
