@@ -118,6 +118,10 @@ summary(results, redundant = TRUE)
 
 
 ```{r README-7}
+#| fig.alt: >-
+#|   Heatmap of the square correlation matrix of the iris variables. Tiles
+#|   are filled by the correlation coefficient, which is printed with
+#|   significance stars, and the diagonal is grey.
 library(see)
 
 results %>%
@@ -130,6 +134,10 @@ results %>%
 The `cor_test()` function, for pairwise correlations, is also very convenient for making quick scatter plots.
 
 ```{r README-corr}
+#| fig.alt: >-
+#|   Scatter plot of Sepal.Length against Sepal.Width for the iris data with
+#|   a regression line, its confidence band and the correlation test result
+#|   above the panel. The line slopes slightly downward.
 plot(cor_test(iris, "Sepal.Width", "Sepal.Length"))
 ```
 
@@ -181,6 +189,10 @@ that visualize relationships between them, which thickness represents the
 strength of association (see [Bhushan et al., 2019](https://www.frontiersin.org/articles/10.3389/fpsyg.2019.01050/full)).
 
 ```{r README-12}
+#| fig.alt: >-
+#|   Gaussian graphical model of the partial correlations among the mtcars
+#|   variables. Circles are variables and connecting edges are colored and
+#|   sized by the strength of association.
 library(see) # for plotting
 library(ggraph) # needs to be loaded
 
