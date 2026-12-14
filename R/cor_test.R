@@ -38,8 +38,9 @@
 #'   converted to numeric or used as random effects (depending of `multilevel`).
 #'   Ordered factors are converted to the ranks of their levels. If `FALSE`,
 #'   factors are removed upfront.
-#' @param partial Can be `TRUE` or `"semi"` for partial and semi-partial
-#'   correlations, respectively.
+#' @param partial Set to `TRUE` to compute partial correlations, or `FALSE`
+#'   (default). Use [cor_to_spcor()] with a covariance matrix to obtain
+#'   semi-partial correlation estimates.
 #' @inheritParams datawizard::adjust
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
@@ -200,6 +201,7 @@ cor_test <- function(
   if (ci == "default") {
     ci <- 0.95
   }
+  .check_semi_partial(partial)
   if (!partial && (partial_bayesian || multilevel)) {
     partial <- TRUE
   }
@@ -327,13 +329,6 @@ cor_test <- function(
         n_clusters
       ))
     }
-  }
-
-  # semi-partial
-  if (!isFALSE(partial) && partial == "semi") {
-    insight::format_error(
-      "Semi-partial correlations are not supported yet. Get in touch if you want to contribute."
-    )
   }
 
   # set default (if not specified)
@@ -542,6 +537,15 @@ cor_test <- function(
 
 
 # Utilities ---------------------------------------------------------------
+
+.check_semi_partial <- function(partial) {
+  if (is.character(partial) && isTRUE(partial == "semi")) {
+    insight::format_error(
+      "Use `cor_to_spcor()` with a covariance matrix to compute semi-partial correlations."
+    )
+  }
+}
+
 
 # Partial, winsorize, and rank transform x and y, in this order
 #' @keywords internal
