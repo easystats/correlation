@@ -66,6 +66,9 @@ Once you have downloaded the package, you can then load it using:
 Check out package [website](https://easystats.github.io/correlation/)
 for documentation.
 
+Plotting functions are available through the [**see**
+package](https://easystats.github.io/see/articles/correlation.html).
+
 # Features
 
 The *correlation* package can compute many different types of
@@ -398,6 +401,8 @@ By participating in this project you agree to abide by its terms.
   : Check if Square Matrix
 - [`matrix_inverse()`](https://easystats.github.io/correlation/reference/matrix_inverse.md)
   : Matrix Inversion
+- [`summary(`*`<easycorrelation>`*`)`](https://easystats.github.io/correlation/reference/summary.easycorrelation.md)
+  : Summarize correlation results as a matrix
 - [`visualisation_recipe(`*`<easycor_test>`*`)`](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.md)
   [`visualisation_recipe(`*`<easycormatrix>`*`)`](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.md)
   [`visualisation_recipe(`*`<easycorrelation>`*`)`](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.md)

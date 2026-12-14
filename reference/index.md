@@ -43,6 +43,8 @@
   : Check if Square Matrix
 - [`matrix_inverse()`](https://easystats.github.io/correlation/reference/matrix_inverse.md)
   : Matrix Inversion
+- [`summary(`*`<easycorrelation>`*`)`](https://easystats.github.io/correlation/reference/summary.easycorrelation.md)
+  : Summarize correlation results as a matrix
 - [`visualisation_recipe(`*`<easycor_test>`*`)`](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.md)
   [`visualisation_recipe(`*`<easycormatrix>`*`)`](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.md)
   [`visualisation_recipe(`*`<easycorrelation>`*`)`](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.md)

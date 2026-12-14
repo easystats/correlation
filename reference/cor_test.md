@@ -37,7 +37,13 @@ cor_test(
 
 - data:
 
-  A data frame.
+  A data frame. Rows with a missing value in `x` or `y` are dropped
+  before the test, as in
+  [`stats::cor.test()`](https://rdrr.io/r/stats/cor.test.html). With
+  `partial` or `multilevel`, rows with a missing value in the other
+  columns of `data` are dropped as well, and with `cluster`, rows with a
+  missing cluster value. The `n_Obs` column of the result gives the
+  number of rows left after these drops.
 
 - x, y:
 
@@ -97,8 +103,10 @@ cor_test(
 
 - partial:
 
-  Can be `TRUE` or `"semi"` for partial and semi-partial correlations,
-  respectively.
+  Set to `TRUE` to compute partial correlations, or `FALSE` (default).
+  Use
+  [`cor_to_spcor()`](https://easystats.github.io/correlation/reference/cor_to_pcor.md)
+  with a covariance matrix to obtain semi-partial correlation estimates.
 
 - partial_bayesian:
 
@@ -351,6 +359,22 @@ the back transformation will also recompute *p*-values based on the new
 *r* scores, and will drop the Bayes factors (as they are not relevant
 anymore). To keep Bayesian scores, set `partial = TRUE`.
 
+To compute a multilevel correlation, each variable is regressed on the
+remaining numeric variables with a random intercept for each factor (see
+[`datawizard::adjust()`](https://easystats.github.io/datawizard/reference/adjust.html),
+with `multilevel = TRUE`). The residuals of these models are then
+correlated with Pearson's r. For one grouping factor and no other
+numeric variable, this is the repeated-measures (within-group)
+correlation (Bakdash & Marusich, 2017), which is close to correlating
+the group-mean-centered values. The residuals of a random intercept
+model differ slightly from group-mean-centered values, because the group
+means are shrunk toward the grand mean. A dichotomous variable coded 0/1
+is treated as any other numeric variable: its residuals are continuous,
+so the result is the Pearson correlation of the within-group deviations
+(the proportion of ones in a group is subtracted from each value). For a
+point-biserial correlation of the observed values, use
+`method = "pointbiserial"` without `multilevel`.
+
 ### Notes
 
 Spearman correlations when `bayesian=TRUE`: These are technically
@@ -433,6 +457,9 @@ recomputes a statistic quadratic in the number of rows, or an inner
 1000-sample outlier bootstrap.
 
 ## References
+
+- Bakdash, J. Z., & Marusich, L. R. (2017). Repeated measures
+  correlation. Frontiers in Psychology, 8, 456.
 
 - Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
   application. Cambridge University Press.

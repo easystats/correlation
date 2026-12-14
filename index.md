@@ -66,6 +66,9 @@ Once you have downloaded the package, you can then load it using:
 Check out package [website](https://easystats.github.io/correlation/)
 for documentation.
 
+Plotting functions are available through the [**see**
+package](https://easystats.github.io/see/articles/correlation.html).
+
 # Features
 
 The *correlation* package can compute many different types of

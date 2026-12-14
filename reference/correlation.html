@@ -200,8 +200,9 @@ factors are removed upfront.</p></dd>
 
 
 <dt id="arg-partial">partial<a class="anchor" aria-label="anchor" href="#arg-partial"></a></dt>
-<dd><p>Can be <code>TRUE</code> or <code>"semi"</code> for partial and semi-partial
-correlations, respectively.</p></dd>
+<dd><p>Set to <code>TRUE</code> to compute partial correlations, or <code>FALSE</code>
+(default). Use <code><a href="cor_to_pcor.html">cor_to_spcor()</a></code> with a covariance matrix to obtain
+semi-partial correlation estimates.</p></dd>
 
 
 <dt id="arg-partial-bayesian">partial_bayesian<a class="anchor" aria-label="anchor" href="#arg-partial-bayesian"></a></dt>
@@ -430,6 +431,20 @@ that for Bayesian multilevel correlations, if <code>partial = FALSE</code>, the 
 transformation will also recompute <em>p</em>-values based on the new <em>r</em> scores,
 and will drop the Bayes factors (as they are not relevant anymore). To keep
 Bayesian scores, set <code>partial = TRUE</code>.</p>
+<p>To compute a multilevel correlation, each variable is regressed on the
+remaining numeric variables with a random intercept for each factor (see
+<code><a href="https://easystats.github.io/datawizard/reference/adjust.html" class="external-link">datawizard::adjust()</a></code>, with <code>multilevel = TRUE</code>). The residuals of these
+models are then correlated with Pearson's r. For one grouping factor and no
+other numeric variable, this is the repeated-measures (within-group)
+correlation (Bakdash &amp; Marusich, 2017), which is close to correlating the
+group-mean-centered values. The residuals of a random intercept model
+differ slightly from group-mean-centered values, because the group means
+are shrunk toward the grand mean. A dichotomous variable coded 0/1 is
+treated as any other numeric variable: its residuals are continuous, so the
+result is the Pearson correlation of the within-group deviations (the
+proportion of ones in a group is subtracted from each value). For a
+point-biserial correlation of the observed values, use <code>method = "pointbiserial"</code> without
+<code>multilevel</code>.</p>
 </div>
 
 <div class="section">
@@ -507,7 +522,9 @@ rows, or an inner 1000-sample outlier bootstrap.</p>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
 
-<ul><li><p>Davison, A. C., &amp; Hinkley, D. V. (1997). Bootstrap methods and their
+<ul><li><p>Bakdash, J. Z., &amp; Marusich, L. R. (2017). Repeated measures correlation.
+Frontiers in Psychology, 8, 456.</p></li>
+<li><p>Davison, A. C., &amp; Hinkley, D. V. (1997). Bootstrap methods and their
 application. Cambridge University Press.</p></li>
 <li><p>Efron, B., &amp; Tibshirani, R. J. (1993). An introduction to the bootstrap.
 Chapman &amp; Hall.</p></li>
