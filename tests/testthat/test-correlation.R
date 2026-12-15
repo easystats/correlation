@@ -106,6 +106,8 @@ test_that("comparison with other packages", {
   p <- bayestestR::pd_to_p(pd)
   expect_equal(mean(abs(p - as.matrix(ppcor$p.value))), 0, tolerance = 0.001)
 
+  skip_if_not_or_load_if_installed("rstanarm")
+
   # Bayesian (Full) - Partial
   out <- correlation(
     iris,
@@ -348,6 +350,8 @@ test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
 
   # Bayesian correlations are handled as before
   skip_if_not_or_load_if_installed("BayesFactor")
+  skip_if_not_or_load_if_installed("rstanarm")
+
   for (args in list(list(bayesian = TRUE), list(partial_bayesian = TRUE))) {
     out <- suppressWarnings(do.call(
       correlation,
