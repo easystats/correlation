@@ -33,19 +33,19 @@ test_that("selecting specific variables works", {
 
 test_that("select and select2 accept select helpers (#232)", {
   ref <- correlation(iris, select = c("Sepal.Length", "Sepal.Width"))
-  expect_equal(correlation(iris, select = starts_with("Sepal")), ref)
-  expect_equal(correlation(iris, select = 1:2), ref)
-  expect_equal(correlation(iris, select = ~ Sepal.Length + Sepal.Width), ref)
+  expect_identical(correlation(iris, select = starts_with("Sepal")), ref)
+  expect_identical(correlation(iris, select = 1:2), ref)
+  expect_identical(correlation(iris, select = ~ Sepal.Length + Sepal.Width), ref)
 
   vars <- c("Sepal.Length", "Sepal.Width")
-  expect_equal(correlation(iris, select = vars), ref)
+  expect_identical(correlation(iris, select = vars), ref)
 
   ref2 <- correlation(
     iris,
     select = "Sepal.Length",
     select2 = c("Petal.Length", "Petal.Width")
   )
-  expect_equal(
+  expect_identical(
     correlation(
       iris,
       select = starts_with("Sepal.L"),
