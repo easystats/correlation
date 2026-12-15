@@ -1,3 +1,13 @@
+test_that("correlation points semi-partial requests to cor_to_spcor", {
+  data <- iris[1:4]
+  expect_error(correlation(data, partial = "semi"), "cor_to_spcor")
+})
+
+test_that("cor_test points semi-partial requests to cor_to_spcor", {
+  data <- iris[1:4]
+  expect_error(cor_test(data, "Sepal.Length", "Sepal.Width", partial = "semi"), "cor_to_spcor")
+})
+
 test_that("cor_test frequentist", {
   expect_error(cor_test(iris, Petal.Length, Petal.Width))
 
@@ -433,6 +443,15 @@ test_that("frequentist results have a ci_method attribute (#242)", {
     attr(cor_test(d, "wt", "mpg", method = "kendall", correction = "none"), "ci_method"),
     "Fisher z"
   )
+  expect_identical(
+    attr(cor_test(d, "wt", "mpg", method = "spearman", corr = "bw", unused = stop("unused")), "ci_method"),
+    "Fisher z (Bonett-Wright)"
+  )
+  expect_identical(
+    attr(cor_test(d, "wt", "mpg", method = "kendall", correction = "bw"), "ci_method"),
+    "Fisher z"
+  )
+  expect_null(attr(cor_test(d, "wt", "mpg", method = "distance", corrected = FALSE), "ci_method"))
   expect_null(attr(cor_test(d, "wt", "mpg", method = "hoeffding"), "ci_method"))
 
   expect_identical(attr(correlation(d), "ci_method"), "Fisher z")

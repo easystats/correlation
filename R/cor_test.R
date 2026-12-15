@@ -3,7 +3,12 @@
 #' This function performs a correlation test between two variables.
 #' You can easily visualize the result using [`plot()`][visualisation_recipe.easycormatrix()] (see examples [**here**](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.html#ref-examples)).
 #'
-#' @param data A data frame.
+#' @param data A data frame. Rows with a missing value in `x` or `y` are
+#'   dropped before the test, as in [stats::cor.test()]. With `partial` or
+#'   `multilevel`, rows with a missing value in the other columns of `data` are
+#'   dropped as well, and with `cluster`, rows with a missing cluster value. The
+#'   `n_Obs` column of the result gives the number of rows left after these
+#'   drops.
 #' @param x,y Names of two variables present in the data.
 #' @param ci Confidence/Credible Interval level. If `"default"`, then it is
 #'   set to `0.95` (`95%` CI).
@@ -33,8 +38,9 @@
 #'   converted to numeric or used as random effects (depending of `multilevel`).
 #'   Ordered factors are converted to the ranks of their levels. If `FALSE`,
 #'   factors are removed upfront.
-#' @param partial Can be `TRUE` or `"semi"` for partial and semi-partial
-#'   correlations, respectively.
+#' @param partial Set to `TRUE` to compute partial correlations, or `FALSE`
+#'   (default). Use [cor_to_spcor()] with a covariance matrix to obtain
+#'   semi-partial correlation estimates.
 #' @inheritParams datawizard::adjust
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
@@ -83,10 +89,10 @@
 #'
 #' @return A data frame of class `easycor_test` with the coefficient, its
 #'   confidence interval, the test statistic, and the p-value. The attribute
-#'   `ci_method` names the method of the confidence interval: `"Fisher z"`
-#'   (Pearson and the methods with a Fisher z interval of their coefficient),
-#'   `"Fisher z (Fieller)"` or `"Fisher z (Bonett-Wright)"` (Spearman and
-#'   Kendall, set by `correction`). It is missing for methods without a
+#'   `ci_method` names the confidence interval method: `"Fisher z"` (methods
+#'   based on a Fisher z interval), `"Fisher z (Fieller)"` (Spearman or Kendall),
+#'   or `"Fisher z (Bonett-Wright)"` (Spearman only). Use `correction` to choose
+#'   the rank-correlation correction. The attribute is missing for methods without a
 #'   confidence interval (Somers' D, Hoeffding's D, Shepherd's Pi). Under bootstrap
 #'   (`bootstrap = TRUE` or `cluster`), the object also has an `SE` column and
 #'   three attributes: `ci_method` (`"bootstrap"` or `"cluster-bootstrap"`),
@@ -200,6 +206,7 @@ cor_test <- function(
   if (ci == "default") {
     ci <- 0.95
   }
+  .check_semi_partial(partial)
   if (!partial && (partial_bayesian || multilevel)) {
     partial <- TRUE
   }
@@ -327,13 +334,6 @@ cor_test <- function(
         n_clusters
       ))
     }
-  }
-
-  # semi-partial
-  if (!isFALSE(partial) && partial == "semi") {
-    insight::format_error(
-      "Semi-partial correlations are not supported yet. Get in touch if you want to contribute."
-    )
   }
 
   # set default (if not specified)
@@ -545,34 +545,51 @@ cor_test <- function(
 
 # Utilities ---------------------------------------------------------------
 
+.check_semi_partial <- function(partial) {
+  if (is.character(partial) && isTRUE(partial == "semi")) {
+    insight::format_error(
+      "Use `cor_to_spcor()` with a covariance matrix to compute semi-partial correlations."
+    )
+  }
+}
+
+
 # Label of the analytic CI of a frequentist result, for the `ci_method`
 # attribute. `NULL` if the method has no CI or the method is not resolved
 # (`"auto"`).
 #' @keywords internal
 .frequentist_ci_method_label <- function(method, ...) {
   method <- tolower(method)
-  args <- list(...)
   if (method %in% c("spearman", "kendall")) {
-    correction <- if (is.null(args$correction)) "fieller" else args$correction
-    return(switch(
-      correction,
-      fieller = "Fisher z (Fieller)",
-      bw = "Fisher z (Bonett-Wright)",
-      none = "Fisher z",
-      NULL
-    ))
+    return(.rank_ci_method_label(method, ...))
   }
-  if (method == "distance" && isFALSE(args$corrected)) {
-    return(NULL)
+  if (method == "distance") {
+    return(.distance_ci_method_label(...))
   }
   fisher <- c(
     "pearson", "gaussian", "biweight", "blomqvist", "median", "medial",
-    "gamma", "percentage", "percentage_bend", "percentagebend", "pb", "distance",
+    "gamma", "percentage", "percentage_bend", "percentagebend", "pb",
     "tetra", "tetrachoric", "poly", "polychoric", "biserial", "pointbiserial",
     "point-biserial"
   )
   if (method %in% fisher) "Fisher z" else NULL
 }
+
+# Match the correction that reaches cor_to_ci() without evaluating unused dots.
+.rank_ci_method_label <- function(method, exact = FALSE, correction = "fieller", ...) {
+  if (correction == "fieller") {
+    return("Fisher z (Fieller)")
+  }
+  if (method == "spearman" && correction == "bw") {
+    return("Fisher z (Bonett-Wright)")
+  }
+  "Fisher z"
+}
+
+.distance_ci_method_label <- function(corrected = TRUE, ...) {
+  if (corrected) "Fisher z" else NULL
+}
+
 
 # Partial, winsorize, and rank transform x and y, in this order
 #' @keywords internal
