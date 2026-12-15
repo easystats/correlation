@@ -37,7 +37,7 @@ test_that("partial accepts column names in correlation() (#311)", {
 
   # the adjustment variable is not correlated, and select2 works
   rez <- correlation(d, select = "mpg", select2 = c("wt", "disp"), partial = "hp")
-  expect_identical(nrow(rez), 2L)
+  expect_identical(nrow(rez), 2L, label = "number of selected pairs")
   expect_false("hp" %in% c(rez$Parameter1, rez$Parameter2))
   expect_equal(
     rez$r[rez$Parameter2 == "wt"],
@@ -47,7 +47,7 @@ test_that("partial accepts column names in correlation() (#311)", {
 
   # without select, all other columns are correlated
   all_cols <- correlation(d, partial = "hp")
-  expect_identical(nrow(all_cols), 6L)
+  expect_identical(nrow(all_cols), 6L, label = "number of eligible pairs")
   expect_false("hp" %in% c(all_cols$Parameter1, all_cols$Parameter2))
   expect_equal(
     all_cols$r[all_cols$Parameter1 == "wt" & all_cols$Parameter2 == "disp"],
@@ -61,7 +61,7 @@ test_that("partial accepts column names in correlation() (#311)", {
     select = c("mpg", "wt"),
     partial = "hp"
   )
-  expect_identical(nrow(grouped), 2L)
+  expect_identical(nrow(grouped), 2L, label = "number of grouped results")
 
   expect_error(
     correlation(d, select = c("mpg", "wt"), partial = "mpg"),
