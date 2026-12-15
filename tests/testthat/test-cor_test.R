@@ -9,7 +9,7 @@ test_that("cor_test points semi-partial requests to cor_to_spcor", {
 })
 
 test_that("cor_test frequentist", {
-  expect_error(cor_test(iris, Petal.Length, Petal.Width))
+  expect_error(cor_test(iris, Petal.Length, Petal.Width), regexp = "object")
 
   out <- cor_test(iris, "Petal.Length", "Petal.Width")
   expect_equal(out$r, 0.962, tolerance = 0.01)
@@ -170,57 +170,57 @@ test_that("cor_test bayesian", {
     "mpg",
     method = "biserial",
     bayesian = TRUE
-  ))
+  ), regexp = "Biserial Bayesian")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "polychoric",
     bayesian = TRUE
-  ))
+  ), regexp = "Polychoric Bayesian")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "tetrachoric",
     bayesian = TRUE
-  ))
+  ), regexp = "Tetrachoric Bayesian")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "biweight",
     bayesian = TRUE
-  ))
+  ), regexp = "Biweight Bayesian")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "distance",
     bayesian = TRUE
-  ))
+  ), regexp = "Bayesian distance")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "percentage",
     bayesian = TRUE
-  ))
+  ), regexp = "Bayesian Percentage")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "blomqvist",
     bayesian = TRUE
-  ))
+  ), regexp = "Bayesian Blomqvist")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "hoeffding",
     bayesian = TRUE
-  ))
-  expect_error(cor_test(mtcars, "wt", "mpg", method = "gamma", bayesian = TRUE))
+  ), regexp = "Bayesian Hoeffding")
+  expect_error(cor_test(mtcars, "wt", "mpg", method = "gamma", bayesian = TRUE), regexp = "Bayesian gamma")
 })
 
 test_that("cor_test tetrachoric", {
