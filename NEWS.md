@@ -38,6 +38,10 @@
 
 ## Bug Fixes
 
+- `correlation()` now says it needs at least two numeric variables, and names
+  any non-numeric columns it dropped, instead of `object 'params' not found`
+  (#420).
+
 - `correlation()` with `data2`, or with `select` and `select2`, now computes
   only the pairs between the two sets, as documented. Previously, it also
   computed the pairs within `data` and within `data2` and dropped them
