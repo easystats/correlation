@@ -41,13 +41,13 @@ test_that("ci = NULL works with partial correlations and cor_to_pcor", {
   out <- correlation(iris[1:4], ci = NULL, partial = TRUE)
   ref <- correlation(iris[1:4], partial = TRUE)
   expect_false(any(ci_cols %in% names(out)))
-  expect_equal(out$r, ref$r)
-  expect_equal(out$p, ref$p)
+  expect_identical(out$r, ref$r)
+  expect_identical(out$p, ref$p)
 
   x <- correlation(iris[1:4], ci = NULL)
   pc <- cor_to_pcor(x)
   expect_false(any(ci_cols %in% names(pc)))
-  expect_equal(pc$r, ref$r)
+  expect_equal(pc$r, ref$r, tolerance = 1e-10)
   expect_s3_class(cor_to_pcor(summary(x, redundant = TRUE)), "easycormatrix")
 })
 
