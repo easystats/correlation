@@ -38,6 +38,25 @@
 
 ## Bug Fixes
 
+- `correlation()` with `data2`, or with `select` and `select2`, now computes
+  only the pairs between the two sets, as documented. Previously, it also
+  computed the pairs within `data` and within `data2` and dropped them
+  afterwards, so methods that cannot fit those pairs failed. For example,
+  `method = "biserial"` failed when `data` had two or more continuous
+  variables. With `multilevel = TRUE` and `partial = FALSE`, every pair is
+  still computed, because the conversion back to correlations needs them. With
+  `method = "auto"`, the coefficient column is now named after the methods of
+  the pairs that are returned, for example `rho` when all of them are
+  point-biserial, where it could be `r` before (#372).
+
+- `correlation()` with `method = "polychoric"`, `"biserial"` or
+  `"pointbiserial"` now keeps an unordered factor in `data2` whenever it would
+  keep the same factor in `data`. Previously, it returned no rows for it, and
+  with polychoric it could return the correlation between that factor and
+  another `data2` variable as if it were a pair across `data` and `data2`.
+  Because the set of returned pairs changes, the adjusted p-values of the other
+  pairs can change.
+
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
   intervals were usually too narrow and the p-values too small, and a biserial
