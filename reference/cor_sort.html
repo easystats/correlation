@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">correlation</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.8.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.8.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -269,35 +269,39 @@ Applications</em>, 58, 109-124.</p>
 <span class="r-in"><span><span class="co"># observed together) can be sorted too</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">25</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">25</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">25</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">25</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">rez</span> <span class="op">&lt;-</span> <span class="fu"><a href="correlation.html">correlation</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">cor_sort</span><span class="op">(</span><span class="va">rez</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Correlation Matrix (pearson-method)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter1 | Parameter2 |     r |        95% CI | t(23) |     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          b | -0.10 | [-0.48, 0.30] | -0.50 | 0.623</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          c | -0.36 | [-0.66, 0.04] | -1.84 | 0.156</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> b          |          c |       |               |       |      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter1 | Parameter2 |     r |        95% CI |     t | df |      p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          d | -0.19 | [-0.54, 0.23] | -0.91 | 23 | &gt; .999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          b | -0.23 | [-0.48, 0.05] | -1.64 | 48 | 0.540 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          c | -0.06 | [-0.45, 0.34] | -0.29 | 23 | &gt; .999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> b          |          d |  0.02 | [-0.38, 0.41] |  0.11 | 23 | &gt; .999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> b          |          c |  0.16 | [-0.25, 0.53] |  0.80 | 23 | &gt; .999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> c          |          d |       |               |       |    |       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> p-value adjustment method: Holm (1979)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 0-25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 0-50</span>
 <span class="r-in"><span><span class="fu">cor_sort</span><span class="op">(</span><span class="va">rez</span>, na_action <span class="op">=</span> <span class="st">"omit"</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Fewer than two variables are free of undefined correlations, so the</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   matrix cannot be sorted. Returning it unsorted.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Use a different `na_action` to sort it anyway.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Correlation Matrix (pearson-method)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter1 | Parameter2 |     r |        95% CI | t(23) |     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          b | -0.10 | [-0.48, 0.30] | -0.50 | 0.623</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          c | -0.36 | [-0.66, 0.04] | -1.84 | 0.156</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> b          |          c |       |               |       |      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter1 | Parameter2 |     r |        95% CI |     t | df |      p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          b | -0.23 | [-0.48, 0.05] | -1.64 | 48 | 0.540 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          c | -0.06 | [-0.45, 0.34] | -0.29 | 23 | &gt; .999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a          |          d | -0.19 | [-0.54, 0.23] | -0.91 | 23 | &gt; .999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> b          |          c |  0.16 | [-0.25, 0.53] |  0.80 | 23 | &gt; .999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> b          |          d |  0.02 | [-0.38, 0.41] |  0.11 | 23 | &gt; .999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> c          |          d |       |               |       |    |       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> p-value adjustment method: Holm (1979)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 0-25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 0-50</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -527,7 +527,7 @@ cor_test(iris, "Sepal.Length", "Sepal.Width", method = "spearman")
 cor_test(iris, "Sepal.Length", "Sepal.Width", bootstrap = TRUE, iterations = 200)
 #> Parameter1   |  Parameter2 |     r |   SE |        95% CI | t | df |     p
 #> --------------------------------------------------------------------------
-#> Sepal.Length | Sepal.Width | -0.12 | 0.08 | [-0.26, 0.02] |   |    | 0.149
+#> Sepal.Length | Sepal.Width | -0.12 | 0.08 | [-0.28, 0.02] |   |    | 0.139
 #> 
 #> Confidence intervals: percentile bootstrap (200 iterations)
 #> Observations: 150
@@ -538,7 +538,7 @@ data$id <- rep(1:30, 5)
 cor_test(data, "Sepal.Length", "Sepal.Width", cluster = "id", iterations = 200)
 #> Parameter1   |  Parameter2 |     r |   SE |        95% CI | t | df |     p
 #> --------------------------------------------------------------------------
-#> Sepal.Length | Sepal.Width | -0.12 | 0.08 | [-0.28, 0.02] |   |    | 0.109
+#> Sepal.Length | Sepal.Width | -0.12 | 0.07 | [-0.25, 0.02] |   |    | 0.119
 #> 
 #> Confidence intervals: percentile cluster bootstrap (200 iterations)
 #> Observations: 150
@@ -618,7 +618,7 @@ if (require("BayesFactor", quietly = TRUE)) {
 #> ************
 #> Parameter1   |  Parameter2 |   rho |        95% CI |     pd | % in ROPE
 #> -----------------------------------------------------------------------
-#> Sepal.Length | Sepal.Width | -0.11 | [-0.25, 0.05] | 93.15% |    42.98%
+#> Sepal.Length | Sepal.Width | -0.11 | [-0.25, 0.05] | 93.20% |    43.03%
 #> 
 #> Parameter1   |         Prior |    BF
 #> ------------------------------------

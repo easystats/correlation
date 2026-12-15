@@ -730,12 +730,12 @@ correlation(iris[1:4], bootstrap = TRUE, iterations = 200)
 #> 
 #> Parameter1   |   Parameter2 |     r |       SE |         95% CI | t | df |     p
 #> --------------------------------------------------------------------------------
-#> Sepal.Length |  Sepal.Width | -0.12 |     0.07 | [-0.25,  0.05] |   |    | 0.139
-#> Sepal.Length | Petal.Length |  0.87 |     0.02 | [ 0.83,  0.90] |   |    | 0.060
+#> Sepal.Length |  Sepal.Width | -0.12 |     0.08 | [-0.28,  0.03] |   |    | 0.139
+#> Sepal.Length | Petal.Length |  0.87 |     0.02 | [ 0.83,  0.91] |   |    | 0.060
 #> Sepal.Length |  Petal.Width |  0.82 |     0.02 | [ 0.77,  0.86] |   |    | 0.060
-#> Sepal.Width  | Petal.Length | -0.43 |     0.06 | [-0.56, -0.29] |   |    | 0.060
-#> Sepal.Width  |  Petal.Width | -0.37 |     0.07 | [-0.49, -0.24] |   |    | 0.060
-#> Petal.Length |  Petal.Width |  0.96 | 5.49e-03 | [ 0.95,  0.97] |   |    | 0.060
+#> Sepal.Width  | Petal.Length | -0.43 |     0.07 | [-0.56, -0.28] |   |    | 0.060
+#> Sepal.Width  |  Petal.Width | -0.37 |     0.07 | [-0.48, -0.22] |   |    | 0.060
+#> Petal.Length |  Petal.Width |  0.96 | 5.23e-03 | [ 0.95,  0.97] |   |    | 0.060
 #> 
 #> p-value adjustment method: Holm (1979)
 #> Confidence intervals: percentile bootstrap (200 iterations)

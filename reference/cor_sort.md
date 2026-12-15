@@ -222,33 +222,37 @@ cor_sort(summary(x, redundant = TRUE)) # As well as from the summary
 # observed together) can be sorted too
 d <- data.frame(
   a = rnorm(50),
-  b = c(rnorm(25), rep(NA, 25)),
-  c = c(rep(NA, 25), rnorm(25))
+  b = rnorm(50),
+  c = c(rnorm(25), rep(NA, 25)),
+  d = c(rep(NA, 25), rnorm(25))
 )
 rez <- correlation(d)
 cor_sort(rez)
 #> # Correlation Matrix (pearson-method)
 #> 
-#> Parameter1 | Parameter2 |     r |        95% CI | t(23) |     p
-#> ---------------------------------------------------------------
-#> a          |          b | -0.10 | [-0.48, 0.30] | -0.50 | 0.623
-#> a          |          c | -0.36 | [-0.66, 0.04] | -1.84 | 0.156
-#> b          |          c |       |               |       |      
+#> Parameter1 | Parameter2 |     r |        95% CI |     t | df |      p
+#> ---------------------------------------------------------------------
+#> a          |          d | -0.19 | [-0.54, 0.23] | -0.91 | 23 | > .999
+#> a          |          b | -0.23 | [-0.48, 0.05] | -1.64 | 48 | 0.540 
+#> a          |          c | -0.06 | [-0.45, 0.34] | -0.29 | 23 | > .999
+#> b          |          d |  0.02 | [-0.38, 0.41] |  0.11 | 23 | > .999
+#> b          |          c |  0.16 | [-0.25, 0.53] |  0.80 | 23 | > .999
+#> c          |          d |       |               |       |    |       
 #> 
 #> p-value adjustment method: Holm (1979)
-#> Observations: 0-25
+#> Observations: 0-50
 cor_sort(rez, na_action = "omit")
-#> Warning: Fewer than two variables are free of undefined correlations, so the
-#>   matrix cannot be sorted. Returning it unsorted.
-#>   Use a different `na_action` to sort it anyway.
 #> # Correlation Matrix (pearson-method)
 #> 
-#> Parameter1 | Parameter2 |     r |        95% CI | t(23) |     p
-#> ---------------------------------------------------------------
-#> a          |          b | -0.10 | [-0.48, 0.30] | -0.50 | 0.623
-#> a          |          c | -0.36 | [-0.66, 0.04] | -1.84 | 0.156
-#> b          |          c |       |               |       |      
+#> Parameter1 | Parameter2 |     r |        95% CI |     t | df |      p
+#> ---------------------------------------------------------------------
+#> a          |          b | -0.23 | [-0.48, 0.05] | -1.64 | 48 | 0.540 
+#> a          |          c | -0.06 | [-0.45, 0.34] | -0.29 | 23 | > .999
+#> a          |          d | -0.19 | [-0.54, 0.23] | -0.91 | 23 | > .999
+#> b          |          c |  0.16 | [-0.25, 0.53] |  0.80 | 23 | > .999
+#> b          |          d |  0.02 | [-0.38, 0.41] |  0.11 | 23 | > .999
+#> c          |          d |       |               |       |    |       
 #> 
 #> p-value adjustment method: Holm (1979)
-#> Observations: 0-25
+#> Observations: 0-50
 ```
