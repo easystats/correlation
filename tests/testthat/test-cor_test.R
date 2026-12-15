@@ -450,7 +450,6 @@ test_that("frequentist results have a ci_method attribute (#242)", {
     "Fisher z"
   )
   expect_null(attr(cor_test(d, "wt", "mpg", method = "distance", corrected = FALSE), "ci_method"))
-  expect_null(attr(cor_test(d, "wt", "mpg", method = "hoeffding"), "ci_method"))
 
   expect_identical(attr(correlation(d), "ci_method"), "Fisher z")
   expect_identical(
@@ -462,4 +461,10 @@ test_that("frequentist results have a ci_method attribute (#242)", {
     attr(correlation(d, bootstrap = TRUE, iterations = 20), "ci_method"),
     "bootstrap"
   )
+})
+
+test_that("Hoeffding correlation omits the ci_method attribute", {
+  skip_if_not_installed("Hmisc")
+  d <- mtcars[c("wt", "mpg")]
+  expect_null(attr(cor_test(d, "wt", "mpg", method = "hoeffding"), "ci_method"))
 })
