@@ -443,10 +443,8 @@ test_that("frequentist results have a ci_method attribute (#242)", {
     attr(cor_test(d, "wt", "mpg", method = "kendall", correction = "none"), "ci_method"),
     "Fisher z"
   )
-  expect_identical(
-    attr(cor_test(d, "wt", "mpg", method = "spearman", corr = "bw", unused = stop("unused")), "ci_method"),
-    "Fisher z (Bonett-Wright)"
-  )
+  corrected <- cor_test(d, "wt", "mpg", method = "spearman", corr = "bw", unused = stop("unused", call. = FALSE))
+  expect_identical(attr(corrected, "ci_method"), "Fisher z (Bonett-Wright)")
   expect_identical(
     attr(cor_test(d, "wt", "mpg", method = "kendall", correction = "bw"), "ci_method"),
     "Fisher z"
