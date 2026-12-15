@@ -3,7 +3,12 @@
 #' This function performs a correlation test between two variables.
 #' You can easily visualize the result using [`plot()`][visualisation_recipe.easycormatrix()] (see examples [**here**](https://easystats.github.io/correlation/reference/visualisation_recipe.easycormatrix.html#ref-examples)).
 #'
-#' @param data A data frame.
+#' @param data A data frame. Rows with a missing value in `x` or `y` are
+#'   dropped before the test, as in [stats::cor.test()]. With `partial` or
+#'   `multilevel`, rows with a missing value in the other columns of `data` are
+#'   dropped as well, and with `cluster`, rows with a missing cluster value. The
+#'   `n_Obs` column of the result gives the number of rows left after these
+#'   drops.
 #' @param x,y Names of two variables present in the data.
 #' @param ci Confidence/Credible Interval level. If `"default"`, then it is
 #'   set to `0.95` (`95%` CI). If `NULL`, no intervals are returned (not
@@ -34,8 +39,9 @@
 #'   converted to numeric or used as random effects (depending of `multilevel`).
 #'   Ordered factors are converted to the ranks of their levels. If `FALSE`,
 #'   factors are removed upfront.
-#' @param partial Can be `TRUE` or `"semi"` for partial and semi-partial
-#'   correlations, respectively.
+#' @param partial Set to `TRUE` to compute partial correlations, or `FALSE`
+#'   (default). Use [cor_to_spcor()] with a covariance matrix to obtain
+#'   semi-partial correlation estimates.
 #' @inheritParams datawizard::adjust
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
@@ -205,6 +211,7 @@ cor_test <- function(
       "`ci = NULL` is not supported for Bayesian correlations. Set `ci` to a credible level."
     )
   }
+  .check_semi_partial(partial)
   if (!partial && (partial_bayesian || multilevel)) {
     partial <- TRUE
   }
@@ -332,13 +339,6 @@ cor_test <- function(
         n_clusters
       ))
     }
-  }
-
-  # semi-partial
-  if (!isFALSE(partial) && partial == "semi") {
-    insight::format_error(
-      "Semi-partial correlations are not supported yet. Get in touch if you want to contribute."
-    )
   }
 
   # set default (if not specified)
@@ -551,6 +551,15 @@ cor_test <- function(
 
 
 # Utilities ---------------------------------------------------------------
+
+.check_semi_partial <- function(partial) {
+  if (is.character(partial) && isTRUE(partial == "semi")) {
+    insight::format_error(
+      "Use `cor_to_spcor()` with a covariance matrix to compute semi-partial correlations."
+    )
+  }
+}
+
 
 # Partial, winsorize, and rank transform x and y, in this order
 #' @keywords internal

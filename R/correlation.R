@@ -191,6 +191,21 @@
 #' transformation will also recompute *p*-values based on the new *r* scores,
 #' and will drop the Bayes factors (as they are not relevant anymore). To keep
 #' Bayesian scores, set `partial = TRUE`.
+#'
+#' To compute a multilevel correlation, each variable is regressed on the
+#' remaining numeric variables with a random intercept for each factor (see
+#' [datawizard::adjust()], with `multilevel = TRUE`). The residuals of these
+#' models are then correlated with Pearson's r. For one grouping factor and no
+#' other numeric variable, this is the repeated-measures (within-group)
+#' correlation (Bakdash & Marusich, 2017), which is close to correlating the
+#' group-mean-centered values. The residuals of a random intercept model
+#' differ slightly from group-mean-centered values, because the group means
+#' are shrunk toward the grand mean. A dichotomous variable coded 0/1 is
+#' treated as any other numeric variable: its residuals are continuous, so the
+#' result is the Pearson correlation of the within-group deviations (the
+#' proportion of ones in a group is subtracted from each value). For a
+#' point-biserial correlation of the observed values, use `method = "pointbiserial"` without
+#' `multilevel`.
 #' }
 #'
 #' \subsection{Notes}{
@@ -321,6 +336,9 @@
 #'
 #' @references
 #'
+#' - Bakdash, J. Z., & Marusich, L. R. (2017). Repeated measures correlation.
+#'   Frontiers in Psychology, 8, 456.
+#'
 #' - Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
 #'   application. Cambridge University Press.
 #'
@@ -393,6 +411,7 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  .check_semi_partial(partial)
   # valid matrix checks
   if (!partial && multilevel) {
     partial <- TRUE
