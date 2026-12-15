@@ -191,6 +191,21 @@
 #' transformation will also recompute *p*-values based on the new *r* scores,
 #' and will drop the Bayes factors (as they are not relevant anymore). To keep
 #' Bayesian scores, set `partial = TRUE`.
+#'
+#' To compute a multilevel correlation, each variable is regressed on the
+#' remaining numeric variables with a random intercept for each factor (see
+#' [datawizard::adjust()], with `multilevel = TRUE`). The residuals of these
+#' models are then correlated with Pearson's r. For one grouping factor and no
+#' other numeric variable, this is the repeated-measures (within-group)
+#' correlation (Bakdash & Marusich, 2017), which is close to correlating the
+#' group-mean-centered values. The residuals of a random intercept model
+#' differ slightly from group-mean-centered values, because the group means
+#' are shrunk toward the grand mean. A dichotomous variable coded 0/1 is
+#' treated as any other numeric variable: its residuals are continuous, so the
+#' result is the Pearson correlation of the within-group deviations (the
+#' proportion of ones in a group is subtracted from each value). For a
+#' point-biserial correlation of the observed values, use `method = "pointbiserial"` without
+#' `multilevel`.
 #' }
 #'
 #' \subsection{Notes}{
@@ -321,6 +336,9 @@
 #'
 #' @references
 #'
+#' - Bakdash, J. Z., & Marusich, L. R. (2017). Repeated measures correlation.
+#'   Frontiers in Psychology, 8, 456.
+#'
 #' - Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
 #'   application. Cambridge University Press.
 #'
@@ -393,6 +411,7 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  .check_semi_partial(partial)
   # valid matrix checks
   if (!partial && multilevel) {
     partial <- TRUE
@@ -683,7 +702,7 @@ correlation <- function(
       )
       modelframe_current <- rez$data
       rez$params$Group <- modelframe_current$Group <- i
-      out <- rbind(out, rez$params)
+      out <- .rbind_params(out, rez$params)
       modelframe <- rbind(modelframe, modelframe_current)
     }
   } else {
@@ -727,7 +746,7 @@ correlation <- function(
         )
         modelframe_current <- rez$data
         rez$params$Group <- modelframe_current$Group <- i
-        out <- rbind(out, rez$params)
+        out <- .rbind_params(out, rez$params)
         modelframe <- rbind(modelframe, modelframe_current)
       }
     }
@@ -842,6 +861,26 @@ correlation <- function(
       left_out = !include_factors && !keep_factors
     )
   }
+  # with two variable sets, find the cleaned names of the `data2` columns
+  # (e.g., dummy-coded factors), and compute only the pairs across the sets;
+  # the columns are taken from `data`, after the conversions above, so that
+  # their names match those in `combinations`;
+  # converting multilevel partial correlations back to r needs every pair, and
+  # with no pair across the sets, every pair is computed and then dropped, as
+  # before, to build the empty output table
+  if (!is.null(data2)) {
+    vars2 <- names(.clean_data(
+      data[intersect(names(data2), names(data))],
+      include_factors = include_factors,
+      multilevel = keep_factors,
+      keep_ordinal = keep_ordinal
+    ))
+    across <- !combinations$Parameter1 %in% vars2 &
+      combinations$Parameter2 %in% vars2
+    if (!convert_back_to_r && any(across)) {
+      combinations <- combinations[across, ]
+    }
+  }
   data <- .clean_data(
     data,
     include_factors = include_factors,
@@ -889,25 +928,7 @@ correlation <- function(
     if (i == 1) {
       params <- result
     } else {
-      if (!all(names(result) %in% names(params))) {
-        if ("r" %in% names(params) && !"r" %in% names(result)) {
-          names(result)[names(result) %in% c("rho", "tau")] <- "r"
-        }
-        if ("r" %in% names(result) && !"r" %in% names(params)) {
-          names(params)[names(params) %in% c("rho", "tau")] <- "r"
-        }
-        if (
-          !"r" %in% names(params) && any(c("rho", "tau") %in% names(result))
-        ) {
-          names(params)[names(params) %in% c("rho", "tau")] <- "r"
-          names(result)[names(result) %in% c("rho", "tau")] <- "r"
-        }
-      }
-      # pad both sides, e.g., an `S` column from Spearman next to `t` from
-      # Pearson
-      result[names(params)[!names(params) %in% names(result)]] <- NA
-      params[names(result)[!names(result) %in% names(params)]] <- NA
-      params <- rbind(params, result)
+      params <- .rbind_params(params, result)
     }
   }
 
@@ -928,12 +949,6 @@ correlation <- function(
 
   # Remove superfluous correlations when two variable sets provided
   if (!is.null(data2)) {
-    # match the cleaned names, so that dummy-coded factors in `data2` are kept
-    vars2 <- names(.clean_data(
-      data2,
-      include_factors = include_factors,
-      multilevel = multilevel
-    ))
     params <- params[!params$Parameter1 %in% vars2, ]
     params <- params[params$Parameter2 %in% vars2, ]
   }
@@ -980,6 +995,33 @@ correlation <- function(
       "Use `include_factors = TRUE` to include factors and character columns."
     }
   )
+}
+
+
+# Bind the rows of two correlation tables whose columns may differ, e.g., an
+# `r` column from Pearson next to `rho` from Spearman, or an `S` column from
+# Spearman next to `t` from Pearson
+#' @keywords internal
+.rbind_params <- function(params, result) {
+  if (ncol(params) == 0L) {
+    return(rbind(params, result))
+  }
+  if (!all(names(result) %in% names(params))) {
+    if ("r" %in% names(params) && !"r" %in% names(result)) {
+      names(result)[names(result) %in% c("rho", "tau")] <- "r"
+    }
+    if ("r" %in% names(result) && !"r" %in% names(params)) {
+      names(params)[names(params) %in% c("rho", "tau")] <- "r"
+    }
+    if (!"r" %in% names(params) && any(c("rho", "tau") %in% names(result))) {
+      names(params)[names(params) %in% c("rho", "tau")] <- "r"
+      names(result)[names(result) %in% c("rho", "tau")] <- "r"
+    }
+  }
+  # pad both sides
+  result[names(params)[!names(params) %in% names(result)]] <- NA
+  params[names(result)[!names(result) %in% names(params)]] <- NA
+  rbind(params, result)
 }
 
 

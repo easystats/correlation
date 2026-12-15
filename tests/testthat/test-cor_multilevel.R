@@ -156,3 +156,25 @@ test_that("multilevel back-conversion gives a clear error for Somers' D", {
     fixed = TRUE
   )
 })
+
+test_that("multilevel correlation is the correlation of random intercept residuals (#335)", {
+  skip_if_not_or_load_if_installed("lme4")
+  set.seed(1)
+  d <- data.frame(id = factor(rep(1:30, each = 8)))
+  d$y <- stats::rnorm(240) + rep(stats::rnorm(30), each = 8)
+  d$b <- stats::rbinom(240, 1, 0.4)
+  d$z <- d$y * 0.3 + d$b + stats::rnorm(240)
+
+  # a 0/1 variable is treated as a numeric variable
+  rez <- cor_test(d[c("z", "b", "id")], "z", "b", multilevel = TRUE)
+  resid_of <- function(v) {
+    f <- stats::as.formula(paste(v, "~ 1 + (1 | id)"))
+    suppressMessages(stats::residuals(lme4::lmer(f, data = d)))
+  }
+  expect_equal(rez$r, stats::cor(resid_of("z"), resid_of("b")), tolerance = 1e-6)
+
+  # close to, but not the same as, correlating the group-mean-centered values
+  centered <- function(v) d[[v]] - stats::ave(d[[v]], d$id)
+  expect_false(isTRUE(all.equal(rez$r, stats::cor(centered("z"), centered("b")), tolerance = 1e-6)))
+  expect_equal(rez$r, stats::cor(centered("z"), centered("b")), tolerance = 0.05)
+})
