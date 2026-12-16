@@ -6,6 +6,11 @@
 #' @param show_ci,show_statistic,show_sig Toggle on/off different parts of the text.
 #' @param ... Other arguments to be passed to or from other functions.
 #'
+#' @return A character vector with one string per row of `x`, for example
+#'   `"r = -0.87, 95% CI [-0.93, -0.74], t(30) = -9.56, p < .001"`. It contains
+#'   the coefficient, and, if available and requested, the confidence interval,
+#'   the test statistic, and the *p*-value.
+#'
 #' @examples
 #' rez <- cor_test(mtcars, "mpg", "wt")
 #'

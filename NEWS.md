@@ -17,6 +17,11 @@
 
 ## Changes
 
+- The help page of `display()` now lists the usage of the `easycorrelation`
+  method. `cor_lower()`, `cor_smooth()`, `cor_sort()`, `cor_text()`, and
+  `visualisation_recipe()` for correlation matrices now document their return
+  value (#252).
+
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
   2018), instead of a Bayesian Pearson correlation of the raw data (#224).
@@ -44,6 +49,29 @@
   rescaling the table (0.76 instead of 0.86 for the iris example in the help).
   Some of these tables stopped with an error. The estimate now matches
   `polycor::polychor()` (#404).
+
+- `correlation()` now says it needs at least two numeric variables, and names
+  any non-numeric columns it dropped, instead of `object 'params' not found`
+  (#420).
+
+- `correlation()` with `data2`, or with `select` and `select2`, now computes
+  only the pairs between the two sets, as documented. Previously, it also
+  computed the pairs within `data` and within `data2` and dropped them
+  afterwards, so methods that cannot fit those pairs failed. For example,
+  `method = "biserial"` failed when `data` had two or more continuous
+  variables. With `multilevel = TRUE` and `partial = FALSE`, every pair is
+  still computed, because the conversion back to correlations needs them. With
+  `method = "auto"`, the coefficient column is now named after the methods of
+  the pairs that are returned, for example `rho` when all of them are
+  point-biserial, where it could be `r` before (#372).
+
+- `correlation()` with `method = "polychoric"`, `"biserial"` or
+  `"pointbiserial"` now keeps an unordered factor in `data2` whenever it would
+  keep the same factor in `data`. Previously, it returned no rows for it, and
+  with polychoric it could return the correlation between that factor and
+  another `data2` variable as if it were a pair across `data` and `data2`.
+  Because the set of returned pairs changes, the adjusted p-values of the other
+  pairs can change.
 
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
@@ -84,6 +112,9 @@
 
 - Fixed issue in `correlation()` when using `method = "auto"` if there is missing
   data.
+
+- `correlation()` and `cor_test()` now direct `partial = "semi"` requests to
+  `cor_to_spcor()` and document the logical values accepted by `partial` (#355).
 
 - `cor_test()` and `correlation()` now respect the `ci` argument when
   `bayesian = TRUE`. Previously, credible intervals were always 95% (#382).

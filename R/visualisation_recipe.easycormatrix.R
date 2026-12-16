@@ -16,6 +16,10 @@
 #'   parameters for the geoms (see customization example).
 #' @param ... Other arguments passed to other functions.
 #'
+#' @return An object of class `visualisation_recipe`, a list of layers
+#'   (`l1`, `l2`, ...) that `plot()` converts into a `ggplot` with the
+#'   `see` package.
+#'
 #' @examplesIf require("see")
 #' \donttest{
 #' rez <- correlation(mtcars)
