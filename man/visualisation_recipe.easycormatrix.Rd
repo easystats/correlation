@@ -53,6 +53,11 @@ parameters for the geoms (see customization example).}
 
 \item{type}{Alias for \code{show_data}, for backwards compatibility.}
 }
+\value{
+An object of class \code{visualisation_recipe}, a list of layers
+(\code{l1}, \code{l2}, ...) that \code{plot()} converts into a \code{ggplot} with the
+\code{see} package.
+}
 \description{
 Objects from the \code{correlation} package can be easily visualized. You can
 simply run \code{plot()} on them, which will internally call the \code{visualisation_recipe()}

@@ -169,7 +169,7 @@ test_that("cor_sort na_action options", {
   expect_error(cor_sort(m, na_action = "error"), regexp = "b - c")
 
   # unknown values are rejected
-  expect_error(cor_sort(m, na_action = "sausage"))
+  expect_error(cor_sort(m, na_action = "sausage"), regexp = "should")
 })
 
 test_that("cor_sort infers undefined correlations from the other variables", {

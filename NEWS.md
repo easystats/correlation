@@ -17,6 +17,11 @@
 
 ## Changes
 
+- The help page of `display()` now lists the usage of the `easycorrelation`
+  method. `cor_lower()`, `cor_smooth()`, `cor_sort()`, `cor_text()`, and
+  `visualisation_recipe()` for correlation matrices now document their return
+  value (#252).
+
 - The plot of `visualisation_recipe()` for `cor_test()` shows the density of
   each variable at the top and right of the scatter plot when the ggside
   package is installed. ggside needs an explicit `orientation` for layers
@@ -57,6 +62,29 @@
   `correlation(..., include_factors = TRUE)` creates (#390).
 
 ## Bug Fixes
+
+- `correlation()` now says it needs at least two numeric variables, and names
+  any non-numeric columns it dropped, instead of `object 'params' not found`
+  (#420).
+
+- `correlation()` with `data2`, or with `select` and `select2`, now computes
+  only the pairs between the two sets, as documented. Previously, it also
+  computed the pairs within `data` and within `data2` and dropped them
+  afterwards, so methods that cannot fit those pairs failed. For example,
+  `method = "biserial"` failed when `data` had two or more continuous
+  variables. With `multilevel = TRUE` and `partial = FALSE`, every pair is
+  still computed, because the conversion back to correlations needs them. With
+  `method = "auto"`, the coefficient column is now named after the methods of
+  the pairs that are returned, for example `rho` when all of them are
+  point-biserial, where it could be `r` before (#372).
+
+- `correlation()` with `method = "polychoric"`, `"biserial"` or
+  `"pointbiserial"` now keeps an unordered factor in `data2` whenever it would
+  keep the same factor in `data`. Previously, it returned no rows for it, and
+  with polychoric it could return the correlation between that factor and
+  another `data2` variable as if it were a pair across `data` and `data2`.
+  Because the set of returned pairs changes, the adjusted p-values of the other
+  pairs can change.
 
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The

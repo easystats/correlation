@@ -17,6 +17,10 @@
 #'   the *Undefined correlations* section below.
 #' @param ... Other arguments to be passed to or from other functions.
 #'
+#' @return An object of the same class as `x` (a matrix, an `easycormatrix`, or
+#'   an `easycorrelation` data frame) with the variables reordered by
+#'   hierarchical clustering. The values and attributes of `x` are kept.
+#'
 #' @section Undefined correlations:
 #'
 #' Clustering requires a complete distance matrix, so undefined correlations
@@ -65,8 +69,9 @@
 #' # observed together) can be sorted too
 #' d <- data.frame(
 #'   a = rnorm(50),
-#'   b = c(rnorm(25), rep(NA, 25)),
-#'   c = c(rep(NA, 25), rnorm(25))
+#'   b = rnorm(50),
+#'   c = c(rnorm(25), rep(NA, 25)),
+#'   d = c(rep(NA, 25), rnorm(25))
 #' )
 #' rez <- correlation(d)
 #' cor_sort(rez)

@@ -48,15 +48,14 @@ test_that("z_fisher_se works", {
     tanh(atanh(0.5) + c(-1, 1) * qnorm(0.975) * sqrt(1.06 / 47))
   )
 
-  # Pearson formula (correction = "none") against DescTools::CorCI
-  skip_if_not_installed("DescTools")
+  # The Pearson interval on ranked data uses the same coefficient and sample size.
   set.seed(298)
   x <- rnorm(40)
   y <- x + rnorm(40)
   r <- cor(x, y, method = "spearman")
   ci <- cor_to_ci(r, n = 40, method = "spearman", correction = "none")
-  ref <- DescTools::CorCI(r, n = 40, conf.level = 0.95)
-  expect_equal(c(ci$CI_low, ci$CI_high), unname(ref[2:3]), tolerance = 1e-6)
+  ref <- stats::cor.test(rank(x), rank(y))$conf.int
+  expect_equal(c(ci$CI_low, ci$CI_high), as.numeric(ref), tolerance = 1e-6)
 })
 
 test_that("simulate_simpson works", {
