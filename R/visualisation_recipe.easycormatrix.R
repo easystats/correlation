@@ -26,6 +26,10 @@
 #'   `digits`, `p_digits`, `stars` or `zap_small`, are passed to its `format()`
 #'   method.
 #'
+#' @return An object of class `visualisation_recipe`, a list of layers
+#'   (`l1`, `l2`, ...) that `plot()` converts into a `ggplot` with the
+#'   `see` package.
+#'
 #' @examplesIf require("see")
 #' \donttest{
 #' rez <- correlation(mtcars)

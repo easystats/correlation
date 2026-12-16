@@ -6,6 +6,11 @@
 #' @param diag Should the diagonal be included?
 #' @param ... Other arguments to be passed to or from other functions.
 #'
+#' @return An object of the same class as `x` (an `easycorrelation` data
+#'   frame) that keeps only the rows of one triangle of the correlation matrix.
+#'   The diagonal rows are kept if `diag = TRUE`. All columns and attributes of
+#'   `x` are kept.
+#'
 #' @examples
 #' x <- correlation(mtcars, redundant = TRUE) # Generate full matrix
 #' x <- cor_lower(x)
