@@ -17,6 +17,10 @@
 #'   the *Undefined correlations* section below.
 #' @param ... Other arguments to be passed to or from other functions.
 #'
+#' @return An object of the same class as `x` (a matrix, an `easycormatrix`, or
+#'   an `easycorrelation` data frame) with the variables reordered by
+#'   hierarchical clustering. The values and attributes of `x` are kept.
+#'
 #' @section Undefined correlations:
 #'
 #' Clustering requires a complete distance matrix, so undefined correlations
