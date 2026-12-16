@@ -21,6 +21,16 @@ display(
 )
 
 # S3 method for class 'easycorrelation'
+display(
+  object,
+  format = "markdown",
+  digits = 2,
+  p_digits = 3,
+  stars = TRUE,
+  ...
+)
+
+# S3 method for class 'easycorrelation'
 print_md(x, digits = NULL, p_digits = NULL, stars = NULL, ...)
 
 # S3 method for class 'easycorrelation'

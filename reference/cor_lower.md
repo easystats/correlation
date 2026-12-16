@@ -22,6 +22,13 @@ cor_lower(x, diag = FALSE, ...)
 
   Other arguments to be passed to or from other functions.
 
+## Value
+
+An object of the same class as `x` (an `easycorrelation` data frame)
+that keeps only the rows of one triangle of the correlation matrix. The
+diagonal rows are kept if `diag = TRUE`. All columns and attributes of
+`x` are kept.
+
 ## Examples
 
 ``` r

@@ -32,6 +32,7 @@
 - [`correlation()`](https://easystats.github.io/correlation/reference/correlation.md)
   : Correlation Analysis
 - [`display(`*`<easycormatrix>`*`)`](https://easystats.github.io/correlation/reference/display.easycormatrix.md)
+  [`display(`*`<easycorrelation>`*`)`](https://easystats.github.io/correlation/reference/display.easycormatrix.md)
   [`print_md(`*`<easycorrelation>`*`)`](https://easystats.github.io/correlation/reference/display.easycormatrix.md)
   [`print_html(`*`<easycorrelation>`*`)`](https://easystats.github.io/correlation/reference/display.easycormatrix.md)
   [`print_md(`*`<easycormatrix>`*`)`](https://easystats.github.io/correlation/reference/display.easycormatrix.md)

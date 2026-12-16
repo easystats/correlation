@@ -22,6 +22,13 @@ cor_text(x, show_ci = TRUE, show_statistic = TRUE, show_sig = TRUE, ...)
 
   Other arguments to be passed to or from other functions.
 
+## Value
+
+A character vector with one string per row of `x`, for example
+`"r = -0.87, 95% CI [-0.93, -0.74], t(30) = -9.56, p < .001"`. It
+contains the coefficient, and, if available and requested, the
+confidence interval, the test statistic, and the *p*-value.
+
 ## Examples
 
 ``` r

@@ -75,6 +75,12 @@ visualisation_recipe(x, ...)
 
   Alias for `show_data`, for backwards compatibility.
 
+## Value
+
+An object of class `visualisation_recipe`, a list of layers (`l1`, `l2`,
+...) that [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+converts into a `ggplot` with the `see` package.
+
 ## Examples
 
 ``` r
