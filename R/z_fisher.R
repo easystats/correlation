@@ -45,9 +45,9 @@
 #' @export
 z_fisher <- function(r = NULL, z = NULL) {
   if (is.null(z)) {
-    return(atanh(r))
+    atanh(r)
   } else {
-    return(tanh(z))
+    tanh(z)
   }
 }
 

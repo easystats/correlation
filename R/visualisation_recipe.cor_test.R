@@ -26,21 +26,21 @@ visualisation_recipe.easycor_test <- function(
   labs = NULL,
   ...
 ) {
-  data <- attributes(x)$data
+  plot_data <- attributes(x)$data
 
   # Text
   subtitle <- NULL
-  title <- NULL
+  plot_title <- NULL
   if (!is.null(show_text) && show_text == "subtitle") {
     subtitle <- cor_text(x, ...)
   }
   if (!is.null(show_text) && show_text == "title") {
-    title <- cor_text(x, ...)
+    plot_title <- cor_text(x, ...)
   }
 
   # Get scatter plot
   layers <- .see_scatter(
-    data,
+    plot_data,
     cor_results = x,
     x = x$Parameter1,
     y = x$Parameter2,
@@ -50,7 +50,7 @@ visualisation_recipe.easycor_test <- function(
     point = point,
     text = text,
     labs = labs,
-    title = title,
+    title = plot_title,
     subtitle = subtitle,
     ...
   )
@@ -63,9 +63,9 @@ visualisation_recipe.easycor_test <- function(
   ) {
     # Add text
     x$label <- cor_text(x, ...)
-    x$label_x <- max(data[[x$Parameter1]], na.rm = TRUE)
-    x$label_y <- max(data[[x$Parameter2]], na.rm = TRUE) +
-      0.05 * diff(range(data[[x$Parameter2]], na.rm = TRUE))
+    x$label_x <- max(plot_data[[x$Parameter1]], na.rm = TRUE)
+    x$label_y <- max(plot_data[[x$Parameter2]], na.rm = TRUE) +
+      0.05 * diff(range(plot_data[[x$Parameter2]], na.rm = TRUE))
 
     l <- paste0("l", length(layers) + 1)
     layers[[l]] <- list(
@@ -87,7 +87,7 @@ visualisation_recipe.easycor_test <- function(
     "see_visualisation_recipe",
     class(layers)
   )
-  attr(layers, "data") <- data
+  attr(layers, "data") <- plot_data
   layers
 }
 

@@ -289,7 +289,10 @@ cor_sort.matrix <- function(
 
   if (sum(keep) < 2L) {
     insight::format_warning(
-      "Fewer than two variables are free of undefined correlations, so the matrix cannot be sorted. Returning it unsorted.",
+      paste(
+        "Fewer than two variables are free of undefined correlations, so the matrix",
+        "cannot be sorted. Returning it unsorted."
+      ),
       "Use a different `na_action` to sort it anyway."
     )
     return(list(row_order = row.names(m), col_order = row.names(m)))
@@ -347,11 +350,11 @@ cor_sort.matrix <- function(
   for (i in seq_len(iterations)) {
     previous <- out
     for (pair in seq_len(nrow(undefined))) {
-      row <- undefined[pair, 1]
-      col <- undefined[pair, 2]
-      estimate <- .complete_cormatrix_pair(observed, out, row, col)
-      out[row, col] <- estimate
-      out[col, row] <- estimate
+      row_index <- undefined[pair, 1]
+      col_index <- undefined[pair, 2]
+      estimate <- .complete_cormatrix_pair(observed, out, row_index, col_index)
+      out[row_index, col_index] <- estimate
+      out[col_index, row_index] <- estimate
     }
     if (max(abs(out - previous)) < tolerance) {
       break
@@ -407,8 +410,8 @@ cor_sort.matrix <- function(
 
 
 .cor_sort_undefined_pairs <- function(m) {
-  missing <- is.na(m) | is.na(t(m))
-  undefined <- which(missing & upper.tri(missing), arr.ind = TRUE)
+  missing_pairs <- is.na(m) | is.na(t(m))
+  undefined <- which(missing_pairs & upper.tri(missing_pairs), arr.ind = TRUE)
   if (nrow(undefined) == 0L) {
     return(character(0))
   }
