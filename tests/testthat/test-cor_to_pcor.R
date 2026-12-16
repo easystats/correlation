@@ -18,7 +18,7 @@ test_that("pcor_to_cor", {
   cormat <- pcor_to_cor(pcormat)
   expect_equal(max(as.matrix(cormat[2:5]) - as.matrix(cor(iris[1:4]))), 0, tolerance = 0.01)
 
-  hmisc <- Hmisc::rcorr(as.matrix(iris[1:4]), type = c("pearson"))
+  hmisc <- Hmisc::rcorr(as.matrix(iris[1:4]), type = "pearson")
   expect_equal(mean(as.matrix(cormat[2:5]) - hmisc$r), 0, tolerance = 0.0001)
 
   p <- as.matrix(attributes(cormat)$p[2:5])
@@ -36,7 +36,7 @@ test_that("pcor_to_cor", {
     tolerance = 0.01
   )
 
-  hmisc <- Hmisc::rcorr(as.matrix(iris[1:4]), type = c("pearson"))
+  hmisc <- Hmisc::rcorr(as.matrix(iris[1:4]), type = "pearson")
   expect_equal(mean(as.matrix(cormat[2:5]) - hmisc$r), 0, tolerance = 0.0001)
 
   p <- as.matrix(attributes(cormat)$p[2:5])

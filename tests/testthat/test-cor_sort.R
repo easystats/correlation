@@ -3,16 +3,16 @@ test_that("cor_sort", {
 
   # Square
   r1 <- cor(mtcars)
-  expect_equal(as.numeric(diag(r1)), rep(1, ncol(mtcars)))
+  expect_identical(as.numeric(diag(r1)), rep(1, ncol(mtcars)))
   # heatmap(r1, Rowv = NA, Colv = NA)  # visualize
 
   r1sort <- cor_sort(r1)
-  expect_equal(as.numeric(diag(r1sort)), rep(1, ncol(mtcars)))
+  expect_identical(as.numeric(diag(r1sort)), rep(1, ncol(mtcars)))
   # heatmap(r1sort, Rowv = NA, Colv = NA)  # visualize
 
   # Non-square
   r2 <- cor(mtcars[names(mtcars)[1:5]], mtcars[names(mtcars)[6:11]])
-  expect_equal(rownames(r2), names(mtcars)[1:5])
+  expect_identical(rownames(r2), names(mtcars)[1:5])
   expect_identical(colnames(r2), c("wt", "qsec", "vs", "am", "gear", "carb"))
   expect_identical(rownames(r2), c("mpg", "cyl", "disp", "hp", "drat"))
   # heatmap(r2, Rowv = NA, Colv = NA)  # visualize
@@ -68,12 +68,12 @@ test_that("cor_sort", {
       )
     )
   }
-  expect_equal(
+  expect_identical(
     pairs(rez1sumsort)[sort(names(pairs(rez1sumsort)))],
     pairs(rez1sum)[sort(names(pairs(rez1sum)))]
   )
   # p-values are reordered with the coefficients
-  expect_equal(
+  expect_identical(
     pairs(attributes(rez1sumsort)$p)[sort(names(pairs(rez1sumsort)))],
     pairs(attributes(rez1sum)$p)[sort(names(pairs(rez1sum)))]
   )
@@ -109,7 +109,7 @@ make_disjoint_data <- function(n = 100) {
 
 test_that("cor_sort works with undefined correlations", {
   # the helper splits the sample evenly, whether or not n is even
-  expect_identical(nrow(make_disjoint_data(101)), 101L)
+  expect_length(make_disjoint_data(101)[[1]], 101L)
 
   d <- make_disjoint_data()
   rez <- correlation(d, redundant = TRUE)
@@ -190,7 +190,7 @@ test_that("cor_sort infers undefined correlations from the other variables", {
   # The inferred value is close to the truth, unlike 0
   inferred <- correlation:::.complete_cormatrix(m, na_action = "infer")
   expect_equal(inferred["b", "c"], truth, tolerance = 0.1)
-  expect_true(abs(inferred["b", "c"] - truth) < abs(0 - truth))
+  expect_lt(abs(inferred["b", "c"] - truth), abs(truth))
 
   # ... and it is symmetric, and leaves defined correlations untouched
   expect_identical(inferred["b", "c"], inferred["c", "b"])

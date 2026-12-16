@@ -1,7 +1,7 @@
 test_that("cor_to_cov", {
   cor <- cor(iris[1:4])
   cov <- cov(iris[1:4])
-  cov2 <- cor_to_cov(cor, variance = sapply(iris[1:4], var))
+  cov2 <- cor_to_cov(cor, variance = vapply(iris[1:4], var, numeric(1)))
   expect_equal(max(cov - cov2), 0, tolerance = 0.0001)
 })
 
@@ -62,5 +62,6 @@ test_that("simulate_simpson works", {
   skip_if_not_or_load_if_installed("MASS")
   set.seed(123)
   df <- bayestestR::simulate_simpson(n = 100, groups = 5, r = 0.5)
-  expect_equal(dim(df), c(500L, 3L))
+  expect_length(df[[1]], 500L)
+  expect_length(df, 3L)
 })
