@@ -244,7 +244,11 @@ neither the `SE` column nor these attributes are added.
 
 - **Shepherd's Pi correlation**: Equivalent to a Spearman's rank
   correlation after outliers removal (by means of bootstrapped
-  Mahalanobis distance).
+  Mahalanobis distance). `n_Obs` counts the complete pairs before
+  outlier removal, and `n_Outliers` counts the pairs removed as
+  outliers. For multilevel correlations, these counts describe the
+  residual pairs of the partial correlation step. `n_Outliers` is `NA`
+  for diagonal entries with `redundant = TRUE`.
 
 - **Blomqvist’s coefficient**: The Blomqvist’s coefficient (also
   referred to as Blomqvist's Beta or medial correlation;
@@ -603,9 +607,9 @@ cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gaussian")
 #> 
 #> Observations: 150
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "shepherd")
-#> Parameter1   |  Parameter2 |   rho |         95% CI |        S |       p
-#> ------------------------------------------------------------------------
-#> Sepal.Length | Sepal.Width | -0.23 | [-0.39, -0.07] | 6.02e+05 | 0.005**
+#> Parameter1   |  Parameter2 |   rho |         95% CI |        S |       p | n_Outliers
+#> -------------------------------------------------------------------------------------
+#> Sepal.Length | Sepal.Width | -0.23 | [-0.39, -0.07] | 6.02e+05 | 0.005** |          7
 #> 
 #> Observations: 150
 if (require("BayesFactor", quietly = TRUE)) {

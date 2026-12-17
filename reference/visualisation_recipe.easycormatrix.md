@@ -56,11 +56,25 @@ visualisation_recipe(x, ...)
 
 - show_text:
 
-  Show labels with matrix values.
+  For correlation tests, where to show the text returned by
+  [`cor_text()`](https://easystats.github.io/correlation/reference/cor_text.md):
+  `"subtitle"` (default), `"title"`, or inside the plot panel with
+  `"text"` or `"label"`. For correlation matrices, whether to show the
+  values in the cells. `FALSE` removes the text. For correlation
+  matrices, `show_values = FALSE` is an alias.
 
 - ...:
 
-  Other arguments passed to other functions.
+  Other arguments. For correlation tests, they are passed to
+  [`cor_text()`](https://easystats.github.io/correlation/reference/cor_text.md),
+  for example `show_ci`, `show_statistic` or `show_sig`, and from there
+  to
+  [`insight::format_p()`](https://easystats.github.io/insight/reference/format_p.html),
+  for example `stars = TRUE`. For correlation matrices, `show_p = FALSE`
+  removes the significance stars from the cell values. For a matrix from
+  [`summary()`](https://rdrr.io/r/base/summary.html), other arguments,
+  such as `digits`, `p_digits`, `stars` or `zap_small`, are passed to
+  its [`format()`](https://rdrr.io/r/base/format.html) method.
 
 - show_legend:
 

@@ -118,11 +118,21 @@ See examples <a href="https://easystats.github.io/correlation/reference/visualis
 
 
 <dt id="arg-show-text">show_text<a class="anchor" aria-label="anchor" href="#arg-show-text"></a></dt>
-<dd><p>Show labels with matrix values.</p></dd>
+<dd><p>For correlation tests, where to show the text returned by
+<code><a href="cor_text.html">cor_text()</a></code>: <code>"subtitle"</code> (default), <code>"title"</code>, or inside the plot panel
+with <code>"text"</code> or <code>"label"</code>. For correlation matrices, whether to show the
+values in the cells. <code>FALSE</code> removes the text. For correlation matrices,
+<code>show_values = FALSE</code> is an alias.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Other arguments passed to other functions.</p></dd>
+<dd><p>Other arguments. For correlation tests, they are passed to
+<code><a href="cor_text.html">cor_text()</a></code>, for example <code>show_ci</code>, <code>show_statistic</code> or <code>show_sig</code>, and
+from there to <code><a href="https://easystats.github.io/insight/reference/format_p.html" class="external-link">insight::format_p()</a></code>, for example <code>stars = TRUE</code>. For
+correlation matrices, <code>show_p = FALSE</code> removes the significance stars from
+the cell values. For a matrix from <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, other arguments, such as
+<code>digits</code>, <code>p_digits</code>, <code>stars</code> or <code>zap_small</code>, are passed to its <code><a href="https://rdrr.io/r/base/format.html" class="external-link">format()</a></code>
+method.</p></dd>
 
 
 <dt id="arg-show-legend">show_legend<a class="anchor" aria-label="anchor" href="#arg-show-legend"></a></dt>

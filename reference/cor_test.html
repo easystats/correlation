@@ -282,7 +282,11 @@ is based on a down-weight of a specified percentage of marginal observations
 deviating from the median (by default, <code>20%</code>).</p></li>
 <li><p><strong>Shepherd's Pi correlation</strong>: Equivalent to a Spearman's rank
 correlation after outliers removal (by means of bootstrapped Mahalanobis
-distance).</p></li>
+distance). <code>n_Obs</code> counts the complete pairs before outlier removal, and
+<code>n_Outliers</code> counts the pairs removed as outliers. For multilevel
+correlations, these counts describe the residual pairs of the partial
+correlation step. <code>n_Outliers</code> is <code>NA</code> for diagonal entries with
+<code>redundant = TRUE</code>.</p></li>
 <li><p><strong>Blomqvist’s coefficient</strong>: The Blomqvist’s coefficient (also
 referred to as Blomqvist's Beta or medial correlation; Blomqvist, 1950) is a
 median-based non-parametric correlation that has some advantages over
@@ -599,9 +603,9 @@ ordinal variables. American Sociological Review. 27 (6).</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 150</span>
 <span class="r-in"><span><span class="fu">cor_test</span><span class="op">(</span><span class="va">iris</span>, <span class="st">"Sepal.Length"</span>, <span class="st">"Sepal.Width"</span>, method <span class="op">=</span> <span class="st">"shepherd"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter1   |  Parameter2 |   rho |         95% CI |        S |       p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Sepal.Length | Sepal.Width | -0.23 | [-0.39, -0.07] | 6.02e+05 | 0.005**</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter1   |  Parameter2 |   rho |         95% CI |        S |       p | n_Outliers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sepal.Length | Sepal.Width | -0.23 | [-0.39, -0.07] | 6.02e+05 | 0.005** |          7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 150</span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="st"><a href="https://richarddmorey.github.io/BayesFactor/" class="external-link">"BayesFactor"</a></span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
