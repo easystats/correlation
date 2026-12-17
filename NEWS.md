@@ -15,6 +15,9 @@
 - The bootstrap and cluster bootstrap now work with `partial = TRUE`. Each
   resample is partialled again (#63).
 
+- Shepherd's pi results have a new `n_Outliers` column, the number of pairs
+  removed as outliers (#267).
+
 ## Changes
 
 - The help page of `display()` now lists the usage of the `easycorrelation`
@@ -42,6 +45,10 @@
   `correlation(..., include_factors = TRUE)` creates (#390).
 
 ## Bug Fixes
+
+- `cor_test()` and `correlation()` with `method = "shepherd"` gave wrong
+  estimates when `x` or `y` had missing values, because outliers were removed
+  from the wrong rows. With a tibble, they gave an error (#410).
 
 - `cor_text()` now formats the statistic from Kendall correlation results (#403).
 
