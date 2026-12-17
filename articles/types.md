@@ -258,12 +258,12 @@ even for severely non-linear relationships.
 
 ## References
 
-Bishara, Anthony J, and James B Hittner. 2017. “Confidence Intervals for
-Correlations When Data Are Not Normal.” *Behavior Research Methods* 49
-(1): 294–309. <https://doi.org/10.3758/s13428-016-0702-8>.
+Bishara, Anthony J., and James B. Hittner. 2017. “Confidence Intervals
+for Correlations When Data Are Not Normal.” *Behavior Research Methods*
+49 (1): 294–309. <https://doi.org/10.3758/s13428-016-0702-8>.
 
-Fieller, Edgar C, Herman O Hartley, and Egon S Pearson. 1957. “Tests for
-Rank Correlation Coefficients. i.” *Biometrika* 44 (3/4): 470–81.
+Fieller, Edgar C., Herman O. Hartley, and Egon S. Pearson. 1957. “Tests
+for Rank Correlation Coefficients. i.” *Biometrika* 44 (3/4): 470–81.
 <https://doi.org/10.1093/biomet/48.1-2.29>.
 
 Langfelder, Peter, and Steve Horvath. 2012. “Fast r Functions for Robust
@@ -274,9 +274,9 @@ R Core Team. 2019. *R: A Language and Environment for Statistical
 Computing*. R Foundation for Statistical Computing.
 <https://www.R-project.org/>.
 
-Székely, Gábor J, and Maria L Rizzo. 2009. “Brownian Distance
+Székely, Gábor J., and Maria L. Rizzo. 2009. “Brownian Distance
 Covariance.” *The Annals of Applied Statistics* 3 (4): 1236–65.
 
-Székely, Gábor J, Maria L Rizzo, and Nail K Bakirov. 2007. “Measuring
+Székely, Gábor J., Maria L. Rizzo, and Nail K. Bakirov. 2007. “Measuring
 and Testing Dependence by Correlation of Distances.” *The Annals of
 Statistics* 35 (6): 2769–94.
