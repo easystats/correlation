@@ -96,10 +96,10 @@ cor_test(
 
 - include_factors:
 
-  If `TRUE`, the factors are kept and eventually converted to numeric or
-  used as random effects (depending of `multilevel`). Ordered factors
-  are converted to the ranks of their levels. If `FALSE`, factors are
-  removed upfront.
+  Accepted for compatibility with
+  [`correlation()`](https://easystats.github.io/correlation/reference/correlation.md).
+  The `method` argument determines how `cor_test()` handles factors
+  supplied as `x` or `y`.
 
 - partial:
 
@@ -118,9 +118,12 @@ cor_test(
 
 - multilevel:
 
-  If `TRUE`, the factors are included as random factors. Else, if
-  `FALSE` (default), they are included as fixed effects in the simple
-  regression model.
+  If `TRUE`, `partial` is set to `TRUE` and `x` and `y` are each
+  adjusted for the other columns of `data` in a mixed model, with
+  factors as random intercepts and numeric columns as fixed effects. If
+  `FALSE` (default), `partial` controls adjustment for covariates. With
+  `multilevel = FALSE` and `partial = TRUE`, factor covariates enter the
+  adjustment as fixed effects.
 
 - ranktransform:
 

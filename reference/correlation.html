@@ -193,10 +193,16 @@ correlation is repeated two times).</p></dd>
 
 
 <dt id="arg-include-factors">include_factors<a class="anchor" aria-label="anchor" href="#arg-include-factors"></a></dt>
-<dd><p>If <code>TRUE</code>, the factors are kept and eventually
-converted to numeric or used as random effects (depending of <code>multilevel</code>).
-Ordered factors are converted to the ranks of their levels. If <code>FALSE</code>,
-factors are removed upfront.</p></dd>
+<dd><p>When <code>multilevel = FALSE</code>, <code>TRUE</code> includes factors
+as variables to correlate. Ordered factors become their level ranks, and
+other factors become one 0/1 column per level (for example,
+<code>Species.setosa</code>). Polychoric and biserial correlations are the
+exceptions (biserial uses a dichotomous factor as one numeric column).
+<code>FALSE</code> (default) selects numeric columns. The function retains factors for polychoric
+correlations and enables factor inclusion if the input has no numeric
+columns or has at most two columns including a factor. With
+<code>multilevel = TRUE</code>, factors serve as grouping variables regardless of
+<code>include_factors</code>.</p></dd>
 
 
 <dt id="arg-partial">partial<a class="anchor" aria-label="anchor" href="#arg-partial"></a></dt>
@@ -214,9 +220,9 @@ frequentist partialization).</p></dd>
 
 
 <dt id="arg-multilevel">multilevel<a class="anchor" aria-label="anchor" href="#arg-multilevel"></a></dt>
-<dd><p>If <code>TRUE</code>, the factors are included as random factors.
-Else, if <code>FALSE</code> (default), they are included as fixed effects in the
-simple regression model.</p></dd>
+<dd><p>If <code>TRUE</code>, adjust the variables using random intercepts
+for factor covariates. If <code>FALSE</code> (default), factor handling follows
+<code>include_factors</code>.</p></dd>
 
 
 <dt id="arg-ranktransform">ranktransform<a class="anchor" aria-label="anchor" href="#arg-ranktransform"></a></dt>

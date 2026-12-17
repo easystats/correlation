@@ -138,10 +138,16 @@ correlation(
 
 - include_factors:
 
-  If `TRUE`, the factors are kept and eventually converted to numeric or
-  used as random effects (depending of `multilevel`). Ordered factors
-  are converted to the ranks of their levels. If `FALSE`, factors are
-  removed upfront.
+  When `multilevel = FALSE`, `TRUE` includes factors as variables to
+  correlate. Ordered factors become their level ranks, and other factors
+  become one 0/1 column per level (for example, `Species.setosa`).
+  Polychoric and biserial correlations are the exceptions (biserial uses
+  a dichotomous factor as one numeric column). `FALSE` (default) selects
+  numeric columns. The function retains factors for polychoric
+  correlations and enables factor inclusion if the input has no numeric
+  columns or has at most two columns including a factor. With
+  `multilevel = TRUE`, factors serve as grouping variables regardless of
+  `include_factors`.
 
 - partial:
 
@@ -160,9 +166,9 @@ correlation(
 
 - multilevel:
 
-  If `TRUE`, the factors are included as random factors. Else, if
-  `FALSE` (default), they are included as fixed effects in the simple
-  regression model.
+  If `TRUE`, adjust the variables using random intercepts for factor
+  covariates. If `FALSE` (default), factor handling follows
+  `include_factors`.
 
 - ranktransform:
 
