@@ -104,11 +104,16 @@ for a description of these indices.</p></dd>
 
 
 <dt id="arg-correction">correction<a class="anchor" aria-label="anchor" href="#arg-correction"></a></dt>
-<dd><p>Only used if method is 'spearman' or 'kendall'. Can be
-'fieller' (default; Fieller et al., 1957), 'bw' (only for Spearman) or
-'none'. Bonett and Wright (2000) claim their correction ('bw') performs
-better, though the Bishara and Hittner (2017) paper favours the Fieller
-correction. Both are generally very similar.</p></dd>
+<dd><p>Only used if method is 'spearman' or 'kendall'. The CI
+is computed on the Fisher z-transformed coefficient, and the correction
+sets the standard error on that scale. Can be 'fieller' (default; Fieller
+et al., 1957), 'bw' (only for Spearman) or 'none'. 'fieller' uses
+<code>sqrt(1.06 / (n - 3))</code> for Spearman and <code>sqrt(0.437 / (n - 4))</code> for
+Kendall. 'bw' uses <code>sqrt((1 + r^2 / 2) / (n - 3))</code>. 'none' uses
+<code>1 / sqrt(n - 3)</code>, the standard error for Pearson's r. Bonett and Wright
+(2000) claim their correction ('bw') performs better, though the Bishara
+and Hittner (2017) paper favours the Fieller correction. Both are
+generally very similar.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
