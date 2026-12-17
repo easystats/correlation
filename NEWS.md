@@ -46,6 +46,11 @@
 
 ## Bug Fixes
 
+- `visualisation_recipe()` and `plot()` now respect `show_text = FALSE` for
+  correlation matrices and `show_text = "text"` or `"label"` for `cor_test()`
+  results. Both were ignored. The help documents the arguments passed through
+  `...` (#275).
+
 - `cor_test()` and `correlation()` with `method = "polychoric"` gave wrong
   estimates for factors with different numbers of levels when the table had
   empty cells, because psych's continuity correction of 0.5 was added without
