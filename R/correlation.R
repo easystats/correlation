@@ -38,6 +38,19 @@
 #'   `"keep_complete"` then missing values are handled by case-wise deletion,
 #'   and correlations are computed using only observations with full data (based
 #'   on `data2`/`select`/`select2` when applicable).
+#' @param include_factors When `multilevel = FALSE`, `TRUE` includes factors
+#'   as variables to correlate. Ordered factors become their level ranks, and
+#'   other factors become one 0/1 column per level (for example,
+#'   `Species.setosa`). Polychoric and biserial correlations are the
+#'   exceptions (biserial uses a dichotomous factor as one numeric column).
+#'   `FALSE` (default) selects numeric columns. The function retains factors for polychoric
+#'   correlations and enables factor inclusion if the input has no numeric
+#'   columns or has at most two columns including a factor. With
+#'   `multilevel = TRUE`, factors serve as grouping variables regardless of
+#'   `include_factors`.
+#' @param multilevel If `TRUE`, adjust the variables using random intercepts
+#'   for factor covariates. If `FALSE` (default), factor handling follows
+#'   `include_factors`.
 #' @inheritParams cor_test
 #'
 #' @details
