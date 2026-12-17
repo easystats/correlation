@@ -2,6 +2,10 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` gain `method = "pps"` for the predictive
+  power score of the 'ppsr' package. The score is asymmetric: the first
+  variable of a pair predicts the second (#144).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
