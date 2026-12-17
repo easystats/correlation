@@ -2,6 +2,10 @@
 
 ## New features
 
+- New function `cor_ccf()` returns the auto- and cross-correlations of time
+  series at several lags (from `stats::acf()` and `stats::ccf()`), with
+  white-noise confidence intervals and p-values (#313).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
