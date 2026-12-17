@@ -49,6 +49,7 @@
 - `cor_test()` and `correlation()` with `method = "shepherd"` gave wrong
   estimates when `x` or `y` had missing values, because outliers were removed
   from the wrong rows. With a tibble, they gave an error (#410).
+
 - `cor_text()` now formats the statistic from Kendall correlation results (#403).
 
 - `correlation()` now says it needs at least two numeric variables, and names
