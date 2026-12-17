@@ -46,6 +46,13 @@
 
 ## Bug Fixes
 
+- `cor_test()` and `correlation()` with `method = "polychoric"` gave wrong
+  estimates for factors with different numbers of levels when the table had
+  empty cells, because psych's continuity correction of 0.5 was added without
+  rescaling the table (0.76 instead of 0.86 for the iris example in the help).
+  Some of these tables stopped with an error. The estimate now matches
+  `polycor::polychor()` (#404).
+
 - `cor_test()` and `correlation()` with `method = "shepherd"` gave wrong
   estimates when `x` or `y` had missing values, because outliers were removed
   from the wrong rows. With a tibble, they gave an error (#410).
