@@ -23,8 +23,9 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 \code{"polychoric"}, \code{"tetrachoric"}, \code{"biweight"}, \code{"distance"}, \code{"percentage"}
 (for percentage bend correlation), \code{"blomqvist"} (for Blomqvist's
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
-(for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
-correlation). Setting \code{"auto"} will attempt at selecting the most relevant
+(for Gaussian Rank correlation), \code{"phik"} (for the Phik coefficient
+between categorical, ordinal, and interval variables, see Details) or
+\code{"shepherd"} (for Shepherd's Pi correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric or logical variable, a factor with two levels, or another
 ordered factor, point-biserial if one variable is dichotomous and the other
@@ -40,7 +41,9 @@ better, though the Bishara and Hittner (2017) paper favours the Fieller
 correction. Both are generally very similar.}
 
 \item{...}{Additional arguments (e.g., \code{alternative}) to be passed to
-other methods. See \code{stats::cor.test} for further details.}
+other methods. See \code{stats::cor.test} for further details. With
+\code{method = "phik"}, \code{bins} (default \code{10}) sets the number of intervals into
+which numeric variables with more distinct values are cut.}
 }
 \value{
 A list containing a \emph{p}-value and the statistic or the CI bounds.
