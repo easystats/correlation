@@ -88,7 +88,12 @@
 #' @inherit correlation references
 #'
 #' @return A data frame of class `easycor_test` with the coefficient, its
-#'   confidence interval, the test statistic, and the p-value. Under bootstrap
+#'   confidence interval, the test statistic, and the p-value. The attribute
+#'   `ci_method` names the confidence interval method: `"Fisher z"` (methods
+#'   based on a Fisher z interval), `"Fisher z (Fieller)"` (Spearman or Kendall),
+#'   or `"Fisher z (Bonett-Wright)"` (Spearman only). Use `correction` to choose
+#'   the rank-correlation correction. The attribute is missing for methods without a
+#'   confidence interval (Somers' D, Hoeffding's D, Shepherd's Pi). Under bootstrap
 #'   (`bootstrap = TRUE` or `cluster`), the object also has an `SE` column and
 #'   three attributes: `ci_method` (`"bootstrap"` or `"cluster-bootstrap"`),
 #'   `iterations` (the number of replicates kept after dropping the failed
@@ -525,6 +530,8 @@ cor_test <- function(
   attr(out, "data") <- data
   if (bootstrap && !invalid) {
     attributes(out) <- c(attributes(out), bootstrap_attributes)
+  } else if (!bayesian) {
+    attr(out, "ci_method") <- .frequentist_ci_method_label(method, ...)
   }
   class(out) <- unique(c(
     "easycor_test",
@@ -544,6 +551,43 @@ cor_test <- function(
       "Use `cor_to_spcor()` with a covariance matrix to compute semi-partial correlations."
     )
   }
+}
+
+
+# Label of the analytic CI of a frequentist result, for the `ci_method`
+# attribute. `NULL` if the method has no CI or the method is not resolved
+# (`"auto"`).
+#' @keywords internal
+.frequentist_ci_method_label <- function(method, ...) {
+  method <- tolower(method)
+  if (method %in% c("spearman", "kendall")) {
+    return(.rank_ci_method_label(method, ...))
+  }
+  if (method == "distance") {
+    return(.distance_ci_method_label(...))
+  }
+  fisher <- c(
+    "pearson", "gaussian", "biweight", "blomqvist", "median", "medial",
+    "gamma", "percentage", "percentage_bend", "percentagebend", "pb",
+    "tetra", "tetrachoric", "poly", "polychoric", "biserial", "pointbiserial",
+    "point-biserial"
+  )
+  if (method %in% fisher) "Fisher z" else NULL
+}
+
+# Match the correction that reaches cor_to_ci() without evaluating unused dots.
+.rank_ci_method_label <- function(method, exact = FALSE, correction = "fieller", ...) {
+  if (correction == "fieller") {
+    return("Fisher z (Fieller)")
+  }
+  if (method == "spearman" && correction == "bw") {
+    return("Fisher z (Bonett-Wright)")
+  }
+  "Fisher z"
+}
+
+.distance_ci_method_label <- function(corrected = TRUE, ...) {
+  if (corrected) "Fisher z" else NULL
 }
 
 

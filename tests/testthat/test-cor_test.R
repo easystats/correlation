@@ -470,3 +470,44 @@ test_that("cor_test 2 valid observations", {
   )))
   expect_true(is.na(out$r))
 })
+
+test_that("frequentist results have a ci_method attribute (#242)", {
+  d <- mtcars[c("wt", "mpg")]
+  expect_identical(attr(cor_test(d, "wt", "mpg"), "ci_method"), "Fisher z")
+  expect_identical(
+    attr(cor_test(d, "wt", "mpg", method = "spearman"), "ci_method"),
+    "Fisher z (Fieller)"
+  )
+  expect_identical(
+    attr(cor_test(d, "wt", "mpg", method = "spearman", correction = "bw"), "ci_method"),
+    "Fisher z (Bonett-Wright)"
+  )
+  expect_identical(
+    attr(cor_test(d, "wt", "mpg", method = "kendall", correction = "none"), "ci_method"),
+    "Fisher z"
+  )
+  corrected <- cor_test(d, "wt", "mpg", method = "spearman", corr = "bw", unused = stop("unused", call. = FALSE))
+  expect_identical(attr(corrected, "ci_method"), "Fisher z (Bonett-Wright)")
+  expect_identical(
+    attr(cor_test(d, "wt", "mpg", method = "kendall", correction = "bw"), "ci_method"),
+    "Fisher z"
+  )
+  expect_null(attr(cor_test(d, "wt", "mpg", method = "distance", corrected = FALSE), "ci_method"))
+
+  expect_identical(attr(correlation(d), "ci_method"), "Fisher z")
+  expect_identical(
+    attr(correlation(d, method = "kendall"), "ci_method"),
+    "Fisher z (Fieller)"
+  )
+  expect_null(attr(correlation(d, method = "auto"), "ci_method"))
+  expect_identical(
+    attr(correlation(d, bootstrap = TRUE, iterations = 20), "ci_method"),
+    "bootstrap"
+  )
+})
+
+test_that("Hoeffding correlation omits the ci_method attribute", {
+  skip_if_not_installed("Hmisc")
+  d <- mtcars[c("wt", "mpg")]
+  expect_null(attr(cor_test(d, "wt", "mpg", method = "hoeffding"), "ci_method"))
+})
