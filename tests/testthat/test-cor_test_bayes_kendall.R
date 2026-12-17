@@ -14,9 +14,11 @@
   )
 }
 
+# testthat::test_path() is namespaced: the random-order workflow defines a global
+# test_path(path) that would mask it.
 .read_brain_size <- function() {
   d <- read.csv(
-    test_path("fixtures", "brain_size.csv"),
+    testthat::test_path("fixtures", "brain_size.csv"),
     comment.char = "#"
   )
   d[d$FSIQ >= 130, ]
