@@ -84,6 +84,7 @@ Suggests:
     tidygraph,
     wdm,
     WRS2,
+    XICOR,
     openxlsx2 (>= 1.0)
 VignetteBuilder:
     knitr
