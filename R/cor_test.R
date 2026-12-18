@@ -45,7 +45,10 @@
 #'   factors as random intercepts and numeric columns as fixed effects. If
 #'   `FALSE` (default), `partial` controls adjustment for covariates. With
 #'   `multilevel = FALSE` and `partial = TRUE`, factor covariates enter the
-#'   adjustment as fixed effects.
+#'   adjustment as fixed effects. If `"factors"`, `partial` is set to `TRUE` and
+#'   `x` and `y` are adjusted for the factors only, as random intercepts, and
+#'   the other numeric columns are ignored. This gives repeated-measures
+#'   correlations that do not change with the number of columns in `data`.
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
 #'   These correspond to scale values of `1/sqrt(27)`, `1/3`, `1/sqrt(3)` and
@@ -195,6 +198,8 @@ cor_test <- function(
   verbose = TRUE,
   ...
 ) {
+  multilevel <- .check_multilevel(multilevel)
+
   # valid matrix checks
   if (!all(x %in% names(data)) || !all(y %in% names(data))) {
     insight::format_error(
@@ -572,6 +577,12 @@ cor_test <- function(
   if (isTRUE(partial)) {
     # the cluster column is never a covariate
     covariates <- setdiff(names(data), cluster)
+    if (isTRUE(attr(multilevel, "factors_only"))) {
+      # adjust for the grouping factors only, not for the other numeric columns
+      covariates <- covariates[
+        !vapply(data[covariates], is.numeric, logical(1L)) | covariates %in% vars
+      ]
+    }
     data[[x]] <- .adjust_variable(
       data[setdiff(covariates, y)],
       x,
@@ -741,6 +752,21 @@ cor_test <- function(
     coefficient = coefficient,
     used = in_regression(x, y) | in_regression(y, x) | coefficient
   )
+}
+
+# `multilevel = "factors"` becomes `TRUE` with the attribute `factors_only`, so
+# that code which only tests `multilevel` as a logical keeps working
+#' @keywords internal
+.check_multilevel <- function(multilevel) {
+  if (identical(multilevel, "factors")) {
+    multilevel <- TRUE
+    attr(multilevel, "factors_only") <- TRUE
+  } else if (!isTRUE(multilevel) && !isFALSE(multilevel)) {
+    insight::format_error(
+      "`multilevel` must be `TRUE`, `FALSE`, or `\"factors\"`."
+    )
+  }
+  multilevel
 }
 
 # As `datawizard::adjust(data)[[var]]`, but fitting only the model for `var`

@@ -2,6 +2,12 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` accept `multilevel = "factors"`. Each
+  variable is then adjusted for the grouping factors only, as random
+  intercepts, so the coefficients no longer change with the number of numeric
+  columns in the data. `multilevel = TRUE` is unchanged and adjusts for all
+  other columns (#290).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
