@@ -220,6 +220,7 @@ pcor_to_cor.easycorrelation <- function(
     n_Obs = n,
     stringsAsFactors = FALSE
   )
+  out$n_Outliers <- params$n_Outliers
   names(out)[names(out) == "r"] <- coefficient_name
   attr(out, "coefficient_name") <- coefficient_name
   out
