@@ -26,21 +26,21 @@ visualisation_recipe.easycor_test <- function(
   labs = NULL,
   ...
 ) {
-  data <- attributes(x)$data
+  plot_data <- attributes(x)$data
 
   # Text
   subtitle <- NULL
-  title <- NULL
+  plot_title <- NULL
   if (!is.null(show_text) && show_text == "subtitle") {
     subtitle <- cor_text(x, ...)
   }
   if (!is.null(show_text) && show_text == "title") {
-    title <- cor_text(x, ...)
+    plot_title <- cor_text(x, ...)
   }
 
   # Get scatter plot
   layers <- .see_scatter(
-    data,
+    plot_data,
     cor_results = x,
     x = x$Parameter1,
     y = x$Parameter2,
@@ -50,7 +50,7 @@ visualisation_recipe.easycor_test <- function(
     point = point,
     text = text,
     labs = labs,
-    title = title,
+    title = plot_title,
     subtitle = subtitle,
     ...
   )
@@ -59,9 +59,9 @@ visualisation_recipe.easycor_test <- function(
   if (!is.null(show_text) && show_text %in% c("text", "label")) {
     # Add text
     x$label <- cor_text(x, ...)
-    x$label_x <- max(data[[x$Parameter1]], na.rm = TRUE)
-    x$label_y <- max(data[[x$Parameter2]], na.rm = TRUE) +
-      0.05 * diff(range(data[[x$Parameter2]], na.rm = TRUE))
+    x$label_x <- max(plot_data[[x$Parameter1]], na.rm = TRUE)
+    x$label_y <- max(plot_data[[x$Parameter2]], na.rm = TRUE) +
+      0.05 * diff(range(plot_data[[x$Parameter2]], na.rm = TRUE))
 
     l <- paste0("l", length(layers) + 1)
     layers[[l]] <- list(
@@ -83,7 +83,7 @@ visualisation_recipe.easycor_test <- function(
     "see_visualisation_recipe",
     class(layers)
   )
-  attr(layers, "data") <- data
+  attr(layers, "data") <- plot_data
   layers
 }
 
@@ -155,24 +155,36 @@ visualisation_recipe.easycor_test <- function(
   }
   l <- l + 1
 
-  # Side density
-  # TODO: wait 'til https://github.com/jtlandis/ggside/issues/31 is fixed
-  # insight::check_if_installed("ggside")
-  # layers[[paste0("l", l)]] <- list(geom = "ggside::geom_xsidedensity",
-  #                                  data = data,
-  #                                  aes = list(x = x)
-  # )
-  # l <- l + 1
-  # layers[[paste0("l", l)]] <- list(geom = "ggside::geom_ysidedensity",
-  #                                  data = data,
-  #                                  aes = list(x = x)
-  # )
-  # l <- l + 1
-  #
-  # layers[[paste0("l", l)]] <- list(geom = "ggside::scale_xsidey_continuous", breaks = NULL)
-  # l <- l + 1
-  # layers[[paste0("l", l)]] <- list(geom = "ggside::scale_ysidex_continuous", breaks = NULL)
-  # l <- l + 1
+  # Side densities (ggside). Each side density maps one aesthetic, so the
+  # orientation must be given (jtlandis/ggside#31): the x side density
+  # (above the plot) shows the distribution of x, the y side density (right of
+  # the plot) the distribution of y.
+  if (insight::check_if_installed("ggside", quietly = TRUE)) {
+    layers[[paste0("l", l)]] <- list(
+      geom = "ggside::geom_xsidedensity",
+      data = data,
+      aes = list(x = x),
+      orientation = "x"
+    )
+    l <- l + 1
+    layers[[paste0("l", l)]] <- list(
+      geom = "ggside::geom_ysidedensity",
+      data = data,
+      aes = list(y = y),
+      orientation = "y"
+    )
+    l <- l + 1
+    layers[[paste0("l", l)]] <- list(
+      geom = "ggside::scale_xsidey_continuous",
+      breaks = NULL
+    )
+    l <- l + 1
+    layers[[paste0("l", l)]] <- list(
+      geom = "ggside::scale_ysidex_continuous",
+      breaks = NULL
+    )
+    l <- l + 1
+  }
 
   # Labs
   layers[[paste0("l", l)]] <- list(
