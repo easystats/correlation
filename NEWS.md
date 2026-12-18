@@ -15,6 +15,9 @@
 - The bootstrap and cluster bootstrap now work with `partial = TRUE`. Each
   resample is partialled again (#63).
 
+- Shepherd's pi results have a new `n_Outliers` column, the number of pairs
+  removed as outliers (#267).
+
 ## Changes
 
 - The help page of `display()` now lists the usage of the `easycorrelation`
@@ -62,6 +65,24 @@
   `correlation(..., include_factors = TRUE)` creates (#390).
 
 ## Bug Fixes
+
+- `visualisation_recipe()` and `plot()` now respect `show_text = FALSE` for
+  correlation matrices and `show_text = "text"` or `"label"` for `cor_test()`
+  results. Both were ignored. The help documents the arguments passed through
+  `...` (#275).
+
+- `cor_test()` and `correlation()` with `method = "polychoric"` gave wrong
+  estimates for factors with different numbers of levels when the table had
+  empty cells, because psych's continuity correction of 0.5 was added without
+  rescaling the table (0.76 instead of 0.86 for the iris example in the help).
+  Some of these tables stopped with an error. The estimate now matches
+  `polycor::polychor()` (#404).
+
+- `cor_test()` and `correlation()` with `method = "shepherd"` gave wrong
+  estimates when `x` or `y` had missing values, because outliers were removed
+  from the wrong rows. With a tibble, they gave an error (#410).
+
+- `cor_text()` now formats the statistic from Kendall correlation results (#403).
 
 - `correlation()` now says it needs at least two numeric variables, and names
   any non-numeric columns it dropped, instead of `object 'params' not found`
