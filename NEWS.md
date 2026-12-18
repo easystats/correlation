@@ -87,6 +87,11 @@
   Because the set of returned pairs changes, the adjusted p-values of the other
   pairs can change.
 
+- `correlation()` and `cor_test()` with `bayesian = TRUE` now store the
+  credible interval method as the `ci_method` attribute (`"HDI"`, `"ETI"`, and
+  so on, as in `parameters::model_parameters()`), following
+  `bayesian_ci_method` (#242).
+
 - `cor_test()` and `correlation()` gave wrong p-values and confidence intervals
   for biserial, tetrachoric, polychoric and polyserial correlations. The
   intervals were usually too narrow and the p-values too small, and a biserial

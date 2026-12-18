@@ -155,3 +155,14 @@
   params$Parameter2 <- y
   params[unique(c("Parameter1", "Parameter2", names(params)))]
 }
+
+# CI method label of a Bayesian result, as `parameters::model_parameters()`
+# names it ("HDI", "ETI", ...); `NULL` for Shepherd's Pi, which has no
+# Bayesian CI method
+#' @keywords internal
+.bayesian_ci_method_label <- function(method, bayesian_ci_method) {
+  if (tolower(method) %in% c("shepherd", "sheperd", "shepherdspi", "pi")) {
+    return(NULL)
+  }
+  toupper(bayesian_ci_method[1])
+}
