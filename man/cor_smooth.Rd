@@ -26,6 +26,13 @@ for details).}
 
 \item{tol}{The minimum eigenvalue to be considered as acceptable.}
 }
+\value{
+An object of the same class as \code{x} (an \code{easycorrelation} data
+frame or a correlation matrix). If \code{x} is positive definite, it is returned
+unchanged. Otherwise, the correlation coefficients are replaced by the
+smoothed values, the inferential statistics (\emph{p}-values, confidence
+intervals, etc.) are removed, and the attribute \code{smoothed} is set to \code{TRUE}.
+}
 \description{
 Make correlations positive definite using \code{psych::cor.smooth}. If smoothing
 is done, inferential statistics (\emph{p}-values, confidence intervals, etc.) are
