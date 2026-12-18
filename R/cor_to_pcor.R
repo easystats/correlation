@@ -235,6 +235,7 @@ pcor_to_cor.easycorrelation <- function(
     n_Obs = n,
     stringsAsFactors = FALSE
   )
+  out$n_Outliers <- params$n_Outliers
   if (is.null(ci)) {
     out[c("CI", "CI_low", "CI_high")] <- NULL
   }
