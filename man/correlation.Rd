@@ -107,6 +107,10 @@ as variables to correlate. Ordered factors become their level ranks, and
 other factors become one 0/1 column per level (for example,
 \code{Species.setosa}). Polychoric and biserial correlations are the
 exceptions (biserial uses a dichotomous factor as one numeric column).
+\code{"binary"} converts unordered factors with two levels to one 0/1 column
+(the second level is 1), so that Pearson correlations with them are
+point-biserial (or phi) coefficients, and handles the other factors as
+\code{TRUE} does. Grouping variables and the \code{cluster} column are not converted.
 \code{FALSE} (default) selects numeric columns. The function retains factors for polychoric
 correlations and enables factor inclusion if the input has no numeric
 columns or has at most two columns including a factor. With
