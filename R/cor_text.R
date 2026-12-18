@@ -6,6 +6,11 @@
 #' @param show_ci,show_statistic,show_sig Toggle on/off different parts of the text.
 #' @param ... Other arguments to be passed to or from other functions.
 #'
+#' @return A character vector with one string per row of `x`, for example
+#'   `"r = -0.87, 95% CI [-0.93, -0.74], t(30) = -9.56, p < .001"`. It contains
+#'   the coefficient, and, if available and requested, the confidence interval,
+#'   the test statistic, and the *p*-value.
+#'
 #' @examples
 #' rez <- cor_test(mtcars, "mpg", "wt")
 #'
@@ -75,7 +80,7 @@ cor_text <- function(
     } else if ("S" %in% names(x)) {
       out_text <- paste0(out_text, ", S = ", insight::format_value(x$S))
     } else if ("z" %in% names(x)) {
-      out_text <- paste0(out_text, ", z = ", insight::format_value(table$z))
+      out_text <- paste0(out_text, ", z = ", insight::format_value(x$z))
     } else if ("W" %in% names(x)) {
       out_text <- paste0("W = ", insight::format_value(x$W))
     } else if ("Chi2" %in% names(x)) {
