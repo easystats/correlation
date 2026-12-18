@@ -38,13 +38,14 @@ test_that("cor_test tetrachoric", {
   data$brainwt_binary <- as.numeric(data$brainwt > 3)
   data$sleep_rem_binary <- as.numeric(data$sleep_rem > 1.2)
 
-  # With Factors / Binary
+  # With Factors / Binary; a table with an empty row has no tetrachoric
+  # estimate (polycor warns and fails)
   expect_warning(expect_error(cor_test(
     data,
     "brainwt_binary",
     "sleep_rem_binary",
     method = "tetrachoric"
-  )), regexp = "binary had")
+  )), regexp = "standard deviation is zero")
 
   data$sleep_rem_ordinal <- as.factor(round(data$sleep_rem))
   data$brainwt_ordinal <- as.factor(round(data$brainwt))

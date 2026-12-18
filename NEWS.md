@@ -25,6 +25,12 @@
   `visualisation_recipe()` for correlation matrices now document their return
   value (#252).
 
+- Polychoric, polyserial, and tetrachoric correlations no longer need the
+  'psych' package. The estimate comes from 'polycor', which already provided
+  the standard error. Polychoric estimates do not change, because they
+  already equal `polycor::polychor()` (#404). Tetrachoric correlations keep
+  the 0.5 added to empty cells (#43).
+
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
   2018), instead of a Bayesian Pearson correlation of the raw data (#224).
