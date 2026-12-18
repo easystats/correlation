@@ -147,20 +147,74 @@ test_that("other t-based methods use n - 2 - k df when partial (#181)", {
   }
 })
 
-test_that("Spearman partial rows keep the rank test on the residuals (#181)", {
+test_that("Spearman partial correlations rank the variables first (#200)", {
+  # ppcor::pcor(mtcars[c("mpg", "disp", "hp", "wt")], method = "spearman")
   out <- cor_test(
-    mtcars[1:4],
+    mtcars[c("mpg", "disp", "hp", "wt")],
     "mpg",
     "disp",
     method = "spearman",
     partial = TRUE
   )
-  res_x <- stats::residuals(stats::lm(mpg ~ cyl + hp, data = mtcars))
-  res_y <- stats::residuals(stats::lm(disp ~ cyl + hp, data = mtcars))
-  ref <- stats::cor.test(res_x, res_y, method = "spearman", exact = FALSE)
+  expect_equal(out$rho, -0.2705278, tolerance = 1e-6)
+  expect_equal(out$t, -1.486944, tolerance = 1e-6)
+  expect_equal(out$p, 0.1482049, tolerance = 1e-6)
+  expect_identical(out$df_error, 28)
+  expect_identical(out$Method, "Spearman")
+  expect_false("r" %in% names(out))
 
-  expect_equal(out$rho, ref$estimate[[1]], tolerance = 1e-8)
-  expect_equal(out$p, ref$p.value, tolerance = 1e-8)
+  # the rank-based partial correlation is the Pearson correlation of the
+  # residuals of the ranks
+  ranks <- as.data.frame(lapply(mtcars[c("mpg", "disp", "hp", "wt")], rank))
+  res_x <- stats::residuals(stats::lm(mpg ~ hp + wt, data = ranks))
+  res_y <- stats::residuals(stats::lm(disp ~ hp + wt, data = ranks))
+  expect_equal(out$rho, stats::cor(res_x, res_y), tolerance = 1e-8)
+
+  skip_if_not_installed("ppcor")
+  ref <- ppcor::pcor(mtcars[c("mpg", "disp", "hp", "wt")], method = "spearman")
+  expect_equal(out$rho, ref$estimate["mpg", "disp"], tolerance = 1e-8)
+  expect_equal(out$p, ref$p.value["mpg", "disp"], tolerance = 1e-8)
+})
+
+test_that("Spearman partial correlations in correlation() match ppcor (#200)", {
+  d <- mtcars[c("mpg", "disp", "hp", "wt")]
+  out <- as.data.frame(correlation(
+    d,
+    method = "spearman",
+    partial = TRUE,
+    p_adjust = "none"
+  ))
+  expect_equal(out$rho[1], -0.2705278, tolerance = 1e-6)
+  expect_equal(out$p[1], 0.1482049, tolerance = 1e-6)
+})
+
+test_that("Spearman partial bootstrap ranks within each resample (#200)", {
+  set.seed(1)
+  out <- cor_test(
+    mtcars[c("mpg", "disp", "hp", "wt")],
+    "mpg",
+    "disp",
+    method = "spearman",
+    partial = TRUE,
+    bootstrap = TRUE,
+    iterations = 100
+  )
+  expect_equal(out$rho, -0.2705278, tolerance = 1e-6)
+  expect_true(out$CI_low < out$rho && out$rho < out$CI_high)
+})
+
+test_that("Bayesian Spearman partial correlations use the ranked residuals (#200)", {
+  skip_if_not_installed("BayesFactor")
+  out <- cor_test(
+    mtcars[c("mpg", "disp", "hp", "wt")],
+    "mpg",
+    "disp",
+    method = "spearman",
+    partial = TRUE,
+    bayesian = TRUE
+  )
+  expect_identical(out$Method, "Bayesian Spearman")
+  expect_lt(abs(out$rho - -0.2705278), 0.1)
 })
 
 test_that("zero-order rows keep n - 2 df (#181)", {

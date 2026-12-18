@@ -27,6 +27,7 @@
   partial = FALSE,
   winsorize = FALSE,
   ranktransform = FALSE,
+  rank_partial = FALSE,
   verbose = TRUE,
   ...
 ) {
@@ -69,6 +70,7 @@
               winsorize = winsorize,
               ranktransform = ranktransform,
               cluster = cluster,
+              rank_partial = rank_partial,
               verbose = FALSE
             )
           }
