@@ -64,6 +64,10 @@
 
 - `cor_text()` now formats the statistic from Kendall correlation results (#403).
 
+- `correlation()` failed with "invalid argument type" when `data` and `data2`
+  were grouped by different variables. It now reports that `data2` needs the
+  same grouping as `data`.
+
 - `correlation()` now says it needs at least two numeric variables, and names
   any non-numeric columns it dropped, instead of `object 'params' not found`
   (#420).
