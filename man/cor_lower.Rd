@@ -13,6 +13,12 @@ cor_lower(x, diag = FALSE, ...)
 
 \item{...}{Other arguments to be passed to or from other functions.}
 }
+\value{
+An object of the same class as \code{x} (an \code{easycorrelation} data
+frame) that keeps only the rows of one triangle of the correlation matrix.
+The diagonal rows are kept if \code{diag = TRUE}. All columns and attributes of
+\code{x} are kept.
+}
 \description{
 Return the upper or lower triangular part of the correlation matrix.
 }

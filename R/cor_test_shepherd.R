@@ -1,13 +1,11 @@
 #' @keywords internal
 .cor_test_shepherd <- function(data, x, y, ci = 0.95, bayesian = FALSE, ...) {
-  var_x <- .complete_variable_x(data, x, y)
-  var_y <- .complete_variable_y(data, x, y)
-
-  d <- .robust_bootstrap_mahalanobis(cbind(var_x, var_y))
+  data <- data[stats::complete.cases(data[[x]], data[[y]]), , drop = FALSE]
+  d <- .robust_bootstrap_mahalanobis(cbind(data[[x]], data[[y]]))
   not_outliers <- d < 6
+  data <- data[not_outliers, , drop = FALSE]
 
   if (bayesian) {
-    data <- data[not_outliers, ]
     data[c(x, y)] <- datawizard::ranktransform(
       data[c(x, y)],
       sign = FALSE,
@@ -15,15 +13,10 @@
     )
     out <- .cor_test_bayes(data, x, y, ci = ci)
   } else {
-    out <- .cor_test_freq(
-      data[not_outliers, ],
-      x,
-      y,
-      ci = ci,
-      method = "spearman"
-    )
+    out <- .cor_test_freq(data, x, y, ci = ci, method = "spearman")
   }
   out$Method <- "Shepherd's Pi"
+  out$n_Outliers <- sum(!not_outliers)
   out
 }
 
