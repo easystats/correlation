@@ -38,6 +38,19 @@
 #'   `"keep_complete"` then missing values are handled by case-wise deletion,
 #'   and correlations are computed using only observations with full data (based
 #'   on `data2`/`select`/`select2` when applicable).
+#' @param include_factors When `multilevel = FALSE`, `TRUE` includes factors
+#'   as variables to correlate. Ordered factors become their level ranks, and
+#'   other factors become one 0/1 column per level (for example,
+#'   `Species.setosa`). Polychoric and biserial correlations are the
+#'   exceptions (biserial uses a dichotomous factor as one numeric column).
+#'   `FALSE` (default) selects numeric columns. The function retains factors for polychoric
+#'   correlations and enables factor inclusion if the input has no numeric
+#'   columns or has at most two columns including a factor. With
+#'   `multilevel = TRUE`, factors serve as grouping variables regardless of
+#'   `include_factors`.
+#' @param multilevel If `TRUE`, adjust the variables using random intercepts
+#'   for factor covariates. If `FALSE` (default), factor handling follows
+#'   `include_factors`.
 #' @inheritParams cor_test
 #'
 #' @details
@@ -87,7 +100,11 @@
 #'
 #' - **Shepherd's Pi correlation**: Equivalent to a Spearman's rank
 #' correlation after outliers removal (by means of bootstrapped Mahalanobis
-#' distance).
+#' distance). `n_Obs` counts the complete pairs before outlier removal, and
+#' `n_Outliers` counts the pairs removed as outliers. For multilevel
+#' correlations, these counts describe the residual pairs of the partial
+#' correlation step. `n_Outliers` is `NA` for diagonal entries with
+#' `redundant = TRUE`.
 #'
 #' - **Blomqvist’s coefficient**: The Blomqvist’s coefficient (also
 #' referred to as Blomqvist's Beta or medial correlation; Blomqvist, 1950) is a
@@ -289,7 +306,9 @@
 #' `table` methods. Under bootstrap (`bootstrap = TRUE` or `cluster`), the
 #' object has an `SE` column and the attributes `ci_method` (`"bootstrap"` or
 #' `"cluster-bootstrap"`) and `iterations` (the number of replicates requested
-#' for each pair); the per-pair replicates are not kept.
+#' for each pair); the per-pair replicates are not kept. With
+#' `method = "shepherd"`, the object has an `n_Outliers` column, the number of
+#' pairs removed as outliers.
 #'
 #' \subsection{Multiple tests correction}{
 #' The `p_adjust` argument can be used to adjust p-values for multiple
