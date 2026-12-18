@@ -88,7 +88,11 @@ each adjusted for the other columns of \code{data} in a mixed model, with
 factors as random intercepts and numeric columns as fixed effects. If
 \code{FALSE} (default), \code{partial} controls adjustment for covariates. With
 \code{multilevel = FALSE} and \code{partial = TRUE}, factor covariates enter the
-adjustment as fixed effects.}
+adjustment as fixed effects. If \code{"slopes"}, the model also has random
+slopes of the numeric covariates for each factor,
+\code{(1 + covariates | factor)}. The slopes need covariates, so \code{"slopes"}
+only differs from \code{TRUE} if the data has numeric columns besides \code{x} and
+\code{y}. \code{"slopes"} is not available with \code{partial_bayesian = TRUE}.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more
