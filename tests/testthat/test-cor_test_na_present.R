@@ -1,7 +1,7 @@
 test_that("cor_test frequentist", {
   skip_if_not_or_load_if_installed("ggplot2")
 
-  expect_error(cor_test(ggplot2::msleep, brainwt, sleep_rem))
+  expect_error(cor_test(ggplot2::msleep, brainwt, sleep_rem), regexp = "brainwt")
 
   out <- cor_test(ggplot2::msleep, "brainwt", "sleep_rem")
   expect_equal(out$r, -0.2213348, tolerance = 0.01)
@@ -44,7 +44,7 @@ test_that("cor_test tetrachoric", {
     "brainwt_binary",
     "sleep_rem_binary",
     method = "tetrachoric"
-  )))
+  )), regexp = "binary had")
 
   data$sleep_rem_ordinal <- as.factor(round(data$sleep_rem))
   data$brainwt_ordinal <- as.factor(round(data$brainwt))
@@ -63,14 +63,14 @@ test_that("cor_test tetrachoric", {
     "brainwt",
     "sleep_rem_binary",
     method = "pointbiserial"
-  ))
+  ), regexp = "Biserial and")
 
   expect_error(cor_test(
     data,
     "brainwt",
     "sleep_rem_binary",
     method = "biserial"
-  ))
+  ), regexp = "Biserial and")
 })
 
 
@@ -167,16 +167,24 @@ test_that("cor_test percentage", {
 })
 
 
-test_that("cor_test shepherd", {
+test_that("Shepherd's Pi screens only complete pairs", {
   skip_if_not_or_load_if_installed("ggplot2")
 
+  data <- ggplot2::msleep[c("brainwt", "sleep_rem")]
+  complete_data <- stats::na.omit(data)
   set.seed(333)
-  expect_error(cor_test(
-    ggplot2::msleep,
+  out <- cor_test(data, "brainwt", "sleep_rem", method = "shepherd")
+  set.seed(333)
+  complete_out <- cor_test(
+    complete_data,
     "brainwt",
     "sleep_rem",
     method = "shepherd"
-  ))
+  )
+
+  expect_identical(out$rho, complete_out$rho)
+  expect_identical(out$n_Outliers, complete_out$n_Outliers)
+  expect_identical(out$n_Obs, nrow(complete_data))
 })
 
 

@@ -106,6 +106,8 @@ test_that("comparison with other packages", {
   p <- bayestestR::pd_to_p(pd)
   expect_equal(mean(abs(p - as.matrix(ppcor$p.value))), 0, tolerance = 0.001)
 
+  skip_if_not_or_load_if_installed("rstanarm")
+
   # Bayesian (Full) - Partial
   out <- correlation(
     iris,
@@ -348,6 +350,8 @@ test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
 
   # Bayesian correlations are handled as before
   skip_if_not_or_load_if_installed("BayesFactor")
+  skip_if_not_or_load_if_installed("rstanarm")
+
   for (args in list(list(bayesian = TRUE), list(partial_bayesian = TRUE))) {
     out <- suppressWarnings(do.call(
       correlation,
@@ -556,6 +560,92 @@ test_that("biserial correlations accept a dichotomous factor", {
 })
 
 
+test_that("biserial correlations with data2 skip the pairs within data (#372)", {
+  set.seed(42)
+  n <- 30
+  d1 <- data.frame(var1 = rnorm(n), var2 = rnorm(n), var3 = rnorm(n))
+  d2 <- data.frame(binary = sample(0:1, n, replace = TRUE))
+  d2_factor <- data.frame(binary = factor(d2$binary))
+
+  for (m in c("biserial", "pointbiserial")) {
+    ref <- sapply(names(d1), function(v) {
+      cor_test(cbind(d1, d2), v, "binary", method = m)$rho
+    })
+
+    out <- correlation(d1, d2, method = m)
+    expect_identical(out$Parameter1, names(d1))
+    expect_identical(out$Parameter2, rep("binary", 3))
+    expect_equal(out$rho, unname(ref), tolerance = 1e-10)
+
+    out <- correlation(d1, d2_factor, method = m, include_factors = TRUE)
+    expect_identical(out$Parameter1, names(d1))
+    expect_identical(out$Parameter2, rep("binary", 3))
+    expect_equal(out$rho, unname(ref), tolerance = 1e-10)
+  }
+})
+
+
+test_that("polychoric correlations with data2 skip the pairs within data", {
+  skip_if_not_or_load_if_installed("psych")
+  skip_if_not_or_load_if_installed("polycor")
+  set.seed(42)
+  n <- 60
+  d1 <- data.frame(a = rnorm(n), b = rnorm(n))
+  d2 <- data.frame(r = ordered(sample.int(3, n, TRUE)))
+
+  # the continuous pair within `data` is not computed
+  out <- suppressWarnings(correlation(d1, d2, method = "polychoric"))
+  expect_identical(out$Parameter1, c("a", "b"))
+  expect_identical(out$Parameter2, c("r", "r"))
+  ref <- suppressWarnings(cor_test(cbind(d1, d2), "a", "r", method = "polychoric"))
+  expect_equal(out$rho[1], ref$rho, tolerance = 1e-10)
+
+  # factors in `data2` are kept, as they are in `data`
+  o1 <- data.frame(p = sample.int(3, n, TRUE), q = sample.int(4, n, TRUE))
+  o2 <- data.frame(r = sample.int(3, n, TRUE), s = factor(sample.int(3, n, TRUE)))
+  out <- suppressWarnings(correlation(o1, o2, method = "polychoric"))
+  expect_identical(out$Parameter1, c("p", "p", "q", "q"))
+  expect_identical(out$Parameter2, c("r", "s", "r", "s"))
+  all_pairs <- suppressWarnings(correlation(cbind(o1, o2), method = "polychoric"))
+  keep <- all_pairs$Parameter1 %in% names(o1) & all_pairs$Parameter2 %in% names(o2)
+  expect_equal(out$rho, all_pairs$rho[keep], tolerance = 1e-10)
+})
+
+
+test_that("grouped data2 binds groups whose methods name the coefficient differently", {
+  d <- iris
+  d$g <- rep(c("numeric", "binary"), each = 75)
+  d$y <- c(iris$Petal.Length[1:75], rep_len(0:1, 75))
+  out <- correlation(
+    datawizard::data_group(d, "g"),
+    select = c("Sepal.Length", "Sepal.Width"),
+    select2 = "y",
+    method = "auto"
+  )
+  expect_identical(nrow(out), 4L)
+  expect_identical(
+    out$Method,
+    rep(c("Point-biserial correlation", "Pearson correlation"), each = 2)
+  )
+  binary <- d[d$g == "binary", ]
+  expect_equal(
+    out$r[1],
+    cor_test(binary, "Sepal.Length", "y", method = "auto")$rho,
+    tolerance = 1e-10
+  )
+})
+
+
+test_that("data2 with no pair left after cleaning gives an empty table", {
+  set.seed(42)
+  d1 <- data.frame(a = rnorm(30), b = rnorm(30))
+  d2 <- data.frame(f = factor(sample.int(3, 30, TRUE)))
+  out <- correlation(d1, d2)
+  expect_identical(nrow(out), 0L)
+  expect_true(all(c("Parameter1", "Parameter2", "r", "p") %in% names(out)))
+})
+
+
 test_that("biserial correlations keep the multilevel grouping factor", {
   skip_if_not_or_load_if_installed("lme4")
   # equal 0s and 1s in each group, so the multilevel adjustment keeps `am`
@@ -637,4 +727,72 @@ test_that("full Bayesian partial correlations use partial_bayesian (#301)", {
   out <- correlation(iris[1:3], bayesian = TRUE, partial_bayesian = TRUE)
   expect_equal(out$rho[1], ref$rho, tolerance = 1e-8)
   expect_true(attributes(out)$partial)
+})
+
+test_that("correlation() errors clearly with fewer than two numeric variables (#420)", {
+  # the error message is wrapped, so compare it with whitespace collapsed
+  error_text <- function(expr) {
+    gsub("\\s+", " ", tryCatch(expr, error = conditionMessage))
+  }
+  df <- data.frame(
+    x = as.Date("2020-01-01") + 0:9,
+    y = c(1, 3, 2, 5, 4, 6, 8, 7, 9, 10),
+    z = c(2, 1, 4, 3, 6, 5, 7, 9, 8, 10)
+  )
+
+  err <- error_text(correlation(df[c("x", "y")]))
+  expect_match(err, "At least two numeric variables", fixed = TRUE)
+  expect_match(err, "`x` (Date)", fixed = TRUE)
+  expect_false(grepl("include_factors", err, fixed = TRUE))
+
+  err <- error_text(correlation(data.frame(x = letters[1:10], y = 1:10)))
+  expect_match(err, "`x` (character)", fixed = TRUE)
+  expect_match(err, "include_factors = TRUE", fixed = TRUE)
+
+  # a single numeric column: no column was left out
+  err <- error_text(correlation(df["y"]))
+  expect_match(err, "At least two numeric variables", fixed = TRUE)
+  expect_false(grepl("not numeric", err, fixed = TRUE))
+
+  # with three columns, factors are not switched on, so a factor is left out
+  df3 <- data.frame(df[c("x", "y")], f = factor(rep(c("a", "b"), 5)))
+  err <- error_text(correlation(df3))
+  expect_match(err, "`x` (Date), `f` (factor)", fixed = TRUE)
+  expect_match(err, "include_factors = TRUE", fixed = TRUE)
+  df3$f <- factor(df3$f, ordered = TRUE)
+  err <- error_text(correlation(df3))
+  expect_match(err, "`f` (ordered)", fixed = TRUE)
+  expect_match(err, "include_factors = TRUE", fixed = TRUE)
+
+  # data2, select/select2 and grouped data reach the same check
+  expect_match(
+    error_text(correlation(df["y"], data2 = df["x"])),
+    "`x` (Date)",
+    fixed = TRUE
+  )
+  expect_match(
+    error_text(correlation(df["x"], data2 = df["y"])),
+    "`x` (Date)",
+    fixed = TRUE
+  )
+  expect_match(
+    error_text(correlation(df, select = "y", select2 = "x")),
+    "`x` (Date)",
+    fixed = TRUE
+  )
+  dfg <- data.frame(g = rep(c("a", "b"), each = 5), df[c("x", "y")])
+  expect_match(
+    error_text(correlation(datawizard::data_group(dfg, "g"))),
+    "`x` (Date)",
+    fixed = TRUE
+  )
+
+  # with `multilevel`, factors are random effects, not left out
+  err <- error_text(correlation(
+    data.frame(y = df$y, grp = factor(rep(1:2, 5))),
+    multilevel = TRUE,
+    verbose = FALSE
+  ))
+  expect_match(err, "At least two numeric variables", fixed = TRUE)
+  expect_false(grepl("not numeric", err, fixed = TRUE))
 })
