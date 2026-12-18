@@ -55,6 +55,9 @@
   if ("n_Obs" %in% names(params)) {
     diagonal$n_Obs <- unique(params$n_Obs)[1]
   }
+  if ("n_Outliers" %in% names(params)) {
+    diagonal$n_Outliers <- NA_integer_
+  }
 
   # Bayesian
   if ("Median" %in% names(params)) {

@@ -1,9 +1,14 @@
 #' @rdname cor_to_p
-#' @param correction Only used if method is 'spearman' or 'kendall'. Can be
-#'   'fieller' (default; Fieller et al., 1957), 'bw' (only for Spearman) or
-#'   'none'. Bonett and Wright (2000) claim their correction ('bw') performs
-#'   better, though the Bishara and Hittner (2017) paper favours the Fieller
-#'   correction. Both are generally very similar.
+#' @param correction Only used if method is 'spearman' or 'kendall'. The CI
+#'   is computed on the Fisher z-transformed coefficient, and the correction
+#'   sets the standard error on that scale. Can be 'fieller' (default; Fieller
+#'   et al., 1957), 'bw' (only for Spearman) or 'none'. 'fieller' uses
+#'   `sqrt(1.06 / (n - 3))` for Spearman and `sqrt(0.437 / (n - 4))` for
+#'   Kendall. 'bw' uses `sqrt((1 + r^2 / 2) / (n - 3))`. 'none' uses
+#'   `1 / sqrt(n - 3)`, the standard error for Pearson's r. Bonett and Wright
+#'   (2000) claim their correction ('bw') performs better, though the Bishara
+#'   and Hittner (2017) paper favours the Fieller correction. Both are
+#'   generally very similar.
 #' @export
 cor_to_ci <- function(
   cor,
