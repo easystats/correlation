@@ -38,7 +38,7 @@
 #'   `"keep_complete"` then missing values are handled by case-wise deletion,
 #'   and correlations are computed using only observations with full data (based
 #'   on `data2`/`select`/`select2` when applicable).
-#' @param include_factors When `multilevel = FALSE`, `TRUE` includes factors
+#' @param include_factors When `random_factors = FALSE`, `TRUE` includes factors
 #'   as variables to correlate. Ordered factors become their level ranks, and
 #'   other factors become one 0/1 column per level (for example,
 #'   `Species.setosa`). Polychoric and biserial correlations are the
@@ -46,11 +46,12 @@
 #'   `FALSE` (default) selects numeric columns. The function retains factors for polychoric
 #'   correlations and enables factor inclusion if the input has no numeric
 #'   columns or has at most two columns including a factor. With
-#'   `multilevel = TRUE`, factors serve as grouping variables regardless of
+#'   `random_factors = TRUE`, factors serve as grouping variables regardless of
 #'   `include_factors`.
-#' @param multilevel If `TRUE`, adjust the variables using random intercepts
+#' @param random_factors If `TRUE`, adjust the variables using random intercepts
 #'   for factor covariates. If `FALSE` (default), factor handling follows
 #'   `include_factors`.
+#' @param multilevel Deprecated. Use `random_factors` instead.
 #' @inheritParams cor_test
 #'
 #' @details
@@ -197,13 +198,16 @@
 #' effect in a mixed model (note that the remaining continuous variables of the
 #' dataset will still be included as fixed effects, similarly to regular partial
 #' correlations). The model is a random intercept model, i.e. the multilevel
-#' correlation is adjusted for `(1 | groupfactor)`.That said, there is an
+#' correlation is adjusted for `(1 | groupfactor)`. The argument `multilevel` is
+#' the deprecated name of `random_factors`. To get the correlations within and
+#' between the levels of a grouping factor, use [cor_between_within()]. That
+#' said, there is an
 #' important difference between using `cor_test()` and `correlation()`: If you
-#' set `multilevel=TRUE` in `correlation()` but `partial` is set to `FALSE` (as
+#' set `random_factors=TRUE` in `correlation()` but `partial` is set to `FALSE` (as
 #' per default), then a back-transformation from partial to non-partial
 #' correlation will be attempted (through [`pcor_to_cor()`][pcor_to_cor]).
 #' However, this is not possible when using `cor_test()` so that if you set
-#' `multilevel=TRUE` in it, the resulting correlations are partial one. Note
+#' `random_factors=TRUE` in it, the resulting correlations are partial one. Note
 #' that for Bayesian multilevel correlations, if `partial = FALSE`, the back
 #' transformation will also recompute *p*-values based on the new *r* scores,
 #' and will drop the Bayes factors (as they are not relevant anymore). To keep
@@ -222,7 +226,7 @@
 #' result is the Pearson correlation of the within-group deviations (the
 #' proportion of ones in a group is subtracted from each value). For a
 #' point-biserial correlation of the observed values, use `method = "pointbiserial"` without
-#' `multilevel`.
+#' `random_factors`.
 #' }
 #'
 #' \subsection{Notes}{
@@ -421,6 +425,7 @@ correlation <- function(
   partial = FALSE,
   partial_bayesian = FALSE,
   multilevel = FALSE,
+  random_factors = FALSE,
   ranktransform = FALSE,
   winsorize = FALSE,
   bootstrap = FALSE,
@@ -430,6 +435,9 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  # `multilevel` is deprecated in favor of `random_factors`
+  multilevel <- .resolve_random_factors(random_factors, multilevel, !missing(multilevel))
+
   .check_semi_partial(partial)
   # valid matrix checks
   if (!partial && multilevel) {
@@ -933,7 +941,7 @@ correlation <- function(
       bayesian_test = bayesian_test,
       partial = partial,
       partial_bayesian = partial_bayesian,
-      multilevel = multilevel,
+      random_factors = multilevel,
       ranktransform = ranktransform,
       winsorize = winsorize,
       bootstrap = bootstrap,

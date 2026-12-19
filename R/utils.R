@@ -26,3 +26,20 @@ isSquare <- function(m) {
     TRUE
   }
 }
+
+# `multilevel` is the deprecated name of `random_factors`
+#' @keywords internal
+.resolve_random_factors <- function(random_factors, multilevel, multilevel_used) {
+  if (!multilevel_used) {
+    return(random_factors)
+  }
+  insight::format_warning(
+    "Argument `multilevel` is deprecated. Please use `random_factors` instead."
+  )
+  if (!identical(random_factors, FALSE) && !identical(random_factors, multilevel)) {
+    insight::format_error(
+      "Please specify only `random_factors`. `multilevel` is deprecated and conflicts with it."
+    )
+  }
+  multilevel
+}
