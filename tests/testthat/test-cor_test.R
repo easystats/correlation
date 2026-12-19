@@ -443,5 +443,6 @@ test_that("cor_test() errors for unordered factors and text with 3+ values (#419
   d$cyl_num <- as.character(d$cyl)
   expect_no_error(cor_test(d, "mpg", "cyl_num"))
   # polychoric correlations assume ordered levels
+  skip_if_not_installed("psych")
   expect_no_error(cor_test(d, "cyl_f", "gear", method = "polychoric"))
 })
