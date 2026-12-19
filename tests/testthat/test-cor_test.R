@@ -394,9 +394,9 @@ test_that("multilevel Shepherd's Pi preserves the outlier count", {
   data <- iris[c("Sepal.Length", "Petal.Length", "Species")]
 
   set.seed(183)
-  partial <- correlation(data, method = "shepherd", multilevel = TRUE, partial = TRUE)
+  partial <- correlation(data, method = "shepherd", random_factors = TRUE, partial = TRUE)
   set.seed(183)
-  out <- correlation(data, method = "shepherd", multilevel = TRUE)
+  out <- correlation(data, method = "shepherd", random_factors = TRUE)
 
   expect_true(any(out$n_Outliers > 0L))
   expect_identical(out$n_Outliers, partial$n_Outliers)

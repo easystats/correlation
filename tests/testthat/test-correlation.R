@@ -787,10 +787,10 @@ test_that("correlation() errors clearly with fewer than two numeric variables (#
     fixed = TRUE
   )
 
-  # with `multilevel`, factors are random effects, not left out
+  # with `random_factors`, factors are random effects, not left out
   err <- error_text(correlation(
     data.frame(y = df$y, grp = factor(rep(1:2, 5))),
-    multilevel = TRUE,
+    random_factors = TRUE,
     verbose = FALSE
   ))
   expect_match(err, "At least two numeric variables", fixed = TRUE)

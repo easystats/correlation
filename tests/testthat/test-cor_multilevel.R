@@ -166,7 +166,7 @@ test_that("multilevel correlation is the correlation of random intercept residua
   d$z <- d$y * 0.3 + d$b + stats::rnorm(240)
 
   # a 0/1 variable is treated as a numeric variable
-  rez <- cor_test(d[c("z", "b", "id")], "z", "b", multilevel = TRUE)
+  rez <- cor_test(d[c("z", "b", "id")], "z", "b", random_factors = TRUE)
   resid_of <- function(v) {
     f <- stats::as.formula(paste(v, "~ 1 + (1 | id)"))
     suppressMessages(stats::residuals(lme4::lmer(f, data = d)))
