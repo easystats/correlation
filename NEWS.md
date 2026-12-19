@@ -5,7 +5,12 @@
 - `cor_test()` and `correlation()` support `partial = "semi"` for Pearson
   semi-partial correlations. The second variable of a pair is adjusted for all
   other variables, the first is not. The test is the test of the partial
-  correlation of the pair, and the confidence interval is `NA` (#204).
+  correlation of the pair, and the confidence interval is `NA` (#204). The
+  coefficient is not symmetric and `correlation()` returns one direction per
+  pair, so `as.matrix()` and `summary(redundant = TRUE)` stop for these results.
+  `cor_to_spcor()` with a covariance matrix gives both directions. Semi-partial
+  correlations are not available with `bayesian`, `bootstrap`, `multilevel` or
+  `partial_bayesian`.
 
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,

@@ -41,10 +41,14 @@
 #'   to compute semi-partial correlations, or to `FALSE` (default). A
 #'   semi-partial correlation adjusts `y` (the second variable of a pair) for
 #'   all other variables and leaves `x` unadjusted, so it is not symmetric. It
-#'   is available for Pearson correlations. Its test is the test of the partial
+#'   is available for Pearson correlations, not with `bayesian`, `bootstrap`,
+#'   `multilevel` or `partial_bayesian`. Its test is the test of the partial
 #'   correlation of the pair (n - 2 - k degrees of freedom), and its confidence
-#'   interval is `NA`. Use [cor_to_spcor()] to obtain semi-partial correlations
-#'   from a covariance matrix.
+#'   interval is `NA`. `correlation()` computes one direction per pair, so
+#'   `as.matrix()`, `as.data.frame(redundant = TRUE)` and
+#'   `summary(redundant = TRUE)` stop for semi-partial results. Use
+#'   [cor_to_spcor()] with a covariance matrix to obtain semi-partial
+#'   correlations in both directions.
 #' @param multilevel If `TRUE`, `partial` is set to `TRUE` and `x` and `y` are
 #'   each adjusted for the other columns of `data` in a mixed model, with
 #'   factors as random intercepts and numeric columns as fixed effects. If
@@ -350,9 +354,9 @@ cor_test <- function(
         "Semi-partial correlations are available for `method = \"pearson\"` only."
       )
     }
-    if (bootstrap || multilevel || partial_bayesian) {
+    if (bootstrap || multilevel || partial_bayesian || bayesian) {
       insight::format_error(
-        "Semi-partial correlations are not available with `bootstrap`, `cluster`, `multilevel`, or `partial_bayesian`."
+        "Semi-partial correlations are not available with `bayesian`, `bootstrap`, `cluster`, `multilevel`, or `partial_bayesian`."
       )
     }
   }

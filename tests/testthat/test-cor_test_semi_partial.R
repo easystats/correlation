@@ -11,8 +11,9 @@ test_that("semi-partial correlations adjust y only (#204)", {
   fit <- summary(stats::lm(mpg ~ wt + hp + disp, data = d))$coefficients
   expect_equal(out$t, fit["wt", "t value"], tolerance = 1e-8)
   expect_equal(out$p, fit["wt", "Pr(>|t|)"], tolerance = 1e-8)
-  expect_equal(out$df_error, 28)
-  expect_true(is.na(out$CI_low) && is.na(out$CI_high))
+  expect_identical(out$df_error, 28)
+  expect_identical(out$CI_low, NA_real_)
+  expect_identical(out$CI_high, NA_real_)
 
   # the semi-partial correlation is not symmetric
   rev <- cor_test(d, "wt", "mpg", partial = "semi")
@@ -39,5 +40,25 @@ test_that("semi-partial correlations reject unsupported options (#204)", {
     cor_test(d, "mpg", "wt", partial = "semi", bootstrap = TRUE),
     "not available"
   )
+  expect_error(
+    cor_test(d, "mpg", "wt", partial = "semi", bayesian = TRUE),
+    "not available"
+  )
   expect_error(cor_test(d, "mpg", "wt", partial = "other"), "`partial`")
+})
+
+test_that("semi-partial results cannot be mirrored into a full matrix (#204)", {
+  out <- correlation(iris[1:4], partial = "semi")
+  expect_error(as.matrix(out), "cor_to_spcor")
+  expect_error(summary(out, redundant = TRUE), "cor_to_spcor")
+  expect_error(as.data.frame(out, redundant = TRUE), "cor_to_spcor")
+  expect_error(
+    correlation(iris[1:4], partial = "semi", redundant = TRUE),
+    "cor_to_spcor"
+  )
+  # the non-redundant summary still works, and cor_to_spcor() gives both directions
+  expect_s3_class(summary(out), "easycormatrix")
+  skip_if_not_installed("ppcor")
+  sp <- cor_to_spcor(cov = stats::cov(iris[1:4]))
+  expect_equal(unclass(sp), ppcor::spcor(iris[1:4])$estimate, ignore_attr = TRUE)
 })

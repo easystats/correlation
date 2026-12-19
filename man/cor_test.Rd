@@ -77,10 +77,14 @@ supplied as \code{x} or \code{y}.}
 to compute semi-partial correlations, or to \code{FALSE} (default). A
 semi-partial correlation adjusts \code{y} (the second variable of a pair) for
 all other variables and leaves \code{x} unadjusted, so it is not symmetric. It
-is available for Pearson correlations. Its test is the test of the partial
+is available for Pearson correlations, not with \code{bayesian}, \code{bootstrap},
+\code{multilevel} or \code{partial_bayesian}. Its test is the test of the partial
 correlation of the pair (n - 2 - k degrees of freedom), and its confidence
-interval is \code{NA}. Use \code{\link[=cor_to_spcor]{cor_to_spcor()}} to obtain semi-partial correlations
-from a covariance matrix.}
+interval is \code{NA}. \code{correlation()} computes one direction per pair, so
+\code{as.matrix()}, \code{as.data.frame(redundant = TRUE)} and
+\code{summary(redundant = TRUE)} stop for semi-partial results. Use
+\code{\link[=cor_to_spcor]{cor_to_spcor()}} with a covariance matrix to obtain semi-partial
+correlations in both directions.}
 
 \item{partial_bayesian}{If partial correlations under a Bayesian framework
 are needed, you will also need to set \code{partial_bayesian} to \code{TRUE} to
