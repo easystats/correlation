@@ -356,7 +356,10 @@ cor_test <- function(
     }
     if (bootstrap || multilevel || partial_bayesian || bayesian) {
       insight::format_error(
-        "Semi-partial correlations are not available with `bayesian`, `bootstrap`, `cluster`, `multilevel`, or `partial_bayesian`."
+        paste(
+          "Semi-partial correlations are not available with `bayesian`,",
+          "`bootstrap`, `cluster`, `multilevel`, or `partial_bayesian`."
+        )
       )
     }
   }
@@ -567,6 +570,10 @@ cor_test <- function(
   ][1]
   attr(out, "ci") <- ci
   attr(out, "data") <- data
+  # lets as.matrix() and summary(redundant = TRUE) refuse to mirror the pair
+  if (semi) {
+    attr(out, "partial") <- partial
+  }
   if (bootstrap && !invalid) {
     attributes(out) <- c(attributes(out), bootstrap_attributes)
   }

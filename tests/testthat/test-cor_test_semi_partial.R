@@ -56,6 +56,10 @@ test_that("semi-partial results cannot be mirrored into a full matrix (#204)", {
     correlation(iris[1:4], partial = "semi", redundant = TRUE),
     "cor_to_spcor"
   )
+  # the same holds for the result of cor_test()
+  single <- cor_test(iris[1:4], "Sepal.Length", "Sepal.Width", partial = "semi")
+  expect_error(as.matrix(single), "cor_to_spcor")
+  expect_error(summary(single, redundant = TRUE), "cor_to_spcor")
   # the non-redundant summary still works, and cor_to_spcor() gives both directions
   expect_s3_class(summary(out), "easycormatrix")
   skip_if_not_installed("ppcor")
