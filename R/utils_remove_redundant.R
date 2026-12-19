@@ -84,7 +84,12 @@
 .check_semi_redundant <- function(partial) {
   if (identical(partial, "semi")) {
     insight::format_error(
-      "Semi-partial correlations are not symmetric, so they cannot be mirrored into a full matrix or into redundant rows. Use `cor_to_spcor()` with a covariance matrix, for example `cor_to_spcor(cov = cov(data))`."
+      paste(
+        "Semi-partial correlations are not symmetric, so they cannot be",
+        "mirrored into a full matrix or into redundant rows. Use",
+        "`cor_to_spcor()` with a covariance matrix, for example",
+        "`cor_to_spcor(cov = cov(data))`."
+      )
     )
   }
 }
