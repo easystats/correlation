@@ -37,9 +37,18 @@
 #' @param include_factors Accepted for compatibility with [correlation()].
 #'   The `method` argument determines how `cor_test()` handles factors
 #'   supplied as `x` or `y`.
-#' @param partial Set to `TRUE` to compute partial correlations, or `FALSE`
-#'   (default). Use [cor_to_spcor()] with a covariance matrix to obtain
-#'   semi-partial correlation estimates.
+#' @param partial Set to `TRUE` to compute partial correlations, to `"semi"`
+#'   to compute semi-partial correlations, or to `FALSE` (default). A
+#'   semi-partial correlation adjusts `y` (the second variable of a pair) for
+#'   all other variables and leaves `x` unadjusted, so it is not symmetric. It
+#'   is available for Pearson correlations, not with `bayesian`, `bootstrap`,
+#'   `multilevel` or `partial_bayesian`. Its test is the test of the partial
+#'   correlation of the pair (n - 2 - k degrees of freedom), and its confidence
+#'   interval is `NA`. `correlation()` computes one direction per pair, so
+#'   `as.matrix()`, `as.data.frame(redundant = TRUE)` and
+#'   `summary(redundant = TRUE)` stop for semi-partial results. Use
+#'   [cor_to_spcor()] with a covariance matrix to obtain semi-partial
+#'   correlations in both directions.
 #' @param multilevel If `TRUE`, `partial` is set to `TRUE` and `x` and `y` are
 #'   each adjusted for the other columns of `data` in a mixed model, with
 #'   factors as random intercepts and numeric columns as fixed effects. If
@@ -205,8 +214,10 @@ cor_test <- function(
   if (ci == "default") {
     ci <- 0.95
   }
-  .check_semi_partial(partial)
-  if (!partial && (partial_bayesian || multilevel)) {
+  if (!isTRUE(partial) && !isFALSE(partial) && !identical(partial, "semi")) {
+    insight::format_error("`partial` must be `TRUE`, `FALSE`, or `\"semi\"`.")
+  }
+  if (isFALSE(partial) && (partial_bayesian || multilevel)) {
     partial <- TRUE
   }
 
@@ -335,6 +346,24 @@ cor_test <- function(
     }
   }
 
+  # semi-partial
+  semi <- identical(partial, "semi")
+  if (semi) {
+    if (!tolower(method) %in% c("pearson", "auto")) {
+      insight::format_error(
+        "Semi-partial correlations are available for `method = \"pearson\"` only."
+      )
+    }
+    if (bootstrap || multilevel || partial_bayesian || bayesian) {
+      insight::format_error(
+        paste(
+          "Semi-partial correlations are not available with `bayesian`,",
+          "`bootstrap`, `cluster`, `multilevel`, or `partial_bayesian`."
+        )
+      )
+    }
+  }
+
   # set default (if not specified)
   if (isTRUE(winsorize)) {
     winsorize <- 0.2
@@ -401,6 +430,20 @@ cor_test <- function(
         n = n_obs,
         ci = ci,
         method = method,
+        cluster = cluster
+      )
+    }
+
+    # the test of a semi-partial correlation is the test of the partial
+    # correlation of the pair
+    if (semi && !invalid && x != y) {
+      out <- .semi_partial_test(
+        out,
+        data_before_chain,
+        data,
+        x,
+        y,
+        n = n_obs,
         cluster = cluster
       )
     }
@@ -527,6 +570,10 @@ cor_test <- function(
   ][1]
   attr(out, "ci") <- ci
   attr(out, "data") <- data
+  # lets as.matrix() and summary(redundant = TRUE) refuse to mirror the pair
+  if (semi) {
+    attr(out, "partial") <- partial
+  }
   if (bootstrap && !invalid) {
     attributes(out) <- c(attributes(out), bootstrap_attributes)
   }
@@ -541,15 +588,6 @@ cor_test <- function(
 
 
 # Utilities ---------------------------------------------------------------
-
-.check_semi_partial <- function(partial) {
-  if (is.character(partial) && isTRUE(partial == "semi")) {
-    insight::format_error(
-      "Use `cor_to_spcor()` with a covariance matrix to compute semi-partial correlations."
-    )
-  }
-}
-
 
 # Partial, winsorize, and rank transform x and y, in this order
 #' @keywords internal
@@ -568,16 +606,18 @@ cor_test <- function(
   # one column when x == y
   vars <- unique(c(x, y))
 
-  # Partial
-  if (isTRUE(partial)) {
+  # Partial; a semi-partial correlation adjusts y only
+  if (isTRUE(partial) || identical(partial, "semi")) {
     # the cluster column is never a covariate
     covariates <- setdiff(names(data), cluster)
-    data[[x]] <- .adjust_variable(
-      data[setdiff(covariates, y)],
-      x,
-      multilevel = multilevel,
-      bayesian = partial_bayesian
-    )
+    if (!identical(partial, "semi")) {
+      data[[x]] <- .adjust_variable(
+        data[setdiff(covariates, y)],
+        x,
+        multilevel = multilevel,
+        bayesian = partial_bayesian
+      )
+    }
     data[[y]] <- .adjust_variable(
       data[setdiff(covariates, x)],
       y,
@@ -627,6 +667,38 @@ cor_test <- function(
   "medial",
   "gamma"
 )
+
+# Test of a semi-partial correlation: t and p of the partial correlation of the
+# same pair on n - 2 - k df (the null hypotheses are equivalent). There is no
+# CI for a semi-partial correlation.
+.semi_partial_test <- function(out, data_before_chain, data, x, y, n, cluster) {
+  partial_data <- .cor_test_chain(
+    data_before_chain,
+    x,
+    y,
+    partial = TRUE,
+    cluster = cluster,
+    verbose = FALSE
+  )
+  r_partial <- suppressWarnings(stats::cor(
+    partial_data[[x]],
+    partial_data[[y]],
+    use = "complete.obs"
+  ))
+  k <- .partial_n_covariates(data_before_chain, data, x, y, cluster)
+  df_resid <- n - 2 - k
+  out$CI_low <- NA_real_
+  out$CI_high <- NA_real_
+  out$df_error <- df_resid
+  if (df_resid < 1 || is.na(r_partial)) {
+    out$t <- NA_real_
+    out$p <- NA_real_
+    return(out)
+  }
+  out$t <- r_partial * sqrt(df_resid / (1 - r_partial^2))
+  out$p <- 2 * stats::pt(-abs(out$t), df_resid)
+  out
+}
 
 # Number of parameters the covariates of a partial pair add to the regression:
 # the rank of their model matrix (without the intercept) on the rows of the
