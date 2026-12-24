@@ -301,8 +301,9 @@ cor_test <- function(
   }
 
   # The integer codes of an unordered factor or of text depend on the order of
-  # the levels, so they cannot be correlated
-  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
+  # the levels, so they cannot be correlated. The Phik coefficient
+  # uses the levels as categories.
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric", "phik")) {
     for (v in vars) {
       if (.is_unordered_categorical(data[[v]])) {
         insight::format_error(sprintf(
