@@ -124,8 +124,12 @@ pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
 \item{multilevel}{If \code{TRUE}, adjust the variables using random intercepts
-for factor covariates. If \code{FALSE} (default), factor handling follows
-\code{include_factors}.}
+for factor covariates. If \code{"slopes"}, the model also has random slopes of
+the numeric covariates for each factor, \code{(1 + covariates | factor)}. The
+slopes need covariates, so \code{"slopes"} only differs from \code{TRUE} if the data
+has numeric columns besides the two correlated variables. \code{"slopes"} is not
+available with \code{partial_bayesian = TRUE}. If \code{FALSE} (default), factor
+handling follows \code{include_factors}.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more
