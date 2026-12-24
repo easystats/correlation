@@ -58,7 +58,7 @@ test_that("cor_sort", {
   # as.matrix(correlation()) ------------------------------------------------
   # TODO.
   m1 <- as.matrix(rez1)
-  # m1sort <- as.matrix(rez1sort)
+  m1sort <- as.matrix(rez1sort)
 })
 
 

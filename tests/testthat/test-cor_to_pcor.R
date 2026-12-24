@@ -15,15 +15,14 @@ test_that("pcor_to_cor", {
     tolerance = 0.01
   )
 
-  # TODO: fix
-  # cormat <- pcor_to_cor(pcormat)
-  # expect_equal(max(as.matrix(cormat[2:5]) - as.matrix(cor(iris[1:4]))), 0, tolerance = 0.01)
+  cormat <- pcor_to_cor(pcormat)
+  expect_equal(max(as.matrix(cormat[2:5]) - as.matrix(cor(iris[1:4]))), 0, tolerance = 0.01)
 
-  # hmisc <- Hmisc::rcorr(as.matrix(iris[1:4]), type = c("pearson"))
-  # expect_equal(mean(as.matrix(cormat[2:5]) - hmisc$r), 0, tolerance = 0.0001)
+  hmisc <- Hmisc::rcorr(as.matrix(iris[1:4]), type = c("pearson"))
+  expect_equal(mean(as.matrix(cormat[2:5]) - hmisc$r), 0, tolerance = 0.0001)
 
-  # p <- as.matrix(attributes(cormat)$p[2:5])
-  # expect_equal(mean(p - hmisc$P, na.rm = TRUE), 0, tolerance = 0.001)
+  p <- as.matrix(attributes(cormat)$p[2:5])
+  expect_equal(mean(p - hmisc$P, na.rm = TRUE), 0, tolerance = 0.001)
 
   # easycorrelation
   cormat <- summary(
