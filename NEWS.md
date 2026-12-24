@@ -20,6 +20,12 @@
 
 ## Changes
 
+- `cor_test()` now stops when `x` or `y` is an unordered factor or a text
+  column with three or more values (text that holds only numbers is exempt).
+  Their integer codes, and so the coefficient, depended on the order of the
+  levels. Use `correlation(include_factors = TRUE)` to dummy-code them, or an
+  ordered factor (#419).
+
 - The help page of `display()` now lists the usage of the `easycorrelation`
   method. `cor_lower()`, `cor_smooth()`, `cor_sort()`, `cor_text()`, and
   `visualisation_recipe()` for correlation matrices now document their return
@@ -34,6 +40,13 @@
   be passed via `cov`. Only Pearson correlations are supported.
   `cor_to_spcor()` on an `easycormatrix` used to return a plain matrix and
   now returns an `easycormatrix` (#21).
+- `cor_to_pcor()` for `correlation()` output and its `summary()` now uses
+  n - 2 - k degrees of freedom for the t-test and n - k for the Fisher z
+  confidence interval, where k is the number of controlled variables. For
+  Pearson correlations, the result matches `correlation(partial = TRUE)` and
+  `ppcor::pcor.test()`. For Spearman correlations, it matches only
+  `ppcor::pcor.test()`. Previously the degrees of freedom were n - 2.
+  `summary()` output also gains the updated `df_error` attribute (#197).
 
 - `cor_test()` and `correlation()` with `method = "kendall"` and
   `bayesian = TRUE` now compute a Bayesian Kendall's tau (van Doorn et al.,
