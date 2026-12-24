@@ -495,3 +495,23 @@ test_that("Bayesian output has a ci_method attribute (#242)", {
   expect_identical(attributes(out)$ci_method, "ETI")
   expect_null(attributes(correlation(mtcars, select = c("wt", "mpg")))$ci_method)
 })
+
+test_that("cor_test() errors for unordered factors and text with 3+ values (#419)", {
+  d <- mtcars
+  d$cyl_f <- factor(d$cyl)
+  d$cyl_chr <- c("four", "six", "eight")[match(d$cyl, c(4, 6, 8))]
+  expect_error(cor_test(d, "mpg", "cyl_f"), "unordered factor")
+  expect_error(cor_test(d, "cyl_chr", "mpg"), "unordered factor")
+  expect_error(cor_test(d, "mpg", "cyl_f", method = "auto"), "unordered factor")
+
+  # ordered factors, two-level factors, and numeric text are not affected
+  d$cyl_o <- factor(d$cyl, ordered = TRUE)
+  expect_no_error(cor_test(d, "mpg", "cyl_o"))
+  d$am_f <- factor(d$am)
+  expect_no_error(cor_test(d, "mpg", "am_f"))
+  d$cyl_num <- as.character(d$cyl)
+  expect_no_error(cor_test(d, "mpg", "cyl_num"))
+  # polychoric correlations assume ordered levels
+  skip_if_not_installed("psych")
+  expect_no_error(cor_test(d, "cyl_f", "gear", method = "polychoric"))
+})
