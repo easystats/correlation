@@ -13,6 +13,12 @@ cor_text(x, show_ci = TRUE, show_statistic = TRUE, show_sig = TRUE, ...)
 
 \item{...}{Other arguments to be passed to or from other functions.}
 }
+\value{
+A character vector with one string per row of \code{x}, for example
+\code{"r = -0.87, 95\% CI [-0.93, -0.74], t(30) = -9.56, p < .001"}. It contains
+the coefficient, and, if available and requested, the confidence interval,
+the test statistic, and the \emph{p}-value.
+}
 \description{
 This function returns a formatted character of correlation statistics.
 }
