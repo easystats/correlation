@@ -124,7 +124,10 @@ pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
 \item{multilevel}{If \code{TRUE}, adjust the variables using random intercepts
-for factor covariates. If \code{FALSE} (default), factor handling follows
+for factor covariates. If \code{"factors"}, the variables are adjusted for the
+factors only, as random intercepts, and the other numeric columns are
+ignored, so the coefficient of a pair does not depend on the other columns
+of \code{data}. If \code{FALSE} (default), factor handling follows
 \code{include_factors}.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
