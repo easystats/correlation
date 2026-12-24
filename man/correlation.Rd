@@ -114,7 +114,8 @@ columns or has at most two columns including a factor. With
 \code{include_factors}.}
 
 \item{partial}{Set to \code{TRUE} to compute partial correlations, or \code{FALSE}
-(default). Use \code{\link[=cor_to_spcor]{cor_to_spcor()}} with a covariance matrix to obtain
+(default). A character vector of column names adjusts each pair for those
+columns only. Use \code{\link[=cor_to_spcor]{cor_to_spcor()}} with a covariance matrix to obtain
 semi-partial correlation estimates.}
 
 \item{partial_bayesian}{If partial correlations under a Bayesian framework

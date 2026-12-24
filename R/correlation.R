@@ -431,6 +431,22 @@ correlation <- function(
   ...
 ) {
   .check_semi_partial(partial)
+
+  # partial correlations adjusted for named columns only: the named columns
+  # travel with the data without being correlated
+  partial_vars <- NULL
+  if (is.character(partial) && !identical(partial, "semi")) {
+    partial_vars <- .check_partial_vars(
+      partial,
+      data,
+      data2,
+      select,
+      select2,
+      cluster
+    )
+    partial <- TRUE
+  }
+
   # valid matrix checks
   if (!partial && multilevel) {
     partial <- TRUE
@@ -512,7 +528,7 @@ correlation <- function(
     }
 
     # the cluster column travels with the data without being selected
-    select <- unique(c(select, cluster))
+    select <- unique(c(select, cluster, partial_vars))
 
     data2 <- if (!is.null(select2)) data[select2]
     data <- data[select]
@@ -523,7 +539,7 @@ correlation <- function(
 
   # renaming the columns if so desired
   if (!is.null(rename)) {
-    to_rename <- setdiff(colnames(data), cluster)
+    to_rename <- setdiff(colnames(data), c(cluster, partial_vars))
     if (length(to_rename) != length(rename)) {
       insight::format_warning("Mismatch between number of variables and names.")
     } else {
@@ -568,6 +584,7 @@ correlation <- function(
       bootstrap = bootstrap,
       iterations = iterations,
       cluster = cluster,
+      partial_vars = partial_vars,
       verbose = verbose,
       ...
     )
@@ -593,6 +610,7 @@ correlation <- function(
       bootstrap = bootstrap,
       iterations = iterations,
       cluster = cluster,
+      partial_vars = partial_vars,
       verbose = verbose,
       ...
     )
@@ -682,6 +700,7 @@ correlation <- function(
   bootstrap = FALSE,
   iterations = 1000,
   cluster = NULL,
+  partial_vars = NULL,
   verbose = TRUE,
   ...
 ) {
@@ -716,6 +735,7 @@ correlation <- function(
         bootstrap = bootstrap,
         iterations = iterations,
         cluster = cluster,
+        partial_vars = partial_vars,
         verbose = verbose,
         ...
       )
@@ -760,6 +780,7 @@ correlation <- function(
           bootstrap = bootstrap,
           iterations = iterations,
           cluster = cluster,
+          partial_vars = partial_vars,
           verbose = verbose,
           ...
         )
@@ -799,6 +820,7 @@ correlation <- function(
   bootstrap = FALSE,
   iterations = 1000,
   cluster = NULL,
+  partial_vars = NULL,
   verbose = TRUE,
   ...
 ) {
@@ -814,6 +836,13 @@ correlation <- function(
   if (!is.null(cluster)) {
     cluster_column <- data[cluster]
     data[[cluster]] <- NULL
+  }
+
+  # set the columns to adjust for aside as well; they are added back before
+  # the correlations are computed
+  if (!is.null(partial_vars)) {
+    partial_columns <- data[partial_vars]
+    data[partial_vars] <- NULL
   }
 
   if (ncol(data) <= 2L && any(sapply(data, is.factor)) && !include_factors) {
@@ -908,6 +937,10 @@ correlation <- function(
   )
   if (!is.null(cluster)) {
     data <- cbind(data, cluster_column)
+  }
+  if (!is.null(partial_vars)) {
+    data <- cbind(data, partial_columns)
+    partial <- partial_vars
   }
 
   # LOOP ----------------
@@ -1051,4 +1084,32 @@ plot.easycorrelation <- function(x, ...) {
   insight::check_if_installed("see", "to plot correlation graphs")
 
   NextMethod()
+}
+
+
+# Names of the columns to adjust for in `partial = c("a", "b")`; they must be
+# columns of the data that are not correlated
+#' @keywords internal
+.check_partial_vars <- function(
+  partial,
+  data,
+  data2 = NULL,
+  select = NULL,
+  select2 = NULL,
+  cluster = NULL
+) {
+  missing_vars <- setdiff(partial, c(colnames(data), colnames(data2)))
+  if (length(missing_vars) > 0L) {
+    insight::format_error(paste0(
+      "The variables in `partial` are not in the data: ",
+      toString(missing_vars),
+      "."
+    ))
+  }
+  if (any(partial %in% c(select, select2, cluster))) {
+    insight::format_error(
+      "The variables in `partial` cannot be selected (`select`, `select2`) or be the `cluster` column."
+    )
+  }
+  unique(partial)
 }

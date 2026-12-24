@@ -38,7 +38,8 @@
 #'   The `method` argument determines how `cor_test()` handles factors
 #'   supplied as `x` or `y`.
 #' @param partial Set to `TRUE` to compute partial correlations, or `FALSE`
-#'   (default). Use [cor_to_spcor()] with a covariance matrix to obtain
+#'   (default). A character vector of column names adjusts each pair for those
+#'   columns only. Use [cor_to_spcor()] with a covariance matrix to obtain
 #'   semi-partial correlation estimates.
 #' @param multilevel If `TRUE`, `partial` is set to `TRUE` and `x` and `y` are
 #'   each adjusted for the other columns of `data` in a mixed model, with
@@ -200,6 +201,12 @@ cor_test <- function(
     insight::format_error(
       "The names you entered for x and y are not available in the dataset. Make sure there are no typos!"
     )
+  }
+
+  # partial correlations adjusted for named columns only
+  if (is.character(partial) && !identical(partial, "semi")) {
+    data <- .partial_variables_data(data, x, y, partial, cluster)
+    partial <- TRUE
   }
 
   if (ci == "default") {
@@ -561,6 +568,27 @@ cor_test <- function(
       "Use `cor_to_spcor()` with a covariance matrix to compute semi-partial correlations."
     )
   }
+}
+
+
+# Keep `x`, `y`, the columns to adjust for, and the cluster column, so that
+# `partial = TRUE` adjusts for the named columns only
+#' @keywords internal
+.partial_variables_data <- function(data, x, y, partial, cluster = NULL) {
+  missing_vars <- setdiff(partial, names(data))
+  if (length(missing_vars) > 0L) {
+    insight::format_error(paste0(
+      "The variables in `partial` are not in the data: ",
+      toString(missing_vars),
+      "."
+    ))
+  }
+  if (any(partial %in% c(x, y, cluster))) {
+    insight::format_error(
+      "`partial` cannot contain `x`, `y`, or the `cluster` column."
+    )
+  }
+  data[unique(c(x, y, partial, cluster))]
 }
 
 
