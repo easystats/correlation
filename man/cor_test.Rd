@@ -28,7 +28,12 @@ cor_test(
 )
 }
 \arguments{
-\item{data}{A data frame.}
+\item{data}{A data frame. Rows with a missing value in \code{x} or \code{y} are
+dropped before the test, as in \code{\link[stats:cor.test]{stats::cor.test()}}. With \code{partial} or
+\code{multilevel}, rows with a missing value in the other columns of \code{data} are
+dropped as well, and with \code{cluster}, rows with a missing cluster value. The
+\code{n_Obs} column of the result gives the number of rows left after these
+drops.}
 
 \item{x, y}{Names of two variables present in the data.}
 
@@ -65,13 +70,13 @@ These correspond to scale values of \code{1/sqrt(27)}, \code{1/3}, \code{1/sqrt(
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}} for \code{BayesFactor} tests. For
 \code{method = "kendall"}, \code{bayesian_ci_method} must be \code{"hdi"} or \code{"eti"}.}
 
-\item{include_factors}{If \code{TRUE}, the factors are kept and eventually
-converted to numeric or used as random effects (depending of \code{multilevel}).
-Ordered factors are converted to the ranks of their levels. If \code{FALSE},
-factors are removed upfront.}
+\item{include_factors}{Accepted for compatibility with \code{\link[=correlation]{correlation()}}.
+The \code{method} argument determines how \code{cor_test()} handles factors
+supplied as \code{x} or \code{y}.}
 
-\item{partial}{Can be \code{TRUE} or \code{"semi"} for partial and semi-partial
-correlations, respectively.}
+\item{partial}{Set to \code{TRUE} to compute partial correlations, or \code{FALSE}
+(default). Use \code{\link[=cor_to_spcor]{cor_to_spcor()}} with a covariance matrix to obtain
+semi-partial correlation estimates.}
 
 \item{partial_bayesian}{If partial correlations under a Bayesian framework
 are needed, you will also need to set \code{partial_bayesian} to \code{TRUE} to
@@ -79,9 +84,12 @@ obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
-\item{multilevel}{If \code{TRUE}, the factors are included as random factors.
-Else, if \code{FALSE} (default), they are included as fixed effects in the
-simple regression model.}
+\item{multilevel}{If \code{TRUE}, \code{partial} is set to \code{TRUE} and \code{x} and \code{y} are
+each adjusted for the other columns of \code{data} in a mixed model, with
+factors as random intercepts and numeric columns as fixed effects. If
+\code{FALSE} (default), \code{partial} controls adjustment for covariates. With
+\code{multilevel = FALSE} and \code{partial = TRUE}, factor covariates enter the
+adjustment as fixed effects.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more
@@ -182,7 +190,11 @@ is based on a down-weight of a specified percentage of marginal observations
 deviating from the median (by default, \verb{20\%}).
 \item \strong{Shepherd's Pi correlation}: Equivalent to a Spearman's rank
 correlation after outliers removal (by means of bootstrapped Mahalanobis
-distance).
+distance). \code{n_Obs} counts the complete pairs before outlier removal, and
+\code{n_Outliers} counts the pairs removed as outliers. For multilevel
+correlations, these counts describe the residual pairs of the partial
+correlation step. \code{n_Outliers} is \code{NA} for diagonal entries with
+\code{redundant = TRUE}.
 \item \strong{Blomqvist’s coefficient}: The Blomqvist’s coefficient (also
 referred to as Blomqvist's Beta or medial correlation; Blomqvist, 1950) is a
 median-based non-parametric correlation that has some advantages over
@@ -285,6 +297,21 @@ that for Bayesian multilevel correlations, if \code{partial = FALSE}, the back
 transformation will also recompute \emph{p}-values based on the new \emph{r} scores,
 and will drop the Bayes factors (as they are not relevant anymore). To keep
 Bayesian scores, set \code{partial = TRUE}.
+
+To compute a multilevel correlation, each variable is regressed on the
+remaining numeric variables with a random intercept for each factor (see
+\code{\link[datawizard:adjust]{datawizard::adjust()}}, with \code{multilevel = TRUE}). The residuals of these
+models are then correlated with Pearson's r. For one grouping factor and no
+other numeric variable, this is the repeated-measures (within-group)
+correlation (Bakdash & Marusich, 2017), which is close to correlating the
+group-mean-centered values. The residuals of a random intercept model
+differ slightly from group-mean-centered values, because the group means
+are shrunk toward the grand mean. A dichotomous variable coded 0/1 is
+treated as any other numeric variable: its residuals are continuous, so the
+result is the Pearson correlation of the within-group deviations (the
+proportion of ones in a group is subtracted from each value). For a
+point-biserial correlation of the observed values, use \code{method = "pointbiserial"} without
+\code{multilevel}.
 }
 
 \subsection{Notes}{
@@ -438,6 +465,8 @@ if (require("rstanarm", quietly = TRUE)) {
 }
 \references{
 \itemize{
+\item Bakdash, J. Z., & Marusich, L. R. (2017). Repeated measures correlation.
+Frontiers in Psychology, 8, 456.
 \item Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
 application. Cambridge University Press.
 \item Efron, B., & Tibshirani, R. J. (1993). An introduction to the bootstrap.
