@@ -58,3 +58,44 @@ test_that("spcor_to_cor", {
   spcor <- ppcor::spcor(iris[1:4])
   expect_equal(max(spcormat - as.matrix(spcor$estimate)), 0, tolerance = 0.01)
 })
+
+test_that("cor_to_pcor methods use n - 2 - k degrees of freedom", {
+  skip_if_not_or_load_if_installed("ppcor")
+
+  d <- mtcars[c("mpg", "wt", "hp", "disp")]
+  ref <- ppcor::pcor(d)
+  n <- nrow(d)
+  k <- ncol(d) - 2
+  off <- !diag(ncol(d))
+  x <- correlation(d, p_adjust = "none")
+
+  # easycorrelation
+  out <- cor_to_pcor(x)
+  idx <- cbind(match(out$Parameter1, names(d)), match(out$Parameter2, names(d)))
+  expect_equal(out$df_error, rep(n - 2 - k, nrow(out)))
+  expect_equal(out$p, unname(ref$p.value[idx]), tolerance = 1e-6)
+  expect_equal(out$t, unname(ref$statistic[idx]), tolerance = 1e-6)
+
+  # same as correlation(partial = TRUE), including the confidence interval
+  direct <- correlation(d, partial = TRUE, p_adjust = "none")
+  cols <- c("r", "CI_low", "CI_high", "t", "df_error", "p")
+  expect_equal(
+    as.data.frame(out)[cols],
+    as.data.frame(direct)[cols],
+    tolerance = 1e-6
+  )
+
+  # single pair against ppcor::pcor.test()
+  pt <- ppcor::pcor.test(d$mpg, d$wt, d[c("hp", "disp")])
+  row <- out[out$Parameter1 == "mpg" & out$Parameter2 == "wt", ]
+  expect_equal(row$p, pt$p.value, tolerance = 1e-6)
+
+  # easycormatrix
+  mat <- cor_to_pcor(summary(x, redundant = TRUE))
+  expect_equal(
+    unname(as.matrix(attributes(mat)$p[-1])[off]),
+    unname(ref$p.value[off]),
+    tolerance = 1e-6
+  )
+  expect_true(all(as.matrix(attributes(mat)$df_error[-1]) == n - 2 - k))
+})

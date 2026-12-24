@@ -32,6 +32,11 @@ the \emph{Undefined correlations} section below.}
 
 \item{...}{Other arguments to be passed to or from other functions.}
 }
+\value{
+An object of the same class as \code{x} (a matrix, an \code{easycormatrix}, or
+an \code{easycorrelation} data frame) with the variables reordered by
+hierarchical clustering. The values and attributes of \code{x} are kept.
+}
 \description{
 Sort a correlation matrix based on \code{\link[=hclust]{hclust()}}.
 }
@@ -79,8 +84,9 @@ cor_sort(summary(x, redundant = TRUE)) # As well as from the summary
 # observed together) can be sorted too
 d <- data.frame(
   a = rnorm(50),
-  b = c(rnorm(25), rep(NA, 25)),
-  c = c(rep(NA, 25), rnorm(25))
+  b = rnorm(50),
+  c = c(rnorm(25), rep(NA, 25)),
+  d = c(rep(NA, 25), rnorm(25))
 )
 rez <- correlation(d)
 cor_sort(rez)
