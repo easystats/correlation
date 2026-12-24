@@ -30,10 +30,8 @@ options(digits = 2)
 set.seed(333)
 
 
-if (!requireNamespace("see", quietly = TRUE) ||
-  !requireNamespace("datawizard", quietly = TRUE) ||
-  !requireNamespace("poorman", quietly = TRUE) ||
-  !requireNamespace("ggplot2", quietly = TRUE)) {
+pkgs <- c("datawizard", "ggplot2", "poorman", "see")
+if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   knitr::opts_chunk$set(eval = FALSE)
 } else {
   library(see)
@@ -206,6 +204,10 @@ generate_results <- function(r, n = 100, transformation = "none") {
 ### Effect of Relationship Type
 
 ```{r}
+#| fig.alt: >-
+#|   Twelve-panel line plot, one panel per transformation of the
+#|   relationship. Each panel shows smoothed correlation estimates of five
+#|   methods against the true r, with dashed reference lines at 0.5.
 data <- data.frame()
 for (r in seq(0, 0.999, length.out = 200)) {
   for (n in 100) {
