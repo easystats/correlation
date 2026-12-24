@@ -292,10 +292,7 @@ cor_test <- function(
 
   # The integer codes of an unordered factor or of text depend on the order of
   # the levels, so they cannot be correlated
-  if (
-    !tolower(method) %in%
-      c("tetra", "tetrachoric", "poly", "polychoric", "auto")
-  ) {
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
     for (v in vars) {
       if (.is_unordered_categorical(data[[v]])) {
         insight::format_error(sprintf(

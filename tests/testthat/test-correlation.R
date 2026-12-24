@@ -299,13 +299,16 @@ test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
   )
   expect_true(all(c("t", "S") %in% names(out)))
 
-  # two-level ordered factors become ranks and unordered factors are
-  # dummy-coded, as before
+  # two-level ordered factors become ranks and `correlation()` dummy-codes
+  # unordered factors, as before; `cor_test()` cannot correlate the latter
   expect_identical(
     cor_test(d, "x", "b", method = "auto")$Method,
     "Point-biserial"
   )
-  expect_identical(cor_test(d, "x", "u", method = "auto")$Method, "Pearson")
+  expect_error(
+    cor_test(d, "x", "u", method = "auto"),
+    "unordered factor"
+  )
   out <- correlation(
     d[c("x", "b", "u")],
     method = "auto",
@@ -331,9 +334,12 @@ test_that("method = 'auto' uses Spearman for ordered factors (#260)", {
   expect_identical(out$Parameter1, c("x", "x", "o1"))
   expect_false(any(grepl("Spearman", out$Method, fixed = TRUE)))
 
-  # an ordered factor with an unordered factor of three or more levels is
-  # handled as before
-  expect_identical(cor_test(d, "o1", "u", method = "auto")$Method, "Pearson")
+  # an ordered factor with an unordered factor of three or more levels is an
+  # error
+  expect_error(
+    cor_test(d, "o1", "u", method = "auto"),
+    "unordered factor"
+  )
 
   # a two-level factor or a logical with an ordered factor gives Spearman, as
   # the dummy column does in `correlation()`
