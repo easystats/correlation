@@ -2,6 +2,11 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` set the `ci_method` attribute for frequentist
+  results, naming the method of the confidence interval (`"Fisher z"`,
+  `"Fisher z (Fieller)"` or `"Fisher z (Bonett-Wright)"`). It is missing for
+  methods without a confidence interval and for `method = "auto"` (#242).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
