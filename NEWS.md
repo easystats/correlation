@@ -20,6 +20,12 @@
 
 ## Changes
 
+- `cor_test()` now stops when `x` or `y` is an unordered factor or a text
+  column with three or more values (text that holds only numbers is exempt).
+  Their integer codes, and so the coefficient, depended on the order of the
+  levels. Use `correlation(include_factors = TRUE)` to dummy-code them, or an
+  ordered factor (#419).
+
 - The help page of `display()` now lists the usage of the `easycorrelation`
   method. `cor_lower()`, `cor_smooth()`, `cor_sort()`, `cor_text()`, and
   `visualisation_recipe()` for correlation matrices now document their return

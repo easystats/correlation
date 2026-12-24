@@ -497,9 +497,9 @@ test_that("partial cluster bootstrap counts the clusters that enter the coeffici
     "only 19 distinct values"
   )
 
-  # a factor x is converted to numeric and partialled, so the count is taken
-  # after the conversion and is the same
-  d$x <- factor(round(d$x))
+  # an ordered factor x is converted to numeric and partialled, so the count is
+  # taken after the conversion and is the same
+  d$x <- factor(round(d$x), ordered = TRUE)
   expect_warning(
     cor_test(d, "x", "y", partial = TRUE, cluster = "id", iterations = 5),
     "only 19 distinct values"
