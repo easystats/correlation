@@ -158,7 +158,7 @@
 #' ordinal, and interval variables (Baak et al., 2020). Numeric variables with
 #' more than `bins` distinct values are cut into `bins` intervals of equal
 #' width. Phik is the correlation of a bivariate normal distribution, binned
-#' uniformly on [-5, 5] with the dimensions of the observed table, that
+#' uniformly on `[-5, 5]` with the dimensions of the observed table, that
 #' reproduces the Pearson chi-square statistic of the table. The chi-square
 #' value expected under independence, (rows - 1) * (columns - 1), is
 #' subtracted: Phik is 0 if the statistic is not larger than that. Phik ranges
