@@ -5,7 +5,9 @@
 #' the levels of a grouping variable (for example repeated measures of
 #' participants). The within-group correlations are those of the values
 #' centered on their group mean. The between-group correlations are those of
-#' the group means. The function wraps [psych::statsBy()].
+#' the group means, weighted by the number of rows of each group. For
+#' `method = "spearman"` and `"kendall"`, each row gets the mean of its group
+#' before ranking. The coefficients come from [psych::statsBy()].
 #'
 #' @param data A data frame.
 #' @param group Name of the grouping variable in `data`.
@@ -19,9 +21,13 @@
 #'   `between`. Each element is a list of the square matrices `r` (correlation
 #'   coefficients), `p` (p-values), `CI_low` and `CI_high` (confidence
 #'   limits). The attributes `n_groups` and `n_obs` give the number of groups and
-#'   the number of observations. The p-values and confidence intervals are
-#'   those of [psych::statsBy()]. They are not adjusted for multiple tests.
-#'   With few groups, the between-group intervals can be `NaN`.
+#'   the number of observations. The p-values come from t-tests and the
+#'   intervals from Fisher's z transformation with standard error
+#'   `1 / sqrt(df - 1)`. Within groups, `df` is `N - G - 1`, with `N` complete
+#'   rows of the pair and `G` groups with data. Between groups, `df` is `G - 2`.
+#'   Values that cannot be computed are `NA`, for example between-group
+#'   p-values with fewer than 3 groups and between-group intervals with fewer
+#'   than 4 groups. The p-values are not adjusted for multiple tests.
 #'
 #' @details Both sets of correlations are descriptive of one grouping variable.
 #' For the correlation of two variables adjusted for a random factor, use the
@@ -52,20 +58,36 @@ cor_between_within <- function(
 
   dat <- as.data.frame(data[c(select, group)])
   dat <- dat[!is.na(dat[[group]]), , drop = FALSE]
+  # an unused factor level would be an empty group
+  if (is.factor(dat[[group]])) {
+    dat[[group]] <- droplevels(dat[[group]])
+  }
 
-  stats <- psych::statsBy(
-    dat,
-    group = group,
-    cors = TRUE,
-    method = method,
-    alpha = 1 - ci
+  # `cors = FALSE`: the correlations of the single groups are not needed, and
+  # they fail for a group without values in one variable
+  stats <- psych::statsBy(dat, group = group, cors = FALSE, method = method)
+
+  observed <- 1 * !is.na(dat[select])
+  # within: N - G - 1, where G counts the groups with a complete row of the pair
+  groups_within <- Reduce(
+    `+`,
+    lapply(split.data.frame(observed, dat[[group]], drop = TRUE), function(i) {
+      crossprod(i) > 0
+    })
   )
+  # between: G - 2, where G counts the groups with a mean of both variables
+  groups_between <- crossprod(1 * (rowsum(observed, dat[[group]]) > 0))
 
   out <- list(
-    within = .stats_by_part(stats, "wg", select),
-    between = .stats_by_part(stats, "bg", select)
+    within = .between_within_part(
+      stats$rwg,
+      crossprod(observed) - groups_within - 1,
+      ci,
+      select
+    ),
+    between = .between_within_part(stats$rbg, groups_between - 2, ci, select)
   )
-  attr(out, "n_groups") <- as.integer(stats$nG[[1L]])
+  attr(out, "n_groups") <- length(unique(dat[[group]]))
   attr(out, "n_obs") <- nrow(dat)
   attr(out, "method") <- method
   attr(out, "ci") <- ci
@@ -107,31 +129,28 @@ cor_between_within <- function(
 }
 
 
-# Convert one part (within "wg" or between "bg") of a `psych::statsBy()` object
-# to matrices
+# Matrices of one part (within or between) from its correlations and the df of
+# their t-tests. The standard error of Fisher's z is 1 / sqrt(df - 1).
 #' @keywords internal
-.stats_by_part <- function(stats, part, vars) {
-  r <- stats[[paste0("r", part)]]
-  p <- stats[[paste0("p", part)]]
-  ci <- stats[[paste0("ci.", part)]][["r.ci"]]
-
+.between_within_part <- function(r, df, ci, vars) {
   r <- .name_matrix(r, vars)
-  p <- .name_matrix(p, vars)
-  diag(p) <- 0
+  df[df < 1] <- NA
+  p <- 2 * stats::pt(-abs(r * sqrt(df / (1 - r^2))), df)
 
-  # the rows of the interval table follow the upper triangle, row by row
-  idx <- utils::combn(length(vars), 2L)
-  limits <- list(CI_low = "lower", CI_high = "upper")
-  ci_mat <- lapply(limits, function(col) {
-    m <- matrix(NA_real_, length(vars), length(vars), dimnames = dimnames(r))
-    diag(m) <- 1
-    values <- as.numeric(ci[[col]])
-    m[t(idx)] <- values
-    m[t(idx[2:1, , drop = FALSE])] <- values
-    m
-  })
+  df_z <- df - 1
+  df_z[which(df_z <= 0)] <- NA
+  margin <- stats::qnorm((1 + ci) / 2) / sqrt(df_z)
+  out <- list(
+    r = r,
+    p = p,
+    CI_low = tanh(atanh(r) - margin),
+    CI_high = tanh(atanh(r) + margin)
+  )
 
-  c(list(r = r, p = p), ci_mat)
+  diag(out$p) <- 0
+  diag(out$CI_low) <- 1
+  diag(out$CI_high) <- 1
+  out
 }
 
 #' @keywords internal

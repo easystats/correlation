@@ -24,9 +24,13 @@ A list of class \code{cor_between_within} with the elements \code{within} and
 \code{between}. Each element is a list of the square matrices \code{r} (correlation
 coefficients), \code{p} (p-values), \code{CI_low} and \code{CI_high} (confidence
 limits). The attributes \code{n_groups} and \code{n_obs} give the number of groups and
-the number of observations. The p-values and confidence intervals are
-those of \code{\link[psych:statsBy]{psych::statsBy()}}. They are not adjusted for multiple tests.
-With few groups, the between-group intervals can be \code{NaN}.
+the number of observations. The p-values come from t-tests and the
+intervals from Fisher's z transformation with standard error
+\code{1 / sqrt(df - 1)}. Within groups, \code{df} is \code{N - G - 1}, with \code{N} complete
+rows of the pair and \code{G} groups with data. Between groups, \code{df} is \code{G - 2}.
+Values that cannot be computed are \code{NA}, for example between-group
+p-values with fewer than 3 groups and between-group intervals with fewer
+than 4 groups. The p-values are not adjusted for multiple tests.
 }
 \description{
 Decomposes the correlations of numeric variables into a within-group part
@@ -34,7 +38,9 @@ and a between-group part, for data in which the observations are nested in
 the levels of a grouping variable (for example repeated measures of
 participants). The within-group correlations are those of the values
 centered on their group mean. The between-group correlations are those of
-the group means. The function wraps \code{\link[psych:statsBy]{psych::statsBy()}}.
+the group means, weighted by the number of rows of each group. For
+\code{method = "spearman"} and \code{"kendall"}, each row gets the mean of its group
+before ranking. The coefficients come from \code{\link[psych:statsBy]{psych::statsBy()}}.
 }
 \details{
 Both sets of correlations are descriptive of one grouping variable.
