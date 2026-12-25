@@ -141,6 +141,23 @@
 #' constant (capped at -1 and 1), and its t and p-value are those of the
 #' point-biserial (Schmidt & Hunter, 2015, ch. 3).
 #'
+#' - **Chatterjee's xi**: `method = "xi"` (or `"chatterjee"`) measures to what
+#' extent `y` is a function of `x`, including nonlinear and non-monotonic
+#' functions (Chatterjee, 2021). It is 0 for independent variables and tends to
+#' 1 if `y` is a measurable function of `x`, with a maximum below 1 in small
+#' samples. It is not symmetric: `cor_test(x = "a", y = "b")` is xi of `b` as
+#' a function of `a`. In `correlation()`, each row is xi of the second
+#' parameter as a function of the first, and each pair is reported in one
+#' direction. With `redundant = TRUE`, both directions are computed, and the
+#' p-values are adjusted over all of them. Matrices (`as.matrix()`,
+#' `summary(redundant = TRUE)`) need such a redundant result. Their cells are
+#' xi of the column variable as a function of the row variable. The
+#' coefficient can be slightly negative. The p-value is the one-sided
+#' asymptotic test of independence of the XICOR package, and the CI is `NA`,
+#' because the standard deviation of the XICOR package holds under
+#' independence and the bootstrap is not consistent for xi (Lin & Han, 2024).
+#' It needs the XICOR package.
+#'
 #' - **Gamma correlation**: The Goodman-Kruskal gamma statistic is
 #' similar to Kendall's Tau coefficient. It is relatively robust to outliers and
 #' deals well with data that have many ties.
@@ -357,6 +374,12 @@
 #'
 #' - Bakdash, J. Z., & Marusich, L. R. (2017). Repeated measures correlation.
 #'   Frontiers in Psychology, 8, 456.
+#'
+#' - Chatterjee, S. (2021). A new coefficient of correlation. Journal of the
+#'   American Statistical Association, 116(536), 2009-2022.
+#'
+#' - Lin, Z., & Han, F. (2024). On the failure of the bootstrap for
+#'   Chatterjee's rank correlation. Biometrika, 111(3), 1063-1070.
 #'
 #' - Davison, A. C., & Hinkley, D. V. (1997). Bootstrap methods and their
 #'   application. Cambridge University Press.
@@ -865,15 +888,22 @@ correlation <- function(
     isFALSE(partial) &&
     !isTRUE(partial_bayesian) &&
     !isTRUE(bayesian)
+  # an asymmetric coefficient cannot be mirrored: compute both directions
+  both_directions <- redundant && tolower(method) %in% c("xi", "chatterjee")
   combinations <- .get_combinations(
     data,
     data2 = NULL,
-    redundant = FALSE,
+    redundant = both_directions,
     include_factors = include_factors,
     multilevel = keep_factors,
     method = method,
     keep_ordinal = keep_ordinal
   )
+  combinations <- combinations[
+    combinations$Parameter1 != combinations$Parameter2,
+    ,
+    drop = FALSE
+  ]
   if (nrow(combinations) == 0L) {
     .error_too_few_variables(
       data,
@@ -896,6 +926,10 @@ correlation <- function(
     ))
     across <- !combinations$Parameter1 %in% vars2 &
       combinations$Parameter2 %in% vars2
+    if (both_directions) {
+      across <- across |
+        (combinations$Parameter1 %in% vars2 & !combinations$Parameter2 %in% vars2)
+    }
     if (!convert_back_to_r && any(across)) {
       combinations <- combinations[across, ]
     }
@@ -968,8 +1002,9 @@ correlation <- function(
 
   # Remove superfluous correlations when two variable sets provided
   if (!is.null(data2)) {
-    params <- params[!params$Parameter1 %in% vars2, ]
-    params <- params[params$Parameter2 %in% vars2, ]
+    first <- params$Parameter1 %in% vars2
+    second <- params$Parameter2 %in% vars2
+    params <- params[(!first & second) | (both_directions & first & !second), ]
   }
 
   # P-values adjustments

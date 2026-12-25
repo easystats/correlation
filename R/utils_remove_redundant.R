@@ -26,15 +26,24 @@
   # save in case of failure
   original_params <- params
 
-  # inverse parameters
-  inversed <- params
-  inversed[, c("Parameter1", "Parameter2")] <- params[, c(
-    "Parameter2",
-    "Parameter1"
-  )]
+  if (any(grepl("Chatterjee xi", params$Method, fixed = TRUE))) {
+    # Chatterjee's xi is not symmetric: a mirrored value would be wrong, so both
+    # directions must have been computed
+    .check_both_directions(params)
+    if (any(params$Parameter1 == params$Parameter2)) {
+      return(params)
+    }
+  } else {
+    # inverse parameters
+    inversed <- params
+    inversed[, c("Parameter1", "Parameter2")] <- params[, c(
+      "Parameter2",
+      "Parameter1"
+    )]
+    params <- rbind(params, inversed)
+  }
 
-  # bind and get diagonal data
-  params <- rbind(params, inversed)
+  # get diagonal data
   diagonal <- .create_diagonal(params)
 
   # skip diagonal if no matching data was found...
@@ -73,4 +82,15 @@
   }
 
   paste0(rows, "_", cols)
+}
+
+#' @keywords internal
+.check_both_directions <- function(params) {
+  keys <- paste(params$Group, params$Parameter1, params$Parameter2, sep = "\r")
+  inversed <- paste(params$Group, params$Parameter2, params$Parameter1, sep = "\r")
+  if (!all(inversed %in% keys)) {
+    insight::format_error(
+      "Chatterjee's xi is not symmetric, so one direction per pair cannot be mirrored into a full matrix or into redundant rows. Compute both directions first with `correlation(..., redundant = TRUE)`."
+    )
+  }
 }
