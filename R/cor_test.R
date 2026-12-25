@@ -34,14 +34,18 @@
 #'   obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 #'   pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 #'   frequentist partialization).
-#' @param include_factors If `TRUE`, the factors are kept and eventually
-#'   converted to numeric or used as random effects (depending of `multilevel`).
-#'   Ordered factors are converted to the ranks of their levels. If `FALSE`,
-#'   factors are removed upfront.
+#' @param include_factors Accepted for compatibility with [correlation()].
+#'   The `method` argument determines how `cor_test()` handles factors
+#'   supplied as `x` or `y`.
 #' @param partial Set to `TRUE` to compute partial correlations, or `FALSE`
 #'   (default). Use [cor_to_spcor()] with a covariance matrix to obtain
 #'   semi-partial correlation estimates.
-#' @inheritParams datawizard::adjust
+#' @param multilevel If `TRUE`, `partial` is set to `TRUE` and `x` and `y` are
+#'   each adjusted for the other columns of `data` in a mixed model, with
+#'   factors as random intercepts and numeric columns as fixed effects. If
+#'   `FALSE` (default), `partial` controls adjustment for covariates. With
+#'   `multilevel = FALSE` and `partial = TRUE`, factor covariates enter the
+#'   adjustment as fixed effects.
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
 #'   These correspond to scale values of `1/sqrt(27)`, `1/3`, `1/sqrt(3)` and
@@ -292,6 +296,19 @@ cor_test <- function(
       # rows with a missing cluster value cannot be resampled: drop them
       # here so the estimate, `n_Obs`, and the interval use the same rows
       data <- data[!is.na(data[[cluster]]), , drop = FALSE]
+    }
+  }
+
+  # The integer codes of an unordered factor or of text depend on the order of
+  # the levels, so they cannot be correlated
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
+    for (v in vars) {
+      if (.is_unordered_categorical(data[[v]])) {
+        insight::format_error(sprintf(
+          "`%s` is an unordered factor or text column with three or more values, and its integer codes depend on the order of its levels. Use `correlation(include_factors = TRUE)` to dummy-code it, or convert it to an ordered factor if its levels have an order.",
+          v
+        ))
+      }
     }
   }
 
@@ -761,6 +778,23 @@ cor_test <- function(
     multilevel = multilevel,
     bayesian = bayesian
   )))[[var]]
+}
+
+# Unordered factor or text column with at least three distinct values (text
+# that holds only numbers is converted by value, not by level order)
+#' @keywords internal
+.is_unordered_categorical <- function(x) {
+  if (is.factor(x) && !is.ordered(x)) {
+    return(length(unique(x[!is.na(x)])) >= 3L)
+  }
+  if (is.character(x)) {
+    values <- unique(x[!is.na(x)])
+    return(
+      length(values) >= 3L &&
+        anyNA(suppressWarnings(as.numeric(values)))
+    )
+  }
+  FALSE
 }
 
 #' @keywords internal
