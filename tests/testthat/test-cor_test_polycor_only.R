@@ -31,3 +31,26 @@ test_that("polychoric and tetrachoric estimates do not use psych", {
     tolerance = 1e-3
   )
 })
+
+test_that("unused factor levels do not enter the table", {
+  skip_if_not_installed("polycor")
+  set.seed(1)
+  z <- rnorm(100)
+  a <- z + rnorm(100) > 0.3
+  b <- z + rnorm(100) > 0
+  d <- data.frame(a = factor(a, levels = c("FALSE", "TRUE", "maybe")), b = as.numeric(b))
+  d0 <- data.frame(a = factor(a), b = as.numeric(b))
+
+  out <- cor_test(d, "a", "b", method = "tetrachoric")
+  expect_equal(out$rho, polycor::polychor(table(a, b)), tolerance = 1e-6)
+  ref <- cor_test(d0, "a", "b", method = "tetrachoric")
+  expect_equal(c(out$CI_low, out$CI_high, out$p), c(ref$CI_low, ref$CI_high, ref$p))
+
+  # unused level between two used ones
+  x <- cut(z + rnorm(100), c(-Inf, 0, 1, Inf), labels = c("lo", "mid", "hi"))
+  y <- cut(z + rnorm(100), c(-Inf, 0, 1, Inf), labels = c("lo", "mid", "hi"))
+  d <- data.frame(x = factor(x, levels = c("lo", "none", "mid", "hi")), y = y)
+  out <- cor_test(d, "x", "y", method = "polychoric")
+  expect_equal(out$rho, polycor::polychor(table(x, y)), tolerance = 1e-6)
+  expect_equal(out$p, stats::cor.test(as.numeric(x), as.numeric(y))$p.value)
+})

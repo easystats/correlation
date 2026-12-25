@@ -11,6 +11,9 @@
 
   var_x <- .complete_variable_x(data, x, y)
   var_y <- .complete_variable_y(data, x, y)
+  # an unused factor level would add an empty row or column to the table
+  if (is.factor(var_x)) var_x <- droplevels(var_x)
+  if (is.factor(var_y)) var_y <- droplevels(var_y)
 
   # valid matrix check
   if (length(unique(var_x)) > 2 && length(unique(var_y)) > 2) {
