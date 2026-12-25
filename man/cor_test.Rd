@@ -18,6 +18,7 @@ cor_test(
   partial = FALSE,
   partial_bayesian = FALSE,
   multilevel = FALSE,
+  random_factors = FALSE,
   ranktransform = FALSE,
   winsorize = FALSE,
   bootstrap = FALSE,
@@ -83,12 +84,16 @@ obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
-\item{multilevel}{If \code{TRUE}, \code{partial} is set to \code{TRUE} and \code{x} and \code{y} are
-each adjusted for the other columns of \code{data} in a mixed model, with
-factors as random intercepts and numeric columns as fixed effects. If
+\item{multilevel}{Deprecated. Use \code{random_factors} instead.}
+
+\item{random_factors}{If \code{TRUE}, \code{partial} is set to \code{TRUE} and \code{x} and \code{y}
+are each adjusted for the other columns of \code{data} in a mixed model, with
+factors as random intercepts and numeric columns as fixed effects
+(multilevel correlation). See the section on multilevel correlations. If
 \code{FALSE} (default), \code{partial} controls adjustment for covariates. With
-\code{multilevel = FALSE} and \code{partial = TRUE}, factor covariates enter the
-adjustment as fixed effects.}
+\code{random_factors = FALSE} and \code{partial = TRUE}, factor covariates enter the
+adjustment as fixed effects. Use \code{\link[=cor_between_within]{cor_between_within()}} to get the
+correlations within and between the levels of a grouping factor.}
 
 \item{ranktransform}{If \code{TRUE}, will rank-transform the variables prior to
 estimating the correlation, which is one way of making the analysis more
@@ -275,13 +280,16 @@ the variable to be adjusted for is a factor and is included as a random
 effect in a mixed model (note that the remaining continuous variables of the
 dataset will still be included as fixed effects, similarly to regular partial
 correlations). The model is a random intercept model, i.e. the multilevel
-correlation is adjusted for \code{(1 | groupfactor)}.That said, there is an
+correlation is adjusted for \code{(1 | groupfactor)}. The argument \code{multilevel} is
+the deprecated name of \code{random_factors}. To get the correlations within and
+between the levels of a grouping factor, use \code{\link[=cor_between_within]{cor_between_within()}}. That
+said, there is an
 important difference between using \code{cor_test()} and \code{correlation()}: If you
-set \code{multilevel=TRUE} in \code{correlation()} but \code{partial} is set to \code{FALSE} (as
+set \code{random_factors=TRUE} in \code{correlation()} but \code{partial} is set to \code{FALSE} (as
 per default), then a back-transformation from partial to non-partial
 correlation will be attempted (through \code{\link[=pcor_to_cor]{pcor_to_cor()}}).
 However, this is not possible when using \code{cor_test()} so that if you set
-\code{multilevel=TRUE} in it, the resulting correlations are partial one. Note
+\code{random_factors=TRUE} in it, the resulting correlations are partial one. Note
 that for Bayesian multilevel correlations, if \code{partial = FALSE}, the back
 transformation will also recompute \emph{p}-values based on the new \emph{r} scores,
 and will drop the Bayes factors (as they are not relevant anymore). To keep
@@ -300,7 +308,7 @@ treated as any other numeric variable: its residuals are continuous, so the
 result is the Pearson correlation of the within-group deviations (the
 proportion of ones in a group is subtracted from each value). For a
 point-biserial correlation of the observed values, use \code{method = "pointbiserial"} without
-\code{multilevel}.
+\code{random_factors}.
 }
 
 \subsection{Notes}{
@@ -442,7 +450,7 @@ if (require("psych", quietly = TRUE) &&
 # Partial
 cor_test(iris, "Sepal.Length", "Sepal.Width", partial = TRUE)
 if (require("lme4", quietly = TRUE)) {
-  cor_test(iris, "Sepal.Length", "Sepal.Width", multilevel = TRUE)
+  cor_test(iris, "Sepal.Length", "Sepal.Width", random_factors = TRUE)
 }
 if (require("rstanarm", quietly = TRUE)) {
   cor_test(iris, "Sepal.Length", "Sepal.Width", partial_bayesian = TRUE)

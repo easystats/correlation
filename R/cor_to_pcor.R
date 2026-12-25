@@ -210,7 +210,7 @@ pcor_to_cor.easycorrelation <- function(
   if (is.na(coefficient_name)) {
     insight::format_error(
       paste0(
-        "`multilevel = TRUE` with `partial = FALSE` is not available for `method = \"",
+        "`random_factors = TRUE` with `partial = FALSE` is not available for `method = \"",
         method,
         "\"`."
       )
