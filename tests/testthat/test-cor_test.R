@@ -471,6 +471,45 @@ test_that("cor_test 2 valid observations", {
   expect_true(is.na(out$r))
 })
 
+test_that("cor_test phik", {
+  skip_if_not_installed("pbivnorm")
+
+  set.seed(1)
+  n <- 5000
+  d <- data.frame(x = rnorm(n))
+  d$y <- 0.6 * d$x + 0.8 * rnorm(n)
+  d$w <- rnorm(n)
+  d$s <- d$x^2
+
+  # about the Pearson correlation for bivariate normal data
+  out <- cor_test(d, "x", "y", method = "phik")
+  expect_lt(abs(out$r - 0.6), 0.07)
+  expect_lt(out$p, 0.001)
+  expect_identical(out$Method, "Phik")
+
+  # detects a non-linear association that Pearson does not detect
+  expect_gt(cor_test(d, "x", "s", method = "phik")$r, 0.9)
+  expect_lt(abs(cor_test(d, "x", "s")$r), 0.1)
+
+  # independence and a categorical variable
+  expect_lt(cor_test(d, "x", "w", method = "phik")$r, 0.2)
+  out <- cor_test(iris, "Species", "Sepal.Length", method = "phik")
+  expect_gt(out$r, 0.7)
+  expect_lte(out$r, 1)
+
+  # symmetric
+  expect_equal(
+    cor_test(d, "y", "x", method = "phik")$r,
+    cor_test(d, "x", "y", method = "phik")$r,
+    tolerance = 1e-8
+  )
+
+  expect_error(
+    cor_test(d, "x", "y", method = "phik", bayesian = TRUE),
+    "not supported"
+  )
+})
+
 test_that("cor_test() errors for unordered factors and text with 3+ values (#419)", {
   d <- mtcars
   d$cyl_f <- factor(d$cyl)
@@ -489,4 +528,26 @@ test_that("cor_test() errors for unordered factors and text with 3+ values (#419
   # polychoric correlations assume ordered levels
   skip_if_not_installed("psych")
   expect_no_error(cor_test(d, "cyl_f", "gear", method = "polychoric"))
+})
+
+test_that("cor_test phik matches the Python package phik", {
+  skip_if_not_installed("pbivnorm")
+
+  # phik 0.12.5 (Python), 10 bins
+  phik <- function(d, x, y) cor_test(d, x, y, method = "phik")$r
+  expect_equal(phik(iris, "Species", "Sepal.Length"), 0.75343, tolerance = 1e-4)
+  expect_equal(phik(iris, "Sepal.Length", "Petal.Length"), 0.79342, tolerance = 1e-4)
+  expect_equal(phik(iris, "Sepal.Width", "Species"), 0.60790, tolerance = 1e-4)
+  expect_equal(phik(mtcars, "cyl", "gear"), 0.81464, tolerance = 1e-4)
+  expect_identical(phik(mtcars, "am", "vs"), 0)
+  expect_equal(phik(mtcars, "mpg", "wt"), 0.78584, tolerance = 1e-4)
+})
+
+test_that("cor_test phik has no bootstrap p-value", {
+  skip_if_not_installed("pbivnorm")
+
+  set.seed(4)
+  d <- data.frame(g = gl(4, 25), y = stats::rnorm(100))
+  out <- cor_test(d, "g", "y", method = "phik", bootstrap = TRUE, iterations = 50)
+  expect_true(is.na(out$p))
 })

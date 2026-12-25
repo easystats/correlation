@@ -154,6 +154,20 @@
 #' correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 #' the ranks.
 #'
+#' - **Phik correlation**: Coefficient of association between categorical,
+#' ordinal, and interval variables (Baak et al., 2020). Numeric variables with
+#' more than `bins` distinct values are cut into `bins` intervals of equal
+#' width. Phik is the correlation of a bivariate normal distribution, binned
+#' uniformly on `[-5, 5]` with the dimensions of the observed table, that
+#' reproduces the Pearson chi-square statistic of the table. The chi-square
+#' value expected under independence, (rows - 1) * (columns - 1), is
+#' subtracted: Phik is 0 if the statistic is not larger than that. Phik ranges
+#' from 0 to 1 and captures non-linear associations. For bivariate normal data,
+#' it is an approximation of the absolute Pearson correlation. The p-value is
+#' the one of the chi-square test of independence on the table. With
+#' `bootstrap = TRUE`, the p-value is `NA`, because Phik is never negative. No
+#' analytic confidence interval is computed.
+#'
 #' - **Polychoric correlation**: Correlation between two theorized
 #' normally distributed continuous latent variables, from two observed ordinal
 #' variables.
@@ -264,7 +278,8 @@
 #' Distance correlation and Hoeffding's D are degenerate under independence,
 #' so the bootstrap cannot test whether they are 0: their `p` is `NA` under
 #' bootstrap (use the analytic test instead), and their interval and standard
-#' error are reliable only when an association is present.
+#' error are reliable only when an association is present. Phik is never negative,
+#' so its bootstrap `p` is `NA` too.
 #'
 #' Replicates on which the coefficient cannot be computed (for instance, a
 #' resample in which a variable is constant or loses a category) are dropped
@@ -366,6 +381,11 @@
 #'
 #' - Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data. Journal
 #'   of the Royal Statistical Society: Series B, 69(3), 369-390.
+#'
+#' - Baak, M., Koopman, R., Snoek, H., & Klous, S. (2020). A new correlation
+#'   coefficient between categorical, ordinal and interval variables with
+#'   Pearson characteristics. Computational Statistics & Data Analysis, 152,
+#'   107043.
 #'
 #' - Boudt, K., Cornelissen, J., & Croux, C. (2012). The Gaussian rank
 #'   correlation estimator: robustness properties. Statistics and Computing,
