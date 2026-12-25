@@ -444,6 +444,8 @@ cor_test <- function(
         x,
         y,
         n = n_obs,
+        winsorize = winsorize,
+        ranktransform = ranktransform,
         cluster = cluster
       )
     }
@@ -671,12 +673,24 @@ cor_test <- function(
 # Test of a semi-partial correlation: t and p of the partial correlation of the
 # same pair on n - 2 - k df (the null hypotheses are equivalent). There is no
 # CI for a semi-partial correlation.
-.semi_partial_test <- function(out, data_before_chain, data, x, y, n, cluster) {
+.semi_partial_test <- function(
+  out,
+  data_before_chain,
+  data,
+  x,
+  y,
+  n,
+  winsorize = FALSE,
+  ranktransform = FALSE,
+  cluster = NULL
+) {
   partial_data <- .cor_test_chain(
     data_before_chain,
     x,
     y,
     partial = TRUE,
+    winsorize = winsorize,
+    ranktransform = ranktransform,
     cluster = cluster,
     verbose = FALSE
   )
@@ -686,17 +700,14 @@ cor_test <- function(
     use = "complete.obs"
   ))
   k <- .partial_n_covariates(data_before_chain, data, x, y, cluster)
-  df_resid <- n - 2 - k
+  # the test of the partial correlation; `out` still has the interval of
+  # stats::cor.test(), which tells .partial_t_test() the `alternative`
+  test <- out
+  test$r <- r_partial
+  test <- .partial_t_test(test, n = n, k = k)
+  out[c("t", "df_error", "p")] <- test[c("t", "df_error", "p")]
   out$CI_low <- NA_real_
   out$CI_high <- NA_real_
-  out$df_error <- df_resid
-  if (df_resid < 1 || is.na(r_partial)) {
-    out$t <- NA_real_
-    out$p <- NA_real_
-    return(out)
-  }
-  out$t <- r_partial * sqrt(df_resid / (1 - r_partial^2))
-  out$p <- 2 * stats::pt(-abs(out$t), df_resid)
   out
 }
 
