@@ -1,5 +1,15 @@
+test_that("correlation points semi-partial requests to cor_to_spcor", {
+  data <- iris[1:4]
+  expect_error(correlation(data, partial = "semi"), "cor_to_spcor")
+})
+
+test_that("cor_test points semi-partial requests to cor_to_spcor", {
+  data <- iris[1:4]
+  expect_error(cor_test(data, "Sepal.Length", "Sepal.Width", partial = "semi"), "cor_to_spcor")
+})
+
 test_that("cor_test frequentist", {
-  expect_error(cor_test(iris, Petal.Length, Petal.Width))
+  expect_error(cor_test(iris, Petal.Length, Petal.Width), regexp = "object")
 
   out <- cor_test(iris, "Petal.Length", "Petal.Width")
   expect_equal(out$r, 0.962, tolerance = 0.01)
@@ -160,57 +170,57 @@ test_that("cor_test bayesian", {
     "mpg",
     method = "biserial",
     bayesian = TRUE
-  ))
+  ), regexp = "Biserial Bayesian")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "polychoric",
     bayesian = TRUE
-  ))
+  ), regexp = "Polychoric Bayesian")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "tetrachoric",
     bayesian = TRUE
-  ))
+  ), regexp = "Tetrachoric Bayesian")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "biweight",
     bayesian = TRUE
-  ))
+  ), regexp = "Biweight Bayesian")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "distance",
     bayesian = TRUE
-  ))
+  ), regexp = "Bayesian distance")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "percentage",
     bayesian = TRUE
-  ))
+  ), regexp = "Bayesian Percentage")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "blomqvist",
     bayesian = TRUE
-  ))
+  ), regexp = "Bayesian Blomqvist")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "hoeffding",
     bayesian = TRUE
-  ))
-  expect_error(cor_test(mtcars, "wt", "mpg", method = "gamma", bayesian = TRUE))
+  ), regexp = "Bayesian Hoeffding")
+  expect_error(cor_test(mtcars, "wt", "mpg", method = "gamma", bayesian = TRUE), regexp = "Bayesian gamma")
 })
 
 test_that("cor_test tetrachoric", {
@@ -238,12 +248,15 @@ test_that("cor_test tetrachoric", {
     method = "polychoric"
   )
 
-  # Curently CRAN checks show two possible results for this:
-  if (isTRUE(all.equal(out$rho, 0.7507764, tolerance = 0.1))) {
-    expect_equal(out$rho, 0.7507764, tolerance = 0.1)
-  } else {
-    expect_equal(out$rho, 0.528, tolerance = 0.01)
-  }
+  # 3 x 5 table with empty cells; no empty-cell correction (#404)
+  expect_equal(
+    out$rho,
+    polycor::polychor(
+      data$Petal.Width_ordinal,
+      data$Sepal.Length_ordinal
+    ),
+    tolerance = 1e-4
+  )
 
   out <- cor_test(
     data,
@@ -347,6 +360,46 @@ test_that("cor_test shepherd", {
     bayesian = TRUE
   )
   expect_equal(out2$rho, 0.9429992, tolerance = 0.01)
+  expect_identical(out2$n_Outliers, out$n_Outliers)
+})
+
+
+test_that("Shepherd's Pi reports the number of outliers for each pair", {
+  data <- expand.grid(x = -2:2, y = -2:2, z = -2:2)
+  data <- rbind(data, data.frame(x = 25, y = 0, z = 0))
+  data$x[c(2, 77)] <- NA
+  inliers <- data[-nrow(data), ]
+
+  set.seed(183)
+  out <- cor_test(data, "x", "y", method = "shepherd")
+  expect_identical(out$n_Outliers, 1L)
+  expect_identical(out$n_Obs, 124L)
+  expect_equal(
+    out$rho,
+    stats::cor(inliers$x, inliers$y, use = "complete.obs", method = "spearman"),
+    tolerance = 1e-12
+  )
+
+  set.seed(183)
+  pairs <- correlation(data, method = "shepherd", redundant = TRUE)
+  expect_identical(
+    pairs$n_Outliers,
+    c(NA_integer_, 1L, 1L, 1L, NA_integer_, 0L, 1L, 0L, NA_integer_)
+  )
+})
+
+
+test_that("multilevel Shepherd's Pi preserves the outlier count", {
+  skip_if_not_or_load_if_installed("lme4")
+  data <- iris[c("Sepal.Length", "Petal.Length", "Species")]
+
+  set.seed(183)
+  partial <- correlation(data, method = "shepherd", multilevel = TRUE, partial = TRUE)
+  set.seed(183)
+  out <- correlation(data, method = "shepherd", multilevel = TRUE)
+
+  expect_true(any(out$n_Outliers > 0L))
+  expect_identical(out$n_Outliers, partial$n_Outliers)
 })
 
 
@@ -416,4 +469,24 @@ test_that("cor_test 2 valid observations", {
     v3 = c(1, 2, NA, NA)
   )))
   expect_true(is.na(out$r))
+})
+
+test_that("cor_test() errors for unordered factors and text with 3+ values (#419)", {
+  d <- mtcars
+  d$cyl_f <- factor(d$cyl)
+  d$cyl_chr <- c("four", "six", "eight")[match(d$cyl, c(4, 6, 8))]
+  expect_error(cor_test(d, "mpg", "cyl_f"), "unordered factor")
+  expect_error(cor_test(d, "cyl_chr", "mpg"), "unordered factor")
+  expect_error(cor_test(d, "mpg", "cyl_f", method = "auto"), "unordered factor")
+
+  # ordered factors, two-level factors, and numeric text are not affected
+  d$cyl_o <- factor(d$cyl, ordered = TRUE)
+  expect_no_error(cor_test(d, "mpg", "cyl_o"))
+  d$am_f <- factor(d$am)
+  expect_no_error(cor_test(d, "mpg", "am_f"))
+  d$cyl_num <- as.character(d$cyl)
+  expect_no_error(cor_test(d, "mpg", "cyl_num"))
+  # polychoric correlations assume ordered levels
+  skip_if_not_installed("psych")
+  expect_no_error(cor_test(d, "cyl_f", "gear", method = "polychoric"))
 })
