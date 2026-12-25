@@ -36,13 +36,33 @@ test_that("cor_diff compares Bayesian correlations", {
   )
 })
 
-test_that("cor_diff rejects frequentist methods other than Pearson", {
+test_that("cor_diff uses the prior of the Bayesian correlations", {
+  skip_if_not_installed("BayesFactor")
+  skip_if_not_installed("bayestestR")
+
+  a <- iris[1:8, ]
+  b <- iris[101:108, ]
+  width <- vapply(c(0.05, 1), function(prior) {
+    r1 <- cor_test(a, "Sepal.Length", "Sepal.Width", bayesian = TRUE, bayesian_prior = prior)
+    r2 <- cor_test(b, "Sepal.Length", "Sepal.Width", bayesian = TRUE, bayesian_prior = prior)
+    set.seed(1)
+    out <- cor_diff(r1, r2)
+    out$CI_high - out$CI_low
+  }, 1)
+  # the narrow prior shrinks both correlations to 0
+  expect_lt(width[1], 0.7 * width[2])
+})
+
+test_that("cor_diff rejects methods other than Pearson", {
+  skip_if_not_installed("BayesFactor")
   a <- iris[iris$Species == "setosa", ]
   b <- iris[iris$Species == "virginica", ]
-  for (m in c("spearman", "kendall", "shepherd")) {
-    r1 <- suppressWarnings(cor_test(a, "Sepal.Length", "Sepal.Width", method = m))
-    r2 <- suppressWarnings(cor_test(b, "Sepal.Length", "Sepal.Width", method = m))
-    expect_error(cor_diff(r1, r2), "pearson")
+  for (bayesian in c(FALSE, TRUE)) {
+    for (m in c("spearman", "kendall", "shepherd", "gaussian")) {
+      r1 <- suppressWarnings(cor_test(a, "Sepal.Length", "Sepal.Width", method = m, bayesian = bayesian))
+      r2 <- suppressWarnings(cor_test(b, "Sepal.Length", "Sepal.Width", method = m, bayesian = bayesian))
+      expect_error(cor_diff(r1, r2), "pearson")
+    }
   }
 })
 
@@ -58,4 +78,11 @@ test_that("cor_diff reduces the sample size of partial correlations", {
   z <- (atanh(r1$r) - atanh(r2$r)) / sqrt(2 / (50 - 1 - 3))
   expect_equal(out$z, z)
   expect_equal(out$p, 2 * stats::pnorm(-abs(z)))
+
+  skip_if_not_installed("BayesFactor")
+  skip_if_not_installed("bayestestR")
+  r1 <- cor_test(a, "Sepal.Length", "Sepal.Width", partial = TRUE, bayesian = TRUE)
+  r2 <- cor_test(b, "Sepal.Length", "Sepal.Width", partial = TRUE, bayesian = TRUE)
+  set.seed(1)
+  expect_equal(cor_diff(r1, r2)$Difference, r1$rho - r2$rho, tolerance = 0.1)
 })

@@ -5,7 +5,8 @@
 - New function `cor_diff()` compares two correlations of `cor_test()` from
   independent samples. Frequentist Pearson correlations, including partial
   correlations, are compared with 'cocor' (Fisher's z test, Zou's interval),
-  Bayesian correlations through the difference of their posterior draws (#98).
+  Bayesian Pearson correlations through the difference of their posterior draws
+  (#98).
 
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,

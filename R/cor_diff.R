@@ -5,9 +5,10 @@
 #' partial correlations, are compared with the 'cocor' package: the test is
 #' Fisher's (1925) z test and the confidence interval is the one of Zou (2007).
 #' The sample size of a partial correlation is reduced by the number of
-#' covariates (`df_error + 2`). Other frequentist methods are not supported.
-#' Bayesian correlations are compared through the difference of the posterior
-#' draws of the two correlations.
+#' covariates (`df_error + 2`). Bayesian Pearson correlations are compared
+#' through the difference of the posterior draws of the two correlations, with
+#' the prior of each correlation. Other methods, such as Spearman or Kendall
+#' correlations, are not supported.
 #'
 #' @param x,y Two outputs of [`cor_test()`] (both frequentist or both
 #'   Bayesian), computed on independent samples.
@@ -47,6 +48,17 @@ cor_diff <- function(x, y, ci = 0.95, iterations = 4000, ...) {
     )
   }
 
+  # Fisher's z test and the posterior draws hold for (partial) Pearson
+  # correlations
+  unsupported <- setdiff(c(x$Method, y$Method), c("Pearson", "Bayesian Pearson"))
+  if (length(unsupported) > 0L) {
+    insight::format_error(paste0(
+      "Correlations can only be compared for `method = \"pearson\"` (also partial), not for: ",
+      toString(unsupported),
+      "."
+    ))
+  }
+
   if (bayesian[1]) {
     .cor_diff_bayesian(x, y, ci = ci, iterations = iterations)
   } else {
@@ -61,15 +73,6 @@ cor_diff <- function(x, y, ci = 0.95, iterations = 4000, ...) {
 }
 
 .cor_diff_frequentist <- function(x, y, ci = 0.95) {
-  # Fisher's z test holds for (partial) Pearson correlations
-  unsupported <- setdiff(c(x$Method, y$Method), "Pearson")
-  if (length(unsupported) > 0L) {
-    insight::format_error(paste0(
-      "Frequentist correlations can only be compared for `method = \"pearson\"` (also partial), not for: ",
-      toString(unsupported),
-      "."
-    ))
-  }
   insight::check_if_installed("cocor", "to compare correlations")
 
   rez <- cocor::cocor.indep.groups(
@@ -106,14 +109,15 @@ cor_diff <- function(x, y, ci = 0.95, iterations = 4000, ...) {
     d <- attributes(obj)$data
     vars <- c(obj$Parameter1, obj$Parameter2)
     d <- d[stats::complete.cases(d[vars]), vars]
+    # the prior of rho is a beta distribution with both shapes 1 / rscale
     bf <- suppressWarnings(
-      BayesFactor::correlationBF(d[[1]], d[[2]], rscale = "medium")
+      BayesFactor::correlationBF(d[[1]], d[[2]], rscale = 1 / obj$Prior_Scale)
     )
-    as.numeric(BayesFactor::posterior(
+    as.numeric(suppressMessages(BayesFactor::posterior(
       bf,
       iterations = iterations,
       progress = FALSE
-    )[, "rho"])
+    ))[, "rho"])
   }
   delta <- draws(x) - draws(y)
   interval <- bayestestR::hdi(delta, ci = ci)

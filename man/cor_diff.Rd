@@ -29,9 +29,10 @@ pair of variables in two groups. Frequentist Pearson correlations, including
 partial correlations, are compared with the 'cocor' package: the test is
 Fisher's (1925) z test and the confidence interval is the one of Zou (2007).
 The sample size of a partial correlation is reduced by the number of
-covariates (\code{df_error + 2}). Other frequentist methods are not supported.
-Bayesian correlations are compared through the difference of the posterior
-draws of the two correlations.
+covariates (\code{df_error + 2}). Bayesian Pearson correlations are compared
+through the difference of the posterior draws of the two correlations, with
+the prior of each correlation. Other methods, such as Spearman or Kendall
+correlations, are not supported.
 }
 \examples{
 g1 <- cor_test(iris[iris$Species == "setosa", ], "Sepal.Length", "Sepal.Width")
