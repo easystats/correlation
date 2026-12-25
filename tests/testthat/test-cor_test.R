@@ -500,7 +500,8 @@ test_that("cor_test phik", {
   # symmetric
   expect_equal(
     cor_test(d, "y", "x", method = "phik")$r,
-    cor_test(d, "x", "y", method = "phik")$r
+    cor_test(d, "x", "y", method = "phik")$r,
+    tolerance = 1e-8
   )
 
   expect_error(
