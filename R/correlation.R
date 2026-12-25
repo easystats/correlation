@@ -160,7 +160,9 @@
 #' set with `icc_type`: `"ICC1"`, `"ICC2"` (default, absolute agreement of
 #' random raters), `"ICC3"` (consistency of fixed raters), or the same
 #' coefficients for the mean of both variables (`"ICC1k"`, `"ICC2k"`,
-#' `"ICC3k"`). The F test of the model gives the p-value.
+#' `"ICC3k"`). The estimates come from the ANOVA mean squares and can be
+#' negative. The F test of the model gives the p-value. This test is one-sided
+#' by definition, so `alternative` is not available.
 #'
 #' - **Polychoric correlation**: Correlation between two theorized
 #' normally distributed continuous latent variables, from two observed ordinal

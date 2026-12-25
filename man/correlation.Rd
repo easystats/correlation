@@ -288,7 +288,9 @@ variables as the columns of a two-way design (\code{psych::ICC()}). The type is
 set with \code{icc_type}: \code{"ICC1"}, \code{"ICC2"} (default, absolute agreement of
 random raters), \code{"ICC3"} (consistency of fixed raters), or the same
 coefficients for the mean of both variables (\code{"ICC1k"}, \code{"ICC2k"},
-\code{"ICC3k"}). The F test of the model gives the p-value.
+\code{"ICC3k"}). The estimates come from the ANOVA mean squares and can be
+negative. The F test of the model gives the p-value. This test is one-sided
+by definition, so \code{alternative} is not available.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.

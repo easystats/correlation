@@ -475,7 +475,7 @@ test_that("cor_test icc", {
   skip_if_not_installed("psych")
 
   ref <- suppressMessages(suppressWarnings(
-    psych::ICC(iris[c("Sepal.Length", "Petal.Length")])
+    psych::ICC(iris[c("Sepal.Length", "Petal.Length")], lmer = FALSE)
   ))$results
   out <- cor_test(iris, "Sepal.Length", "Petal.Length", method = "icc")
   expect_equal(out$r, ref$ICC[ref$type == "ICC2"])
@@ -514,4 +514,33 @@ test_that("cor_test() errors for unordered factors and text with 3+ values (#419
   # polychoric correlations assume ordered levels
   skip_if_not_installed("psych")
   expect_no_error(cor_test(d, "cyl_f", "gear", method = "polychoric"))
+})
+
+test_that("cor_test icc can be negative and has a one-sided test", {
+  skip_if_not_installed("psych")
+
+  set.seed(1)
+  a <- stats::rnorm(30)
+  d <- data.frame(x = a, y = -a + stats::rnorm(30, 0, 0.5))
+  # ICC3 = (MS_rows - MS_error) / (MS_rows + MS_error), two raters
+  long <- data.frame(
+    v = c(d$x, d$y),
+    subject = gl(30, 1, 60),
+    rater = gl(2, 30)
+  )
+  ms <- stats::anova(stats::lm(v ~ subject + rater, data = long))[["Mean Sq"]]
+  out <- cor_test(d, "x", "y", method = "icc", icc_type = "ICC3")
+  expect_equal(out$r, (ms[1] - ms[3]) / (ms[1] + ms[3]))
+  expect_lt(out$r, -0.9)
+  expect_lt(out$CI_high, 0)
+  expect_equal(out$p, stats::pf(ms[1] / ms[3], 29, 29, lower.tail = FALSE))
+
+  expect_identical(
+    cor_test(d, "x", "y", method = "icc", alternative = "two.sided")$r,
+    cor_test(d, "x", "y", method = "icc")$r
+  )
+  expect_error(
+    cor_test(d, "x", "y", method = "icc", alternative = "less"),
+    "alternative"
+  )
 })
