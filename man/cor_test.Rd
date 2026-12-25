@@ -221,9 +221,12 @@ extent \code{y} is a function of \code{x}, including nonlinear and non-monotonic
 functions (Chatterjee, 2021). It is 0 for independent variables and tends to
 1 if \code{y} is a measurable function of \code{x}, with a maximum below 1 in small
 samples. It is not symmetric: \code{cor_test(x = "a", y = "b")} is xi of \code{b} as
-a function of \code{a}. In \code{correlation()}, each pair is reported as xi of the
-second parameter as a function of the first. Call \code{cor_test()} with both
-orders to get both directions. The
+a function of \code{a}. In \code{correlation()}, each row is xi of the second
+parameter as a function of the first, and each pair is reported in one
+direction. With \code{redundant = TRUE}, both directions are computed, and the
+p-values are adjusted over all of them. Matrices (\code{as.matrix()},
+\code{summary(redundant = TRUE)}) need such a redundant result. Their cells are
+xi of the column variable as a function of the row variable. The
 coefficient can be slightly negative. The p-value is the one-sided
 asymptotic test of independence of the XICOR package, and the CI is \code{NA},
 because the standard deviation of the XICOR package holds under

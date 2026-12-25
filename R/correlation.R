@@ -129,9 +129,12 @@
 #' functions (Chatterjee, 2021). It is 0 for independent variables and tends to
 #' 1 if `y` is a measurable function of `x`, with a maximum below 1 in small
 #' samples. It is not symmetric: `cor_test(x = "a", y = "b")` is xi of `b` as
-#' a function of `a`. In `correlation()`, each pair is reported as xi of the
-#' second parameter as a function of the first. Call `cor_test()` with both
-#' orders to get both directions. The
+#' a function of `a`. In `correlation()`, each row is xi of the second
+#' parameter as a function of the first, and each pair is reported in one
+#' direction. With `redundant = TRUE`, both directions are computed, and the
+#' p-values are adjusted over all of them. Matrices (`as.matrix()`,
+#' `summary(redundant = TRUE)`) need such a redundant result. Their cells are
+#' xi of the column variable as a function of the row variable. The
 #' coefficient can be slightly negative. The p-value is the one-sided
 #' asymptotic test of independence of the XICOR package, and the CI is `NA`,
 #' because the standard deviation of the XICOR package holds under
@@ -866,15 +869,22 @@ correlation <- function(
     isFALSE(partial) &&
     !isTRUE(partial_bayesian) &&
     !isTRUE(bayesian)
+  # an asymmetric coefficient cannot be mirrored: compute both directions
+  both_directions <- redundant && tolower(method) %in% c("xi", "chatterjee")
   combinations <- .get_combinations(
     data,
     data2 = NULL,
-    redundant = FALSE,
+    redundant = both_directions,
     include_factors = include_factors,
     multilevel = keep_factors,
     method = method,
     keep_ordinal = keep_ordinal
   )
+  combinations <- combinations[
+    combinations$Parameter1 != combinations$Parameter2,
+    ,
+    drop = FALSE
+  ]
   data <- .clean_data(
     data,
     include_factors = include_factors,
@@ -967,8 +977,9 @@ correlation <- function(
       include_factors = include_factors,
       multilevel = multilevel
     ))
-    params <- params[!params$Parameter1 %in% vars2, ]
-    params <- params[params$Parameter2 %in% vars2, ]
+    first <- params$Parameter1 %in% vars2
+    second <- params$Parameter2 %in% vars2
+    params <- params[(!first & second) | (both_directions & first & !second), ]
   }
 
   # P-values adjustments
