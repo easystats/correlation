@@ -20,3 +20,12 @@ test_that("cor_to_p() adjusts p-values (#186)", {
 
   expect_error(cor_to_p(r, n = 30, p_adjust = "foo"), regex = "arg")
 })
+
+test_that("cor_to_p() adjusts all entries of a square cross-correlation matrix (#186)", {
+  m <- stats::cor(mtcars[1:3], mtcars[4:6])
+  t_stat <- m * sqrt(30 / (1 - m^2))
+  raw <- 2 * stats::pt(-abs(t_stat), 30)
+  adj <- cor_to_p(m, n = 32, p_adjust = "holm")$p
+  expect_identical(dim(adj), dim(m))
+  expect_equal(as.vector(adj), stats::p.adjust(as.vector(raw), method = "holm"))
+})

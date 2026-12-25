@@ -43,10 +43,12 @@ correction. Both are generally very similar.}
 other methods. See \code{stats::cor.test} for further details.}
 
 \item{p_adjust}{Adjustment of the \emph{p}-values for multiple comparisons, one
-of the methods of \code{\link[stats:p.adjust]{stats::p.adjust()}}. Defaults to \code{"none"}. For a square
-matrix, only the off-diagonal values of one triangle are adjusted, and the
-adjusted values are mirrored. Confidence intervals are not adjusted by
-\code{cor_to_ci()}; use a higher \code{ci} level for simultaneous intervals.}
+of the methods of \code{\link[stats:p.adjust]{stats::p.adjust()}}. Defaults to \code{"none"}. For a
+symmetric correlation matrix with a diagonal of 1, only the off-diagonal
+values of one triangle are adjusted, and the adjusted values are mirrored.
+For other input, all values are adjusted together. Confidence intervals are
+not adjusted by \code{cor_to_ci()}; use a higher \code{ci} level for simultaneous
+intervals.}
 }
 \value{
 A list containing a \emph{p}-value and the statistic or the CI bounds.

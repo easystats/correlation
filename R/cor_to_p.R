@@ -6,10 +6,12 @@
 #' @param cor A correlation matrix or coefficient.
 #' @param n The sample size (number of observations).
 #' @param p_adjust Adjustment of the *p*-values for multiple comparisons, one
-#'   of the methods of [stats::p.adjust()]. Defaults to `"none"`. For a square
-#'   matrix, only the off-diagonal values of one triangle are adjusted, and the
-#'   adjusted values are mirrored. Confidence intervals are not adjusted by
-#'   `cor_to_ci()`; use a higher `ci` level for simultaneous intervals.
+#'   of the methods of [stats::p.adjust()]. Defaults to `"none"`. For a
+#'   symmetric correlation matrix with a diagonal of 1, only the off-diagonal
+#'   values of one triangle are adjusted, and the adjusted values are mirrored.
+#'   For other input, all values are adjusted together. Confidence intervals are
+#'   not adjusted by `cor_to_ci()`; use a higher `ci` level for simultaneous
+#'   intervals.
 #' @inheritParams cor_test
 #'
 #' @return A list containing a *p*-value and the statistic or the CI bounds.
@@ -56,7 +58,10 @@ cor_to_p <- function(cor, n, method = "pearson", p_adjust = "none") {
   # p-value adjustment
   p_adjust <- match.arg(p_adjust, stats::p.adjust.methods)
   if (p_adjust != "none") {
-    if (is.matrix(p) && nrow(p) == ncol(p)) {
+    is_cormatrix <- is.matrix(cor) &&
+      isSymmetric(unname(cor)) &&
+      isTRUE(all.equal(unname(diag(cor)), rep(1, nrow(cor))))
+    if (is_cormatrix) {
       # a correlation matrix: adjust each pair once and mirror the result
       lower <- lower.tri(p)
       p[lower] <- stats::p.adjust(p[lower], method = p_adjust)
