@@ -164,8 +164,10 @@
 #' of the ANOVA F test. Eta is asymmetric: it describes the numeric variable
 #' given the groups, and each pair needs one categorical and one numeric
 #' variable. In `correlation()`, factors are kept as groups, and only pairs
-#' of one categorical and one numeric column are tested. It needs the
-#' effectsize package.
+#' of one categorical and one numeric column are tested. In a redundant matrix,
+#' the diagonal is 1 and has no test. Partial and multilevel correlations are
+#' not available. With `bootstrap = TRUE`, the p-value is `NA`, because eta is
+#' never negative. It needs the effectsize package.
 #'
 #' - **Polychoric correlation**: Correlation between two theorized
 #' normally distributed continuous latent variables, from two observed ordinal
@@ -277,7 +279,8 @@
 #' Distance correlation and Hoeffding's D are degenerate under independence,
 #' so the bootstrap cannot test whether they are 0: their `p` is `NA` under
 #' bootstrap (use the analytic test instead), and their interval and standard
-#' error are reliable only when an association is present.
+#' error are reliable only when an association is present. Eta is never negative,
+#' so its bootstrap `p` is `NA` too.
 #'
 #' Replicates on which the coefficient cannot be computed (for instance, a
 #' resample in which a variable is constant or loses a category) are dropped

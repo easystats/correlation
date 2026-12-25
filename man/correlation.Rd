@@ -289,8 +289,10 @@ The CI is the square root of the two-sided noncentral-F CI of eta squared
 of the ANOVA F test. Eta is asymmetric: it describes the numeric variable
 given the groups, and each pair needs one categorical and one numeric
 variable. In \code{correlation()}, factors are kept as groups, and only pairs
-of one categorical and one numeric column are tested. It needs the
-effectsize package.
+of one categorical and one numeric column are tested. In a redundant matrix,
+the diagonal is 1 and has no test. Partial and multilevel correlations are
+not available. With \code{bootstrap = TRUE}, the p-value is \code{NA}, because eta is
+never negative. It needs the effectsize package.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
@@ -401,7 +403,8 @@ set to \code{NA}.
 Distance correlation and Hoeffding's D are degenerate under independence,
 so the bootstrap cannot test whether they are 0: their \code{p} is \code{NA} under
 bootstrap (use the analytic test instead), and their interval and standard
-error are reliable only when an association is present.
+error are reliable only when an association is present. Eta is never negative,
+so its bootstrap \code{p} is \code{NA} too.
 
 Replicates on which the coefficient cannot be computed (for instance, a
 resample in which a variable is constant or loses a category) are dropped

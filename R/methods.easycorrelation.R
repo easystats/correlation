@@ -166,11 +166,12 @@ as.matrix.easycorrelation <- function(x, ...) {
   mat <- summary(x, redundant = TRUE)
 
   if (inherits(mat, "grouped_easycormatrix")) {
+    variables <- mat$Parameter
     mat$Parameter <- paste(mat$Group, "-", mat$Parameter)
     row.names(mat) <- mat$Parameter
     mat <- mat[-c(1:2)]
-    # self-correlations
-    mat[is.na(mat)] <- 1
+    # self-correlations; other cells without a value stay missing
+    mat[is.na(mat) & outer(variables, names(mat), "==")] <- 1
   } else {
     row.names(mat) <- mat$Parameter
     mat <- mat[-1]

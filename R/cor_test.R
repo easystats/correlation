@@ -98,8 +98,8 @@
 #'   three attributes: `ci_method` (`"bootstrap"` or `"cluster-bootstrap"`),
 #'   `iterations` (the number of replicates kept after dropping the failed
 #'   ones), and `bootstrap_replicates` (the kept replicate coefficients, from
-#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation and
-#'   Hoeffding's D, `p` are computed). With fewer than three complete
+#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation,
+#'   Hoeffding's D, and eta, `p` are computed). With fewer than three complete
 #'   observations the bootstrap is skipped and neither the `SE` column nor
 #'   these attributes are added.
 #'
@@ -209,6 +209,12 @@ cor_test <- function(
   .check_semi_partial(partial)
   if (!partial && (partial_bayesian || multilevel)) {
     partial <- TRUE
+  }
+  # residualizing only the numeric variable does not give a partial eta
+  if (tolower(method) == "eta" && !isFALSE(partial)) {
+    insight::format_error(
+      "`method = \"eta\"` does not support partial or multilevel correlations. For partial effect sizes, fit a model with all predictors and use `effectsize::eta_squared()` with `partial = TRUE`."
+    )
   }
 
   # one column when x == y

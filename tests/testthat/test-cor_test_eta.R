@@ -52,3 +52,42 @@ test_that("correlation() with method = 'eta' tests categorical and numeric pairs
 
   expect_error(correlation(mtcars, method = "eta"), regex = "categorical")
 })
+
+test_that("eta has a redundant form and a matrix form (#356)", {
+  r_ref <- sqrt(summary(stats::lm(Sepal.Width ~ Species, data = iris))$r.squared)
+
+  rez <- correlation(iris, method = "eta", redundant = TRUE)
+  diagonal <- rez[rez$Parameter1 == rez$Parameter2, ]
+  expect_identical(nrow(diagonal), 5L)
+  expect_true(all(diagonal$r == 1))
+  expect_true(all(is.na(diagonal$p) & is.na(diagonal$F) & is.na(diagonal$df_error)))
+
+  m <- as.matrix(correlation(iris, method = "eta"))
+  expect_equal(m["Species", "Sepal.Width"], r_ref, tolerance = 1e-8)
+  expect_equal(m["Sepal.Width", "Species"], r_ref, tolerance = 1e-8)
+  expect_identical(m["Species", "Species"], 1)
+  expect_true(is.na(m["Sepal.Width", "Sepal.Length"]))
+
+  d <- iris
+  d$half <- rep(c("a", "b"), 75)
+  m <- as.matrix(correlation(datawizard::data_group(d, "half"), method = "eta"))
+  expect_identical(m["b - Species", "Species"], 1)
+  expect_true(is.na(m["b - Sepal.Width", "Sepal.Length"]))
+})
+
+test_that("eta has no bootstrap p-value and no partial form (#356)", {
+  set.seed(4)
+  d <- data.frame(g = gl(4, 25), y = stats::rnorm(100))
+  out <- cor_test(d, "g", "y", method = "eta", bootstrap = TRUE, iterations = 50)
+  expect_true(is.na(out$p))
+  expect_true(is.na(out$F))
+
+  expect_error(
+    cor_test(iris, "Species", "Sepal.Length", method = "eta", partial = TRUE),
+    regex = "eta_squared"
+  )
+  expect_error(
+    correlation(iris, method = "eta", partial = TRUE),
+    regex = "eta_squared"
+  )
+})
