@@ -35,9 +35,11 @@ the prior of each correlation. Other methods, such as Spearman or Kendall
 correlations, are not supported.
 }
 \examples{
+\dontshow{if (requireNamespace("cocor", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 g1 <- cor_test(iris[iris$Species == "setosa", ], "Sepal.Length", "Sepal.Width")
 g2 <- cor_test(iris[iris$Species == "virginica", ], "Sepal.Length", "Sepal.Width")
 cor_diff(g1, g2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Fisher, R. A. (1925). Statistical methods for research workers. Oliver and

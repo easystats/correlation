@@ -29,7 +29,7 @@
 #' Zou, G. Y. (2007). Toward using confidence intervals to compare
 #' correlations. Psychological Methods, 12(4), 399-413.
 #'
-#' @examples
+#' @examplesIf requireNamespace("cocor", quietly = TRUE)
 #' g1 <- cor_test(iris[iris$Species == "setosa", ], "Sepal.Length", "Sepal.Width")
 #' g2 <- cor_test(iris[iris$Species == "virginica", ], "Sepal.Length", "Sepal.Width")
 #' cor_diff(g1, g2)
