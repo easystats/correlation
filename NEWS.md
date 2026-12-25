@@ -2,6 +2,10 @@
 
 ## New features
 
+- `correlation()` accepts `include_factors = "binary"`. Factors with two levels
+  then become one 0/1 column and not two dummy variables, so that Pearson
+  correlations with them are point-biserial (or phi) coefficients (#79).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
