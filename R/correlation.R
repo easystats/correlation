@@ -154,6 +154,21 @@
 #' correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 #' the ranks.
 #'
+#' - **Correlation ratio (eta)**: `method = "eta"` measures the association
+#' between a categorical variable (factor, character or logical) and a numeric
+#' variable, including nonlinear association. It is the square root of the
+#' proportion of the variance of the numeric variable that the groups explain
+#' (eta squared of a one-way ANOVA), which is the multiple R of the model.
+#' The CI is the square root of the two-sided noncentral-F CI of eta squared
+#' ([effectsize::F_to_eta2()]), and the test statistic and p-value are those
+#' of the ANOVA F test. Eta is asymmetric: it describes the numeric variable
+#' given the groups, and each pair needs one categorical and one numeric
+#' variable. In `correlation()`, factors are kept as groups, and only pairs
+#' of one categorical and one numeric column are tested. In a redundant matrix,
+#' the diagonal is 1 and has no test. Partial and multilevel correlations are
+#' not available. With `bootstrap = TRUE`, the p-value is `NA`, because eta is
+#' never negative. It needs the effectsize package.
+#'
 #' - **Polychoric correlation**: Correlation between two theorized
 #' normally distributed continuous latent variables, from two observed ordinal
 #' variables.
@@ -264,7 +279,8 @@
 #' Distance correlation and Hoeffding's D are degenerate under independence,
 #' so the bootstrap cannot test whether they are 0: their `p` is `NA` under
 #' bootstrap (use the analytic test instead), and their interval and standard
-#' error are reliable only when an association is present.
+#' error are reliable only when an association is present. Eta is never negative,
+#' so its bootstrap `p` is `NA` too.
 #'
 #' Replicates on which the coefficient cannot be computed (for instance, a
 #' resample in which a variable is constant or loses a category) are dropped
@@ -848,6 +864,12 @@ correlation <- function(
     }
   }
 
+  # the correlation ratio needs the factors as grouping variables, as
+  # polychoric does
+  if (tolower(method) == "eta") {
+    keep_factors <- TRUE
+  }
+
   # biserial needs a dichotomous factor as one numeric column, not dummy-coded;
   # with multilevel, factors are the grouping variables and stay factors
   if (
@@ -906,6 +928,24 @@ correlation <- function(
     multilevel = keep_factors,
     keep_ordinal = keep_ordinal
   )
+  # the correlation ratio pairs one categorical with one numeric variable
+  if (tolower(method) == "eta") {
+    is_group <- vapply(
+      data,
+      function(v) is.factor(v) || is.character(v) || is.logical(v),
+      logical(1)
+    )
+    combinations <- combinations[
+      is_group[combinations$Parameter1] != is_group[combinations$Parameter2],
+      ,
+      drop = FALSE
+    ]
+    if (nrow(combinations) == 0L) {
+      insight::format_error(
+        "The correlation ratio (`method = \"eta\"`) needs at least one categorical (factor, character or logical) and one numeric column."
+      )
+    }
+  }
   if (!is.null(cluster)) {
     data <- cbind(data, cluster_column)
   }
