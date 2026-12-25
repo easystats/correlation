@@ -912,6 +912,7 @@ correlation <- function(
 
   # LOOP ----------------
 
+  results <- vector("list", nrow(combinations))
   for (i in seq_len(nrow(combinations))) {
     x <- as.character(combinations[i, "Parameter1"])
     y <- as.character(combinations[i, "Parameter2"])
@@ -921,7 +922,7 @@ correlation <- function(
       verbose <- FALSE
     }
 
-    result <- cor_test(
+    results[[i]] <- cor_test(
       data,
       x = x,
       y = y,
@@ -942,14 +943,14 @@ correlation <- function(
       verbose = verbose,
       ...
     )
-
-    # Merge
-    if (i == 1) {
-      params <- result
-    } else {
-      params <- .rbind_params(params, result)
-    }
   }
+
+  # Merge: bind neighboring results with the same columns at once, because
+  # adding rows one by one is slow for many pairs
+  columns <- vapply(results, function(i) toString(names(i)), character(1))
+  blocks <- cumsum(c(TRUE, columns[-1] != columns[-length(columns)]))
+  blocks <- lapply(split(results, blocks), function(i) do.call(rbind, i))
+  params <- Reduce(.rbind_params, blocks)
 
   # Make method column more informative
   if ("Method" %in% names(params)) {
