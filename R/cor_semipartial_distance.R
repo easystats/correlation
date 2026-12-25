@@ -15,8 +15,8 @@
 #'
 #' @param data A data frame.
 #' @param x,y Names of two variables present in the data.
-#' @param z Names of the covariates present in the data. Defaults to all
-#'   other columns of `data`.
+#' @param z Names of numeric covariates present in the data. Defaults to all
+#'   other numeric columns of `data`.
 #'
 #' @return A data frame with the columns `Parameter1`, `Parameter2`, `r`,
 #'   `CI_low`, `CI_high`, `t`, `df_error`, `p`, and `Method`. The columns for
@@ -35,10 +35,13 @@ cor_semipartial_distance <- function(data, x, y, z = NULL) {
   insight::check_if_installed("energy", "for semi-partial distance correlations")
 
   if (is.null(z)) {
-    z <- setdiff(names(data), c(x, y))
+    z <- setdiff(names(data)[vapply(data, is.numeric, logical(1))], c(x, y))
   }
   if (length(z) == 0L) {
     insight::format_error("At least one covariate `z` is needed.")
+  }
+  if (!all(vapply(data[z], is.numeric, logical(1)))) {
+    insight::format_error("All columns in `z` must be numeric.")
   }
 
   data <- data[stats::complete.cases(data[c(x, y, z)]), c(x, y, z), drop = FALSE]

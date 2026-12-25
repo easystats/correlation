@@ -11,8 +11,8 @@ cor_semipartial_distance(data, x, y, z = NULL)
 
 \item{x, y}{Names of two variables present in the data.}
 
-\item{z}{Names of the covariates present in the data. Defaults to all
-other columns of \code{data}.}
+\item{z}{Names of numeric covariates present in the data. Defaults to all
+other numeric columns of \code{data}.}
 }
 \value{
 A data frame with the columns \code{Parameter1}, \code{Parameter2}, \code{r},

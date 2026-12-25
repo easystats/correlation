@@ -29,3 +29,19 @@ test_that("cor_semipartial_distance follows the energy package", {
 
   expect_error(cor_semipartial_distance(mtcars[c("mpg", "wt")], "mpg", "wt"), "covariate")
 })
+
+test_that("cor_semipartial_distance uses numeric covariates only", {
+  skip_if_not_installed("energy")
+
+  zz <- as.matrix(iris[c("Petal.Length", "Petal.Width")])
+  r_xy <- unname(energy::bcdcor(iris$Sepal.Length, iris$Sepal.Width))
+  r_xz <- unname(energy::bcdcor(iris$Sepal.Length, zz))
+  r_yz <- unname(energy::bcdcor(iris$Sepal.Width, zz))
+  out <- cor_semipartial_distance(iris, "Sepal.Length", "Sepal.Width")
+  expect_equal(out$r, (r_xy - r_xz * r_yz) / sqrt(1 - r_yz^2))
+
+  expect_error(
+    cor_semipartial_distance(iris, "Sepal.Length", "Sepal.Width", z = "Species"),
+    "numeric"
+  )
+})
