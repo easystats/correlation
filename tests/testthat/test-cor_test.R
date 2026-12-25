@@ -513,3 +513,40 @@ test_that("cor_test() errors for unordered factors and text with 3+ values (#419
   skip_if_not_installed("psych")
   expect_no_error(cor_test(d, "cyl_f", "gear", method = "polychoric"))
 })
+
+test_that("pps keeps categories and both directions", {
+  skip_if_not_installed("ppsr")
+  # the stand-in score records which of the two columns arrive as categories
+  is_category <- function(v) is.factor(v) || is.character(v)
+  testthat::local_mocked_bindings(
+    score = function(df, x, y, ...) {
+      list(pps = 0.5 * is_category(df[[x]]) + 0.25 * is_category(df[[y]]))
+    },
+    .package = "ppsr"
+  )
+  d <- data.frame(f = gl(3, 10), n = stats::rnorm(30), s = rep(c("u", "v"), 15))
+  pps <- function(x, y) cor_test(d, x, y, method = "pps")$r
+  expect_identical(pps("f", "n"), 0.5)
+  expect_identical(pps("n", "f"), 0.25)
+  expect_identical(pps("s", "n"), 0.5)
+
+  rez <- correlation(d, method = "pps", redundant = TRUE)
+  m <- as.matrix(rez)
+  expect_identical(m["f", "n"], 0.5)
+  expect_identical(m["n", "f"], 0.25)
+  expect_identical(m["s", "f"], 0.75)
+  two_sets <- correlation(d["n"], d["f"], method = "pps")
+  expect_identical(two_sets$r, 0.25)
+  two_sets <- correlation(d["n"], d["f"], method = "pps", redundant = TRUE)
+  m <- as.matrix(two_sets)
+  expect_identical(m["f", "n"], 0.5)
+  expect_identical(m["n", "f"], 0.25)
+
+  one <- correlation(d, method = "pps")
+  expect_identical(one$r[one$Parameter1 == "f" & one$Parameter2 == "n"], 0.5)
+  expect_error(as.matrix(one), "not symmetric")
+  expect_error(summary(one, redundant = TRUE), "not symmetric")
+
+  out <- cor_test(d, "f", "n", method = "pps", bootstrap = TRUE, iterations = 20)
+  expect_true(is.na(out$p))
+})

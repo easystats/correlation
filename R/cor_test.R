@@ -98,10 +98,10 @@
 #'   three attributes: `ci_method` (`"bootstrap"` or `"cluster-bootstrap"`),
 #'   `iterations` (the number of replicates kept after dropping the failed
 #'   ones), and `bootstrap_replicates` (the kept replicate coefficients, from
-#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation and
-#'   Hoeffding's D, `p` are computed). With fewer than three complete
-#'   observations the bootstrap is skipped and neither the `SE` column nor
-#'   these attributes are added.
+#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation,
+#'   Hoeffding's D, and the predictive power score, `p` are computed). With
+#'   fewer than three complete observations the bootstrap is skipped and neither
+#'   the `SE` column nor these attributes are added.
 #'
 #' @examples
 #' library(correlation)
@@ -313,7 +313,7 @@ cor_test <- function(
   }
 
   # Make sure factor is no factor
-  if (!method %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric", "pps")) {
     data[vars] <- datawizard::to_numeric(
       data[vars],
       dummy_factors = FALSE

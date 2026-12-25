@@ -158,9 +158,12 @@
 #' second variable of a pair from the first (`ppsr::score()`), relative to a
 #' naive baseline. It ranges from 0 (no predictive power) to 1 (perfect
 #' prediction), detects non-linear relationships and works with numeric and
-#' categorical variables. It is asymmetric (`x` predicts `y`) and has no sign,
-#' confidence interval, or p-value. The pair `(x, y)` and the pair `(y, x)`
-#' have different scores.
+#' categorical variables (factors and text are kept as categories). It is
+#' asymmetric (`x` predicts `y`) and has no sign, confidence interval, or
+#' p-value. In `correlation()`, each pair is reported in one direction. With
+#' `redundant = TRUE`, both directions are computed. Matrices (`as.matrix()`,
+#' `summary(redundant = TRUE)`) need such a redundant result. Their cells are
+#' the score of the row variable as predictor of the column variable.
 #'
 #' - **Polychoric correlation**: Correlation between two theorized
 #' normally distributed continuous latent variables, from two observed ordinal
@@ -272,7 +275,8 @@
 #' Distance correlation and Hoeffding's D are degenerate under independence,
 #' so the bootstrap cannot test whether they are 0: their `p` is `NA` under
 #' bootstrap (use the analytic test instead), and their interval and standard
-#' error are reliable only when an association is present.
+#' error are reliable only when an association is present. The predictive power
+#' score is never negative, so its bootstrap `p` is `NA` too.
 #'
 #' Replicates on which the coefficient cannot be computed (for instance, a
 #' resample in which a variable is constant or loses a category) are dropped
@@ -856,6 +860,11 @@ correlation <- function(
     }
   }
 
+  # the predictive power score uses factors and text as categories
+  if (tolower(method) == "pps") {
+    keep_factors <- TRUE
+  }
+
   # biserial needs a dichotomous factor as one numeric column, not dummy-coded;
   # with multilevel, factors are the grouping variables and stay factors
   if (
@@ -873,15 +882,22 @@ correlation <- function(
     isFALSE(partial) &&
     !isTRUE(partial_bayesian) &&
     !isTRUE(bayesian)
+  # an asymmetric coefficient cannot be mirrored: compute both directions
+  both_directions <- redundant && tolower(method) == "pps"
   combinations <- .get_combinations(
     data,
     data2 = NULL,
-    redundant = FALSE,
+    redundant = both_directions,
     include_factors = include_factors,
     multilevel = keep_factors,
     method = method,
     keep_ordinal = keep_ordinal
   )
+  combinations <- combinations[
+    combinations$Parameter1 != combinations$Parameter2,
+    ,
+    drop = FALSE
+  ]
   if (nrow(combinations) == 0L) {
     .error_too_few_variables(
       data,
@@ -904,6 +920,10 @@ correlation <- function(
     ))
     across <- !combinations$Parameter1 %in% vars2 &
       combinations$Parameter2 %in% vars2
+    if (both_directions) {
+      across <- across |
+        (combinations$Parameter1 %in% vars2 & !combinations$Parameter2 %in% vars2)
+    }
     if (!convert_back_to_r && any(across)) {
       combinations <- combinations[across, ]
     }
@@ -976,8 +996,9 @@ correlation <- function(
 
   # Remove superfluous correlations when two variable sets provided
   if (!is.null(data2)) {
-    params <- params[!params$Parameter1 %in% vars2, ]
-    params <- params[params$Parameter2 %in% vars2, ]
+    first <- params$Parameter1 %in% vars2
+    second <- params$Parameter2 %in% vars2
+    params <- params[(!first & second) | (both_directions & first & !second), ]
   }
 
   # P-values adjustments

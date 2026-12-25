@@ -137,10 +137,10 @@ confidence interval, the test statistic, and the p-value. Under bootstrap
 three attributes: \code{ci_method} (\code{"bootstrap"} or \code{"cluster-bootstrap"}),
 \code{iterations} (the number of replicates kept after dropping the failed
 ones), and \code{bootstrap_replicates} (the kept replicate coefficients, from
-which \code{CI_low}, \code{CI_high}, \code{SE}, and, except for distance correlation and
-Hoeffding's D, \code{p} are computed). With fewer than three complete
-observations the bootstrap is skipped and neither the \code{SE} column nor
-these attributes are added.
+which \code{CI_low}, \code{CI_high}, \code{SE}, and, except for distance correlation,
+Hoeffding's D, and the predictive power score, \code{p} are computed). With
+fewer than three complete observations the bootstrap is skipped and neither
+the \code{SE} column nor these attributes are added.
 }
 \description{
 This function performs a correlation test between two variables.
@@ -237,9 +237,12 @@ the ranks.
 second variable of a pair from the first (\code{ppsr::score()}), relative to a
 naive baseline. It ranges from 0 (no predictive power) to 1 (perfect
 prediction), detects non-linear relationships and works with numeric and
-categorical variables. It is asymmetric (\code{x} predicts \code{y}) and has no sign,
-confidence interval, or p-value. The pair \verb{(x, y)} and the pair \verb{(y, x)}
-have different scores.
+categorical variables (factors and text are kept as categories). It is
+asymmetric (\code{x} predicts \code{y}) and has no sign, confidence interval, or
+p-value. In \code{correlation()}, each pair is reported in one direction. With
+\code{redundant = TRUE}, both directions are computed. Matrices (\code{as.matrix()},
+\code{summary(redundant = TRUE)}) need such a redundant result. Their cells are
+the score of the row variable as predictor of the column variable.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
@@ -350,7 +353,8 @@ set to \code{NA}.
 Distance correlation and Hoeffding's D are degenerate under independence,
 so the bootstrap cannot test whether they are 0: their \code{p} is \code{NA} under
 bootstrap (use the analytic test instead), and their interval and standard
-error are reliable only when an association is present.
+error are reliable only when an association is present. The predictive power
+score is never negative, so its bootstrap \code{p} is \code{NA} too.
 
 Replicates on which the coefficient cannot be computed (for instance, a
 resample in which a variable is constant or loses a category) are dropped

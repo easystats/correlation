@@ -5,6 +5,8 @@
 - `cor_test()` and `correlation()` gain `method = "pps"` for the predictive
   power score of the 'ppsr' package. The score is asymmetric: the first
   variable of a pair predicts the second (#144).
+  `correlation(redundant = TRUE)` computes both directions, and matrices of
+  scores need such a result.
 
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
