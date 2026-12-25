@@ -36,53 +36,66 @@
 
 
 # Numeric variables with more than `bins` distinct values are cut into `bins`
-# intervals of equal width. Other variables are used as categories.
+# intervals of equal width between minimum and maximum, closed on the right.
+# As in the Python package 'phik', the first edge is lowered by a relative
+# 1e-14, so the minimum is included (and a value on an inner edge counts to the
+# upper interval). Other variables are used as categories.
 #' @keywords internal
 .phik_bin <- function(v, bins) {
   if (is.numeric(v) && length(unique(v)) > bins) {
-    return(cut(v, breaks = bins))
+    first <- min(v) - max(1e-14 * abs(min(v)), .Machine$double.xmin)
+    return(cut(v, breaks = seq(first, max(v), length.out = bins + 1)))
   }
   v
 }
 
 
-# Phik is the correlation of a bivariate normal distribution whose table, with
-# the marginals of the observed table, has the same Pearson chi-square
-# statistic as the observed table (Baak et al., 2020).
+# Phik (Baak et al., 2020), as in the Python package 'phik': the correlation of
+# a bivariate normal distribution, binned uniformly on [-5, 5] with the
+# dimensions of the observed table, whose noise-corrected chi-square statistic
+# equals the one of the observed table.
 #' @keywords internal
 .phik_from_chi2 <- function(chi2, tab) {
   n <- sum(tab)
-  p_row <- rowSums(tab) / n
-  p_col <- colSums(tab) / n
-  indep <- outer(p_row, p_col)
-  # standard normal thresholds; +-10 stands for the infinite ends
-  a <- c(-10, stats::qnorm(cumsum(p_row)[-length(p_row)]), 10)
-  b <- c(-10, stats::qnorm(cumsum(p_col)[-length(p_col)]), 10)
-  cells <- expand.grid(i = seq_along(a), j = seq_along(b))
-
-  chi2_binormal <- function(rho) {
-    # joint cumulative probabilities on the cells of thresholds
-    cdf <- matrix(
-      pbivnorm::pbivnorm(a[cells$i], b[cells$j], rho = rho),
-      nrow = length(a)
-    )
-    nr <- nrow(cdf)
-    nc <- ncol(cdf)
-    cell <- cdf[-1, -1] - cdf[-1, -nc] - cdf[-nr, -1] + cdf[-nr, -nc]
-    n * sum((cell - indep)^2 / indep)
-  }
-
-  upper <- 0.9999
-  if (chi2 >= chi2_binormal(upper)) {
-    return(1)
-  }
-  if (chi2 <= 0) {
+  nr <- nrow(tab)
+  nc <- ncol(tab)
+  # statistic expected under independence, and its maximum
+  pedestal <- (nr - 1) * (nc - 1)
+  chi2_max <- n * min(nr - 1, nc - 1)
+  if (chi2 <= pedestal) {
     return(0)
   }
+  if (chi2 >= chi2_max) {
+    return(1)
+  }
+
+  a <- seq(-5, 5, length.out = nr + 1)
+  b <- seq(-5, 5, length.out = nc + 1)
+  indep <- outer(diff(stats::pnorm(a)), diff(stats::pnorm(b)))
+  nodes <- expand.grid(a = a, b = b)
+
+  # chi-square distance of the binned bivariate normal from independence
+  distance <- function(rho) {
+    if (rho == 0) {
+      return(0)
+    }
+    # joint cumulative probabilities on the grid of bin edges
+    cdf <- if (rho == 1) {
+      stats::pnorm(pmin(nodes$a, nodes$b))
+    } else {
+      pbivnorm::pbivnorm(nodes$a, nodes$b, rho = rho)
+    }
+    cdf <- matrix(cdf, nrow = nr + 1)
+    cell <- cdf[-1, -1] - cdf[-1, -(nc + 1)] - cdf[-(nr + 1), -1] +
+      cdf[-(nr + 1), -(nc + 1)]
+    sum(((cell - indep)^2 / indep)[indep > 0])
+  }
+
+  ratio <- (chi2_max - pedestal) / distance(1)
   stats::uniroot(
-    function(rho) chi2_binormal(rho) - chi2,
+    function(rho) pedestal + ratio * distance(rho) - chi2,
     lower = 0,
-    upper = upper,
+    upper = 1,
     tol = 1e-8
   )$root
 }

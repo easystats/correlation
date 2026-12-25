@@ -483,7 +483,7 @@ test_that("cor_test phik", {
 
   # about the Pearson correlation for bivariate normal data
   out <- cor_test(d, "x", "y", method = "phik")
-  expect_equal(out$r, 0.6, tolerance = 0.07)
+  expect_lt(abs(out$r - 0.6), 0.07)
   expect_lt(out$p, 0.001)
   expect_identical(out$Method, "Phik")
 
@@ -527,4 +527,26 @@ test_that("cor_test() errors for unordered factors and text with 3+ values (#419
   # polychoric correlations assume ordered levels
   skip_if_not_installed("psych")
   expect_no_error(cor_test(d, "cyl_f", "gear", method = "polychoric"))
+})
+
+test_that("cor_test phik matches the Python package phik", {
+  skip_if_not_installed("pbivnorm")
+
+  # phik 0.12.5 (Python), 10 bins
+  phik <- function(d, x, y) cor_test(d, x, y, method = "phik")$r
+  expect_equal(phik(iris, "Species", "Sepal.Length"), 0.75343, tolerance = 1e-4)
+  expect_equal(phik(iris, "Sepal.Length", "Petal.Length"), 0.79342, tolerance = 1e-4)
+  expect_equal(phik(iris, "Sepal.Width", "Species"), 0.60790, tolerance = 1e-4)
+  expect_equal(phik(mtcars, "cyl", "gear"), 0.81464, tolerance = 1e-4)
+  expect_identical(phik(mtcars, "am", "vs"), 0)
+  expect_equal(phik(mtcars, "mpg", "wt"), 0.78584, tolerance = 1e-4)
+})
+
+test_that("cor_test phik has no bootstrap p-value", {
+  skip_if_not_installed("pbivnorm")
+
+  set.seed(4)
+  d <- data.frame(g = gl(4, 25), y = stats::rnorm(100))
+  out <- cor_test(d, "g", "y", method = "phik", bootstrap = TRUE, iterations = 50)
+  expect_true(is.na(out$p))
 })

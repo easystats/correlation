@@ -282,13 +282,18 @@ estimator is a simple and well-performing alternative for robust rank
 correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 the ranks.
 \item \strong{Phik correlation}: Coefficient of association between categorical,
-ordinal, and interval variables (Baak et al., 2020). Numeric variables are
-cut into \code{bins} intervals. Phik is the correlation of the bivariate normal
-distribution that, with the marginals of the observed table, has the same
-Pearson chi-square statistic as the observed table. It ranges from 0 to 1,
-captures non-linear associations, and equals the Pearson correlation for
-bivariate normal data. The p-value is the one of the chi-square test of
-independence on the table. No confidence interval is computed.
+ordinal, and interval variables (Baak et al., 2020). Numeric variables with
+more than \code{bins} distinct values are cut into \code{bins} intervals of equal
+width. Phik is the correlation of a bivariate normal distribution, binned
+uniformly on \link{-5, 5} with the dimensions of the observed table, that
+reproduces the Pearson chi-square statistic of the table. The chi-square
+value expected under independence, (rows - 1) * (columns - 1), is
+subtracted: Phik is 0 if the statistic is not larger than that. Phik ranges
+from 0 to 1 and captures non-linear associations. For bivariate normal data,
+it is an approximation of the absolute Pearson correlation. The p-value is
+the one of the chi-square test of independence on the table. With
+\code{bootstrap = TRUE}, the p-value is \code{NA}, because Phik is never negative. No
+analytic confidence interval is computed.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
@@ -399,7 +404,8 @@ set to \code{NA}.
 Distance correlation and Hoeffding's D are degenerate under independence,
 so the bootstrap cannot test whether they are 0: their \code{p} is \code{NA} under
 bootstrap (use the analytic test instead), and their interval and standard
-error are reliable only when an association is present.
+error are reliable only when an association is present. Phik is never negative,
+so its bootstrap \code{p} is \code{NA} too.
 
 Replicates on which the coefficient cannot be computed (for instance, a
 resample in which a variable is constant or loses a category) are dropped
