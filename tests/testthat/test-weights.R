@@ -54,17 +54,22 @@ test_that("cor_to_pcor() uses the effective sample size of weights (#143)", {
   n_eff <- sum(w)^2 / sum(w^2)
   inverse <- solve(stats::cov.wt(d, wt = w / sum(w), cor = TRUE)$cor)
   r <- -stats::cov2cor(inverse)[1, 2]
-  t_stat <- r * sqrt((n_eff - 2) / (1 - r^2))
-  p <- 2 * stats::pt(-abs(t_stat), n_eff - 2)
+  # one covariate
+  t_stat <- r * sqrt((n_eff - 3) / (1 - r^2))
+  p <- 2 * stats::pt(-abs(t_stat), n_eff - 3)
 
   res <- correlation(d, weights = w, p_adjust = "none")
   out <- as.data.frame(cor_to_pcor(res))
   expect_equal(out$t[1], t_stat)
-  expect_equal(out$df_error[1], n_eff - 2)
+  expect_equal(out$df_error[1], n_eff - 3)
   expect_equal(out$p[1], p)
 
   from_summary <- cor_to_pcor(summary(res, redundant = TRUE))
   expect_equal(attributes(from_summary)$p$wt[1], p)
+
+  # and back
+  back <- pcor_to_cor(from_summary)
+  expect_equal(attributes(back)$p$wt[1], as.data.frame(res)$p[1])
 
   d$qsec[1:3] <- NA
   res <- correlation(d, weights = w)
