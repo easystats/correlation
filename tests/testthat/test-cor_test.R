@@ -471,6 +471,29 @@ test_that("cor_test 2 valid observations", {
   expect_true(is.na(out$r))
 })
 
+test_that("cor_test pps", {
+  skip_if_not_installed("ppsr")
+
+  out <- cor_test(iris, "Petal.Length", "Sepal.Length", method = "pps")
+  ref <- ppsr::score(iris, x = "Petal.Length", y = "Sepal.Length")
+  expect_equal(out$r, ref$pps)
+  expect_identical(out$Method, "Predictive Power Score")
+
+  # asymmetric: a non-linear relationship is predicted in one direction only
+  d <- data.frame(x = seq(-3, 3, length.out = 200))
+  d$y <- d$x^2
+  forward <- cor_test(d, "x", "y", method = "pps")$r
+  backward <- cor_test(d, "y", "x", method = "pps")$r
+  expect_gt(forward, 0.7)
+  expect_lt(backward, 0.1)
+  expect_lt(abs(cor_test(d, "x", "y")$r), 0.1)
+
+  expect_error(
+    cor_test(iris, "Petal.Length", "Sepal.Length", method = "pps", bayesian = TRUE),
+    "not supported"
+  )
+})
+
 test_that("cor_test() errors for unordered factors and text with 3+ values (#419)", {
   d <- mtcars
   d$cyl_f <- factor(d$cyl)
@@ -489,4 +512,41 @@ test_that("cor_test() errors for unordered factors and text with 3+ values (#419
   # polychoric correlations assume ordered levels
   skip_if_not_installed("psych")
   expect_no_error(cor_test(d, "cyl_f", "gear", method = "polychoric"))
+})
+
+test_that("pps keeps categories and both directions", {
+  skip_if_not_installed("ppsr")
+  # the stand-in score records which of the two columns arrive as categories
+  is_category <- function(v) is.factor(v) || is.character(v)
+  testthat::local_mocked_bindings(
+    score = function(df, x, y, ...) {
+      list(pps = 0.5 * is_category(df[[x]]) + 0.25 * is_category(df[[y]]))
+    },
+    .package = "ppsr"
+  )
+  d <- data.frame(f = gl(3, 10), n = stats::rnorm(30), s = rep(c("u", "v"), 15))
+  pps <- function(x, y) cor_test(d, x, y, method = "pps")$r
+  expect_identical(pps("f", "n"), 0.5)
+  expect_identical(pps("n", "f"), 0.25)
+  expect_identical(pps("s", "n"), 0.5)
+
+  rez <- correlation(d, method = "pps", redundant = TRUE)
+  m <- as.matrix(rez)
+  expect_identical(m["f", "n"], 0.5)
+  expect_identical(m["n", "f"], 0.25)
+  expect_identical(m["s", "f"], 0.75)
+  two_sets <- correlation(d["n"], d["f"], method = "pps")
+  expect_identical(two_sets$r, 0.25)
+  two_sets <- correlation(d["n"], d["f"], method = "pps", redundant = TRUE)
+  m <- as.matrix(two_sets)
+  expect_identical(m["f", "n"], 0.5)
+  expect_identical(m["n", "f"], 0.25)
+
+  one <- correlation(d, method = "pps")
+  expect_identical(one$r[one$Parameter1 == "f" & one$Parameter2 == "n"], 0.5)
+  expect_error(as.matrix(one), "not symmetric")
+  expect_error(summary(one, redundant = TRUE), "not symmetric")
+
+  out <- cor_test(d, "f", "n", method = "pps", bootstrap = TRUE, iterations = 20)
+  expect_true(is.na(out$p))
 })

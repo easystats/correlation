@@ -61,7 +61,8 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 \code{"polychoric"}, \code{"tetrachoric"}, \code{"biweight"}, \code{"distance"}, \code{"percentage"}
 (for percentage bend correlation), \code{"blomqvist"} (for Blomqvist's
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
-(for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
+(for Gaussian Rank correlation), \code{"pps"} (for the asymmetric predictive
+power score of \code{x} for \code{y}, see Details) or \code{"shepherd"} (for Shepherd's Pi
 correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric or logical variable, a factor with two levels, or another
@@ -278,6 +279,16 @@ reduce the effect of possibly spurious outliers.
 estimator is a simple and well-performing alternative for robust rank
 correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 the ranks.
+\item \strong{Predictive power score}: Score of a decision tree that predicts the
+second variable of a pair from the first (\code{ppsr::score()}), relative to a
+naive baseline. It ranges from 0 (no predictive power) to 1 (perfect
+prediction), detects non-linear relationships and works with numeric and
+categorical variables (factors and text are kept as categories). It is
+asymmetric (\code{x} predicts \code{y}) and has no sign, confidence interval, or
+p-value. In \code{correlation()}, each pair is reported in one direction. With
+\code{redundant = TRUE}, both directions are computed. Matrices (\code{as.matrix()},
+\code{summary(redundant = TRUE)}) need such a redundant result. Their cells are
+the score of the row variable as predictor of the column variable.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
@@ -388,7 +399,8 @@ set to \code{NA}.
 Distance correlation and Hoeffding's D are degenerate under independence,
 so the bootstrap cannot test whether they are 0: their \code{p} is \code{NA} under
 bootstrap (use the analytic test instead), and their interval and standard
-error are reliable only when an association is present.
+error are reliable only when an association is present. The predictive power
+score is never negative, so its bootstrap \code{p} is \code{NA} too.
 
 Replicates on which the coefficient cannot be computed (for instance, a
 resample in which a variable is constant or loses a category) are dropped
