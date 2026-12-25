@@ -125,8 +125,14 @@ pcor_to_cor.easycorrelation <- function(
   number_obs <- as.matrix(attributes(summary(cor, redundant = TRUE))$n_Obs[-1])
 
   # Get Statistics
-  p <- cor_to_p(r, n = number_obs, method = "pearson")
-  ci_vals <- cor_to_ci(r, n = number_obs, ci = attributes(cor)$ci)
+  weighted <- any(startsWith(cor$Method, "Weighted"))
+  n_test <- number_obs
+  if (weighted) {
+    n_test[] <- .weighted_effective_n(cor$df_error)
+  }
+  p <- cor_to_p(r, n = n_test, method = "pearson")
+  ci_vals <- cor_to_ci(r, n = n_test, ci = attributes(cor)$ci)
+  method <- if (weighted) unique(cor$Method)[1] else "Pearson"
 
   # Replace
   newdata <- data.frame()
@@ -140,9 +146,9 @@ pcor_to_cor.easycorrelation <- function(
         CI_low = ci_vals$CI_low[row_index, col_index],
         CI_high = ci_vals$CI_high[row_index, col_index],
         t = p$statistic[row_index, col_index],
-        df_error = number_obs[row_index, col_index] - 2,
+        df_error = n_test[row_index, col_index] - 2,
         p = p$p[row_index, col_index],
-        Method = "Pearson",
+        Method = method,
         n_Obs = number_obs[row_index, col_index],
         stringsAsFactors = FALSE
       )
@@ -172,6 +178,24 @@ pcor_to_cor.easycorrelation <- function(
   attributes(cor)$p_adjust <- p_adjust
 
   cor
+}
+
+
+# The effective sample size of a weighted correlation is its `df_error + 2`.
+# The partial correlations need one value for all pairs.
+#' @keywords internal
+.weighted_effective_n <- function(df_error) {
+  n_eff <- df_error[!is.na(df_error)] + 2
+  if (!isTRUE(all.equal(min(n_eff), max(n_eff)))) {
+    insight::format_error(
+      paste(
+        "The pairs of weighted correlations have different effective sample",
+        "sizes because of missing values. Remove the rows with missing values",
+        "before calling `correlation()`."
+      )
+    )
+  }
+  n_eff[1]
 }
 
 
@@ -246,6 +270,10 @@ pcor_to_cor.easycorrelation <- function(
 
   p_adjust <- attributes(cor)$p_adjust
   number_obs <- as.matrix(attributes(cor)$n_Obs[-1])
+  if (any(startsWith(unlist(attributes(cor)$Method[-1]), "Weighted"), na.rm = TRUE)) {
+    df_error <- as.matrix(attributes(cor)$df_error[-1])
+    number_obs[] <- .weighted_effective_n(df_error[row(df_error) != col(df_error)])
+  }
 
   p <- cor_to_p(r, n = number_obs, method = "pearson")
   ci_vals <- cor_to_ci(r, n = number_obs, ci = attributes(cor)$ci)

@@ -45,7 +45,16 @@
 # Weighted Pearson correlation of the rows with a value in x and y. The test
 # uses the effective sample size of the weights.
 #' @keywords internal
-.cor_test_weighted <- function(data, x, y, weights, ci = 0.95, ...) {
+.cor_test_weighted <- function(
+  data,
+  x,
+  y,
+  weights,
+  ci = 0.95,
+  alternative = "two.sided",
+  ...
+) {
+  alternative <- match.arg(alternative, c("two.sided", "less", "greater"))
   rows <- stats::complete.cases(data[[x]], data[[y]])
   var_x <- data[[x]][rows]
   var_y <- data[[y]][rows]
@@ -69,12 +78,24 @@
   } else {
     out$t <- r * sqrt(df / (1 - r^2))
     out$df_error <- df
-    out$p <- 2 * stats::pt(-abs(out$t), df)
+    out$p <- switch(
+      alternative,
+      less = stats::pt(out$t, df),
+      greater = stats::pt(out$t, df, lower.tail = FALSE),
+      2 * stats::pt(-abs(out$t), df)
+    )
     if (n_eff > 3) {
-      z <- atanh(r) +
-        c(-1, 1) * stats::qnorm((1 + ci) / 2) / sqrt(n_eff - 3)
-      out$CI_low <- tanh(z[1])
-      out$CI_high <- tanh(z[2])
+      z <- atanh(r)
+      se <- 1 / sqrt(n_eff - 3)
+      # as stats::cor.test(): -1 or 1 at the open side
+      limits <- tanh(switch(
+        alternative,
+        less = c(-Inf, z + stats::qnorm(ci) * se),
+        greater = c(z - stats::qnorm(ci) * se, Inf),
+        z + c(-1, 1) * stats::qnorm((1 + ci) / 2) * se
+      ))
+      out$CI_low <- limits[1]
+      out$CI_high <- limits[2]
     } else {
       out$CI_low <- NA_real_
       out$CI_high <- NA_real_
