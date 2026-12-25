@@ -11,7 +11,7 @@ z_fisher_se(n, method = "pearson", r = NULL, correction = "fieller")
 }
 \arguments{
 \item{r, z}{The r or the z' value to be converted. For \code{z_fisher_se()}, \code{r}
-is only needed for \code{correction = "bw"}.}
+is only needed for \code{method = "spearman"} with \code{correction = "bw"}.}
 
 \item{n}{The number of observations.}
 
@@ -19,8 +19,8 @@ is only needed for \code{correction = "bw"}.}
 \code{"kendall"}.}
 
 \item{correction}{For \code{z_fisher_se()} with \code{method = "spearman"} or
-\code{"kendall"}: \code{"fieller"} (default), \code{"bw"} (Spearman only), or \code{"none"}
-for the Pearson formula.}
+\code{"kendall"}: \code{"fieller"} (default), \code{"bw"} (Bonett and Wright, 2000), or
+\code{"none"} for the Pearson formula.}
 }
 \value{
 The transformed value, or the standard error of z' for
@@ -37,7 +37,8 @@ coefficient. For Pearson's \emph{r}, it is \code{1 / sqrt(n - 3)}. For Spearman'
 and Kendall's tau, the Pearson formula is too narrow or too wide, and Zar
 (2014) gives the corrections of Fieller et al. (1957): \code{sqrt(1.06 / (n - 3))}
 for Spearman and \code{sqrt(0.437 / (n - 4))} for Kendall. Bonett and Wright
-(2000) propose \code{sqrt((1 + rho^2 / 2) / (n - 3))} for Spearman.
+(2000) propose \code{sqrt((1 + rho^2 / 2) / (n - 3))} for Spearman, and use the
+formula of Fieller et al. (1957) for Kendall.
 }
 \examples{
 z_fisher(r = 0.7)

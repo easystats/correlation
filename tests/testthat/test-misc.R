@@ -32,6 +32,11 @@ test_that("z_fisher_se works", {
     z_fisher_se(n = 50, method = "spearman", r = 0.4, correction = "bw"),
     sqrt((1 + 0.4^2 / 2) / 47)
   )
+  # Bonett and Wright (2000) use the formula of Fieller et al. for Kendall
+  expect_identical(
+    z_fisher_se(n = 50, method = "kendall", correction = "bw"),
+    sqrt(0.437 / 46)
+  )
   expect_identical(
     z_fisher_se(n = 50, method = "kendall", correction = "none"),
     1 / sqrt(47)

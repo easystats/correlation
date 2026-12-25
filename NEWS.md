@@ -50,6 +50,11 @@
   `1 / sqrt(n - 3)` gave 0.940 and 0.993 at n = 20, and 0.943 and 0.996 at
   n = 50. The default of `cor_test()` already used the Fieller standard error
   and stays unchanged (#298).
+
+- `cor_to_ci()` with `method = "kendall"` and `correction = "bw"` used the
+  Pearson formula. It now uses `sqrt(0.437 / (n - 4))`, as Bonett and Wright
+  (2000) propose for Kendall (#298).
+
 - `cor_to_pcor()` for `correlation()` output and its `summary()` now uses
   n - 2 - k degrees of freedom for the t-test and n - k for the Fisher z
   confidence interval, where k is the number of controlled variables. For

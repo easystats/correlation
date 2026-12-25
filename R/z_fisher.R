@@ -9,16 +9,17 @@
 #' and Kendall's tau, the Pearson formula is too narrow or too wide, and Zar
 #' (2014) gives the corrections of Fieller et al. (1957): `sqrt(1.06 / (n - 3))`
 #' for Spearman and `sqrt(0.437 / (n - 4))` for Kendall. Bonett and Wright
-#' (2000) propose `sqrt((1 + rho^2 / 2) / (n - 3))` for Spearman.
+#' (2000) propose `sqrt((1 + rho^2 / 2) / (n - 3))` for Spearman, and use the
+#' formula of Fieller et al. (1957) for Kendall.
 #'
 #' @param r,z The r or the z' value to be converted. For `z_fisher_se()`, `r`
-#'   is only needed for `correction = "bw"`.
+#'   is only needed for `method = "spearman"` with `correction = "bw"`.
 #' @param n The number of observations.
 #' @param method The type of correlation: `"pearson"`, `"spearman"`, or
 #'   `"kendall"`.
 #' @param correction For `z_fisher_se()` with `method = "spearman"` or
-#'   `"kendall"`: `"fieller"` (default), `"bw"` (Spearman only), or `"none"`
-#'   for the Pearson formula.
+#'   `"kendall"`: `"fieller"` (default), `"bw"` (Bonett and Wright, 2000), or
+#'   `"none"` for the Pearson formula.
 #'
 #' @return The transformed value, or the standard error of z' for
 #'   `z_fisher_se()`.
@@ -66,7 +67,7 @@ z_fisher_se <- function(
     insight::format_error("`r` is required for `correction = \"bw\"`.")
   }
 
-  if (method == "kendall" && correction == "fieller") {
+  if (method == "kendall" && correction != "none") {
     sqrt(0.437 / (n - 4))
   } else if (method == "spearman" && correction == "fieller") {
     sqrt(1.06 / (n - 3))
