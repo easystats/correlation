@@ -32,3 +32,17 @@ test_that("include_factors = 'binary' keeps two-level factors as one column (#79
   expect_identical(nrow(grouped), 2L)
   expect_setequal(grouped$Group, c("a", "b"))
 })
+
+test_that("include_factors = 'binary' keeps multilevel grouping factors (#79)", {
+  skip_if_not_installed("lme4")
+  set.seed(1)
+  d <- data.frame(x = rnorm(60), g = gl(2, 1, 60))
+  d$y <- d$x + rnorm(60)
+  res <- as.data.frame(correlation(d, multilevel = TRUE, include_factors = "binary"))
+
+  # residuals of the random-intercept models
+  res_x <- stats::residuals(lme4::lmer(x ~ (1 | g), data = d))
+  res_y <- stats::residuals(lme4::lmer(y ~ (1 | g), data = d))
+  expect_identical(nrow(res), 1L)
+  expect_equal(res$r, stats::cor(res_x, res_y), tolerance = 1e-6)
+})

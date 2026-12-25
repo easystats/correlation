@@ -47,6 +47,8 @@
 #'   (the second level is 1), so that Pearson correlations with them are
 #'   point-biserial (or phi) coefficients, and handles the other factors as
 #'   `TRUE` does. Grouping variables and the `cluster` column are not converted.
+#'   With `multilevel = TRUE`, factors are grouping variables and none is
+#'   converted.
 #'   `FALSE` (default) selects numeric columns. The function retains factors for polychoric
 #'   correlations and enables factor inclusion if the input has no numeric
 #'   columns or has at most two columns including a factor. With
@@ -538,13 +540,16 @@ correlation <- function(
   # two-level factors as one 0/1 column (a point-biserial or phi coefficient
   # under Pearson), the other factors as dummy variables
   if (identical(include_factors, "binary")) {
-    exclude <- c(
-      cluster,
-      setdiff(colnames(attributes(data)$groups), ".rows")
-    )
-    data <- .binary_factors_to_numeric(data, exclude)
-    if (!is.null(data2)) {
-      data2 <- .binary_factors_to_numeric(data2, exclude)
+    # with `multilevel`, factors are the grouping variables
+    if (!multilevel) {
+      exclude <- c(
+        cluster,
+        setdiff(colnames(attributes(data)$groups), ".rows")
+      )
+      data <- .binary_factors_to_numeric(data, exclude)
+      if (!is.null(data2)) {
+        data2 <- .binary_factors_to_numeric(data2, exclude)
+      }
     }
     include_factors <- TRUE
   }

@@ -111,6 +111,8 @@ exceptions (biserial uses a dichotomous factor as one numeric column).
 (the second level is 1), so that Pearson correlations with them are
 point-biserial (or phi) coefficients, and handles the other factors as
 \code{TRUE} does. Grouping variables and the \code{cluster} column are not converted.
+With \code{multilevel = TRUE}, factors are grouping variables and none is
+converted.
 \code{FALSE} (default) selects numeric columns. The function retains factors for polychoric
 correlations and enables factor inclusion if the input has no numeric
 columns or has at most two columns including a factor. With
