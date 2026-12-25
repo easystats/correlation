@@ -71,3 +71,23 @@ test_that("sorting a correlation matrix keeps its attributes aligned", {
     expect_identical(unname(as.list(a)), unname(as.list(ref)))
   }
 })
+
+test_that("matrices of many variables have each pair in the right cells", {
+  set.seed(1)
+  d <- as.data.frame(matrix(rnorm(25 * 40), 40))
+  out <- correlation(d)
+  expect_identical(nrow(out), 300L)
+  expect_equal(as.matrix(out), cor(d), ignore_attr = TRUE, tolerance = 1e-10)
+  expect_identical(dimnames(as.matrix(out)), dimnames(cor(d)))
+
+  # two sets of variables: pairs within a set are not in the table
+  out <- correlation(d[1:3], d[4:8])
+  s <- summary(out)
+  expect_identical(s$Parameter, names(d)[1:3])
+  expect_equal(as.matrix(s[-1]), cor(d[1:3], d[4:8]), ignore_attr = TRUE, tolerance = 1e-10)
+  expect_equal(
+    attributes(s)$p[2, "V5"],
+    out$p[out$Parameter1 == "V2" & out$Parameter2 == "V5"],
+    tolerance = 1e-12
+  )
+})
