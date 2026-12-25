@@ -149,8 +149,9 @@
 #' coefficients and their CIs come from [DescTools::KendallTauA()] and
 #' [DescTools::StuartTauC()]. The three coefficients share the numerator of
 #' Kendall's test, so the statistic `z` and the p-value are those of the
-#' normal approximation of [stats::cor.test()] with `method = "kendall"`. They
-#' need the DescTools package.
+#' normal approximation of [stats::cor.test()] with `method = "kendall"`.
+#' `alternative` applies to the p-value; the CI is always two-sided. They need
+#' the DescTools package.
 #'
 #' - **Gamma correlation**: The Goodman-Kruskal gamma statistic is
 #' similar to Kendall's Tau coefficient. It is relatively robust to outliers and

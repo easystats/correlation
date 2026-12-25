@@ -52,3 +52,19 @@ test_that("correlation() runs tau_a and tau_c (#315)", {
   expect_identical(nrow(rez), 3L)
   expect_true(all(grepl("Stuart tau-c", rez$Method, fixed = TRUE)))
 })
+
+test_that("tau_a and tau_c honour `alternative` (#315)", {
+  for (alternative in c("less", "greater")) {
+    ref <- stats::cor.test(
+      mtcars$mpg,
+      mtcars$wt,
+      method = "kendall",
+      exact = FALSE,
+      alternative = alternative
+    )
+    for (method in c("tau_a", "tau_c")) {
+      out <- cor_test(mtcars, "mpg", "wt", method = method, alternative = alternative)
+      expect_equal(out$p, ref$p.value, tolerance = 1e-10)
+    }
+  }
+})

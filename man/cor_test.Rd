@@ -231,8 +231,9 @@ variables with a different number of categories (Stuart, 1953). The
 coefficients and their CIs come from \code{\link[DescTools:KendallTauA]{DescTools::KendallTauA()}} and
 \code{\link[DescTools:StuartTauC]{DescTools::StuartTauC()}}. The three coefficients share the numerator of
 Kendall's test, so the statistic \code{z} and the p-value are those of the
-normal approximation of \code{\link[stats:cor.test]{stats::cor.test()}} with \code{method = "kendall"}. They
-need the DescTools package.
+normal approximation of \code{\link[stats:cor.test]{stats::cor.test()}} with \code{method = "kendall"}.
+\code{alternative} applies to the p-value; the CI is always two-sided. They need
+the DescTools package.
 \item \strong{Gamma correlation}: The Goodman-Kruskal gamma statistic is
 similar to Kendall's Tau coefficient. It is relatively robust to outliers and
 deals well with data that have many ties.
