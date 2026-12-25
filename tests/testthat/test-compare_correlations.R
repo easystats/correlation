@@ -74,3 +74,20 @@ test_that("compare_correlations() checks its input (#264)", {
     regex = "arg"
   )
 })
+
+test_that("compare_correlations() gives no test for groups with n <= 3 (#264)", {
+  d <- data.frame(
+    g = rep(c("a", "b", "c"), c(20, 20, 3)),
+    x = c(mtcars$mpg[1:20], mtcars$mpg[11:30], 1, 2, 4),
+    y = c(mtcars$wt[1:20], mtcars$wt[11:30], 2, 1, 5)
+  )
+  rez <- compare_correlations(d, select = c("x", "y"), group = "g")
+  small <- rez$Group != "a - b"
+  for (i in c("z", "p", "CI_low", "CI_high")) {
+    expect_true(all(is.na(rez[[i]][small])))
+  }
+  # Holm over the one remaining test leaves the p-value unchanged
+  za <- atanh(stats::cor(d$x[1:20], d$y[1:20]))
+  zb <- atanh(stats::cor(d$x[21:40], d$y[21:40]))
+  expect_equal(rez$p[!small], 2 * stats::pnorm(-abs(za - zb) / sqrt(2 / 17)))
+})

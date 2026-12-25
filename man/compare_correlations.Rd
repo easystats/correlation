@@ -53,7 +53,9 @@ test compares the Fisher z-transformed coefficients (Cohen's \emph{q}), as
 The groups are independent samples. Correlations that share a group
 (dependent correlations) are not supported. Each pair of groups is tested
 for each pair of variables, and missing values are dropped pairwise within
-a group as in \code{\link[=correlation]{correlation()}}.
+a group as in \code{\link[=correlation]{correlation()}}. If a group has three or fewer observations for
+a pair, \code{z}, \code{p}, \code{CI_low} and \code{CI_high} are \code{NA}, and the row does not
+count in the \emph{p}-value adjustment.
 }
 \examples{
 compare_correlations(mtcars, select = c("mpg", "hp", "drat"), group = "am")

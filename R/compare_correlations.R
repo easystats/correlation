@@ -32,7 +32,9 @@
 #' The groups are independent samples. Correlations that share a group
 #' (dependent correlations) are not supported. Each pair of groups is tested
 #' for each pair of variables, and missing values are dropped pairwise within
-#' a group as in [correlation()].
+#' a group as in [correlation()]. If a group has three or fewer observations for
+#' a pair, `z`, `p`, `CI_low` and `CI_high` are `NA`, and the row does not
+#' count in the *p*-value adjustment.
 #'
 #' @examples
 #' compare_correlations(mtcars, select = c("mpg", "hp", "drat"), group = "am")
@@ -116,7 +118,10 @@ compare_correlations <- function(
     a <- per_group[[i[1]]]
     b <- per_group[[i[2]]]
     q <- atanh(a$r) - atanh(b$r)
-    se <- sqrt(variance_factor / (a$n - 3) + variance_factor / (b$n - 3))
+    # no test with three or fewer observations in a group
+    n1 <- ifelse(a$n > 3, a$n, NA)
+    n2 <- ifelse(b$n > 3, b$n, NA)
+    se <- sqrt(variance_factor / (n1 - 3) + variance_factor / (n2 - 3))
     z <- q / se
     data.frame(
       Group = paste(names(per_group)[i], collapse = " - "),
