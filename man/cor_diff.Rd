@@ -25,10 +25,13 @@ the interval is the highest density interval.
 }
 \description{
 Compares two correlations from independent samples, for example the same
-pair of variables in two groups. Frequentist correlations are compared with
-the 'cocor' package: the test is Fisher's (1925) z test and the confidence
-interval is the one of Zou (2007). Bayesian correlations are compared
-through the difference of the posterior draws of the two correlations.
+pair of variables in two groups. Frequentist Pearson correlations, including
+partial correlations, are compared with the 'cocor' package: the test is
+Fisher's (1925) z test and the confidence interval is the one of Zou (2007).
+The sample size of a partial correlation is reduced by the number of
+covariates (\code{df_error + 2}). Other frequentist methods are not supported.
+Bayesian correlations are compared through the difference of the posterior
+draws of the two correlations.
 }
 \examples{
 g1 <- cor_test(iris[iris$Species == "setosa", ], "Sepal.Length", "Sepal.Width")

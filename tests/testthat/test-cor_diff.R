@@ -35,3 +35,27 @@ test_that("cor_diff compares Bayesian correlations", {
     "both"
   )
 })
+
+test_that("cor_diff rejects frequentist methods other than Pearson", {
+  a <- iris[iris$Species == "setosa", ]
+  b <- iris[iris$Species == "virginica", ]
+  for (m in c("spearman", "kendall", "shepherd")) {
+    r1 <- suppressWarnings(cor_test(a, "Sepal.Length", "Sepal.Width", method = m))
+    r2 <- suppressWarnings(cor_test(b, "Sepal.Length", "Sepal.Width", method = m))
+    expect_error(cor_diff(r1, r2), "pearson")
+  }
+})
+
+test_that("cor_diff reduces the sample size of partial correlations", {
+  skip_if_not_installed("cocor")
+  a <- iris[iris$Species == "setosa", 1:3]
+  b <- iris[iris$Species == "virginica", 1:3]
+  r1 <- cor_test(a, "Sepal.Length", "Sepal.Width", partial = TRUE)
+  r2 <- cor_test(b, "Sepal.Length", "Sepal.Width", partial = TRUE)
+  out <- cor_diff(r1, r2)
+
+  # one covariate: the variance of Fisher's z is 1 / (n - 1 - 3)
+  z <- (atanh(r1$r) - atanh(r2$r)) / sqrt(2 / (50 - 1 - 3))
+  expect_equal(out$z, z)
+  expect_equal(out$p, 2 * stats::pnorm(-abs(z)))
+})

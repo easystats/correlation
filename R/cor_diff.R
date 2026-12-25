@@ -1,10 +1,13 @@
 #' Difference between two correlations
 #'
 #' Compares two correlations from independent samples, for example the same
-#' pair of variables in two groups. Frequentist correlations are compared with
-#' the 'cocor' package: the test is Fisher's (1925) z test and the confidence
-#' interval is the one of Zou (2007). Bayesian correlations are compared
-#' through the difference of the posterior draws of the two correlations.
+#' pair of variables in two groups. Frequentist Pearson correlations, including
+#' partial correlations, are compared with the 'cocor' package: the test is
+#' Fisher's (1925) z test and the confidence interval is the one of Zou (2007).
+#' The sample size of a partial correlation is reduced by the number of
+#' covariates (`df_error + 2`). Other frequentist methods are not supported.
+#' Bayesian correlations are compared through the difference of the posterior
+#' draws of the two correlations.
 #'
 #' @param x,y Two outputs of [`cor_test()`] (both frequentist or both
 #'   Bayesian), computed on independent samples.
@@ -37,7 +40,7 @@ cor_diff <- function(x, y, ci = 0.95, iterations = 4000, ...) {
   if (nrow(x) != 1L || nrow(y) != 1L) {
     insight::format_error("`x` and `y` must have one row.")
   }
-  bayesian <- c("rho" %in% names(x), "rho" %in% names(y))
+  bayesian <- c(.is_bayesian_cor(x), .is_bayesian_cor(y))
   if (bayesian[1] != bayesian[2]) {
     insight::format_error(
       "`x` and `y` must both be frequentist or both be Bayesian correlations."
@@ -51,14 +54,30 @@ cor_diff <- function(x, y, ci = 0.95, iterations = 4000, ...) {
   }
 }
 
+# `rho` is also the column of Spearman and Shepherd's Pi, so look for the
+# columns that only Bayesian results have
+.is_bayesian_cor <- function(x) {
+  any(c("pd", "BF", "Prior_Distribution") %in% names(x))
+}
+
 .cor_diff_frequentist <- function(x, y, ci = 0.95) {
+  # Fisher's z test holds for (partial) Pearson correlations
+  unsupported <- setdiff(c(x$Method, y$Method), "Pearson")
+  if (length(unsupported) > 0L) {
+    insight::format_error(paste0(
+      "Frequentist correlations can only be compared for `method = \"pearson\"` (also partial), not for: ",
+      toString(unsupported),
+      "."
+    ))
+  }
   insight::check_if_installed("cocor", "to compare correlations")
 
   rez <- cocor::cocor.indep.groups(
     r1.jk = x$r,
     r2.hm = y$r,
-    n1 = x$n_Obs,
-    n2 = y$n_Obs,
+    # n minus the number of covariates of a partial correlation
+    n1 = x$df_error + 2,
+    n2 = y$df_error + 2,
     alternative = "two.sided",
     test = c("fisher1925", "zou2007"),
     conf.level = ci
