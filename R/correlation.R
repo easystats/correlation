@@ -190,10 +190,10 @@
 #' complete cases first (average ranks), the ranks are partialled, and the
 #' residuals are correlated and tested as Pearson correlations on n - 2 - k
 #' degrees of freedom, as `ppcor::pcor(method = "spearman")` does. The
-#' bootstrap ranks within each resample. For `method = "kendall"`, no
-#' rank-based partialling exists. The residuals of the raw variables are
-#' correlated, so the coefficient differs from the Kendall option of
-#' `ppcor::pcor()`. Such partial
+#' bootstrap ranks within each resample. For `method = "kendall"`, rank-based
+#' partialling (Kendall, 1942), which `ppcor::pcor(method = "kendall")`
+#' computes, is not used here. The residuals of the raw variables are
+#' correlated, so the coefficients differ. Such partial
 #' correlations can be represented as Gaussian Graphical Models (GGM), an
 #' increasingly popular tool in psychology. A GGM traditionally include a set of
 #' variables depicted as circles ("nodes"), and a set of lines that visualize
@@ -383,6 +383,9 @@
 #'   (2019). Using a Gaussian graphical model to explore relationships between
 #'   items and variables in environmental psychology research. Frontiers in
 #'   psychology, 10, 1050.
+#'
+#' - Kendall, M. G. (1942). Partial rank correlation. Biometrika, 32(3-4),
+#'   277-283. \doi{10.1093/biomet/32.3-4.277}
 #'
 #' - van Doorn, J., Ly, A., Marsman, M., & Wagenmakers, E.-J. (2018). Bayesian
 #'   inference for Kendall's rank correlation coefficient. The American
