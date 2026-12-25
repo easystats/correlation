@@ -130,7 +130,13 @@ pcor_to_cor.easycorrelation <- function(
   if (is.na(n_cov)) {
     n_cov <- ncol(r) - 2L
   }
-  stats <- .pcor_stats(r, n = number_obs, n_cov = n_cov, ci = attributes(cor)$ci)
+  n_test <- number_obs
+  method <- "Pearson"
+  if (any(startsWith(cor$Method, "Weighted"))) {
+    n_test[] <- .weighted_effective_n(cor$df_error, n_cov = ncol(r) - 2L - n_cov)
+    method <- cor$Method[1]
+  }
+  stats <- .pcor_stats(r, n = n_test, n_cov = n_cov, ci = attributes(cor)$ci)
 
   # Replace
   newdata <- data.frame()
@@ -146,7 +152,7 @@ pcor_to_cor.easycorrelation <- function(
         t = stats$statistic[row_index, col_index],
         df_error = stats$df[row_index, col_index],
         p = stats$p[row_index, col_index],
-        Method = "Pearson",
+        Method = method,
         n_Obs = number_obs[row_index, col_index],
         stringsAsFactors = FALSE
       )
@@ -195,6 +201,24 @@ pcor_to_cor.easycorrelation <- function(
     CI_low = ci_vals$CI_low,
     CI_high = ci_vals$CI_high
   )
+}
+
+
+# The effective sample size of weighted correlations with `n_cov` covariates is
+# `df_error + 2 + n_cov`. The conversion needs one value for all pairs.
+#' @keywords internal
+.weighted_effective_n <- function(df_error, n_cov) {
+  n_eff <- df_error[!is.na(df_error)] + 2 + n_cov
+  if (!isTRUE(all.equal(min(n_eff), max(n_eff)))) {
+    insight::format_error(
+      paste(
+        "The pairs of weighted correlations have different effective sample",
+        "sizes because of missing values. Remove the rows with missing values",
+        "before calling `correlation()`."
+      )
+    )
+  }
+  n_eff[1]
 }
 
 
@@ -271,9 +295,15 @@ pcor_to_cor.easycorrelation <- function(
 
   p_adjust <- attributes(cor)$p_adjust
   number_obs <- as.matrix(attributes(cor)$n_Obs[-1])
-
   if (is.na(n_cov)) {
     n_cov <- ncol(r) - 2L
+  }
+  if (any(startsWith(unlist(attributes(cor)$Method[-1]), "Weighted"), na.rm = TRUE)) {
+    df_error <- as.matrix(attributes(cor)$df_error[-1])
+    number_obs[] <- .weighted_effective_n(
+      df_error[row(df_error) != col(df_error)],
+      n_cov = ncol(r) - 2L - n_cov
+    )
   }
   stats <- .pcor_stats(r, n = number_obs, n_cov = n_cov, ci = attributes(cor)$ci)
   p <- list(p = stats$p, statistic = stats$statistic)
