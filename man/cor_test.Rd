@@ -414,7 +414,7 @@ if (require("Hmisc", quietly = TRUE)) {
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gamma")
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gaussian")
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "shepherd")
-if (require("generalCorr", quietly = TRUE)) {
+if (requireNamespace("generalCorr", quietly = TRUE)) {
   cor_test(iris, "Sepal.Length", "Sepal.Width", method = "generalized")
 }
 if (require("BayesFactor", quietly = TRUE)) {
