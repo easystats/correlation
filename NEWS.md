@@ -58,6 +58,10 @@
   pairs, for example the dummy-coded factor levels that
   `correlation(..., include_factors = TRUE)` creates (#390).
 
+- `cor_test()` and `correlation()` with `partial = TRUE` are faster for numeric
+  variables. For 60 variables, the time decreased from 13.2 to 3.8 seconds, and
+  for a bootstrap with 1,000 iterations from 1.6 to 0.4 seconds.
+
 ## Bug Fixes
 
 - `visualisation_recipe()` and `plot()` now respect `show_text = FALSE` for

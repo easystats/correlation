@@ -653,6 +653,11 @@ cor_test <- function(
 ) {
   covariates <- setdiff(names(data_before_chain), c(x, y, cluster))
   rows <- stats::complete.cases(data[c(x, y)])
+  if (.all_numeric(data_before_chain[covariates])) {
+    return(
+      qr(.numeric_modelmatrix(data_before_chain[covariates], rows))$rank - 1L
+    )
+  }
   covariates <- data_before_chain[rows, covariates, drop = FALSE]
   # a column with one value is collinear with the intercept
   varies <- vapply(
@@ -762,6 +767,14 @@ cor_test <- function(
   if (!is.numeric(data[[var]])) {
     return(data[[var]])
   }
+  # for numeric covariates, fit the model without a formula, which is faster
+  if (isFALSE(multilevel) && isFALSE(bayesian) && .all_numeric(data)) {
+    rows <- stats::complete.cases(data)
+    x <- .numeric_modelmatrix(data[names(data) != var], rows)
+    out <- rep(NA_real_, nrow(data))
+    out[rows] <- stats::lm.fit(x, as.numeric(data[[var]][rows]))$residuals
+    return(out)
+  }
   # inline `var` as a string, so `select` does not pick a column named `var`
   eval(bquote(datawizard::adjust(
     data,
@@ -769,6 +782,16 @@ cor_test <- function(
     multilevel = multilevel,
     bayesian = bayesian
   )))[[var]]
+}
+
+.all_numeric <- function(data) {
+  all(vapply(data, function(i) is.numeric(i) && is.null(dim(i)), logical(1)))
+}
+
+# As `model.matrix(~., data[rows, ])` for numeric columns, but faster
+.numeric_modelmatrix <- function(data, rows) {
+  columns <- lapply(unname(data), function(i) as.numeric(i[rows]))
+  do.call(cbind, c(list(rep(1, sum(rows))), columns))
 }
 
 # Unordered factor or text column with at least three distinct values (text
