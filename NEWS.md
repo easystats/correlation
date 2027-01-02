@@ -31,6 +31,11 @@
   `visualisation_recipe()` for correlation matrices now document their return
   value (#252).
 
+- Polychoric, polyserial, and tetrachoric correlations no longer need the
+  'psych' package. The estimate comes from 'polycor', which already provided
+  the standard error. Polychoric estimates do not change, because they
+  already equal `polycor::polychor()` (#404). Tetrachoric correlations keep
+  the 0.5 added to empty cells (#43).
 - `cor_to_pcor()` for `correlation()` output and its `summary()` now uses
   n - 2 - k degrees of freedom for the t-test and n - k for the Fisher z
   confidence interval, where k is the number of controlled variables. For
