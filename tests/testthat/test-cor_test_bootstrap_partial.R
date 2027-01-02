@@ -302,7 +302,7 @@ test_that("bootstrap is refused for full Bayesian partial and multilevel", {
     "not available for full Bayesian\\s+partial correlations"
   )
   expect_error(
-    cor_test(d, "x", "y", bootstrap = TRUE, multilevel = TRUE),
+    cor_test(d, "x", "y", bootstrap = TRUE, random_factors = TRUE),
     "not available for multilevel\\s+correlations"
   )
   # partial = TRUE alone is accepted

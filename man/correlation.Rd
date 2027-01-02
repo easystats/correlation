@@ -23,6 +23,7 @@ correlation(
   partial = FALSE,
   partial_bayesian = FALSE,
   multilevel = FALSE,
+  random_factors = FALSE,
   ranktransform = FALSE,
   winsorize = FALSE,
   bootstrap = FALSE,
@@ -102,7 +103,7 @@ These correspond to scale values of \code{1/sqrt(27)}, \code{1/3}, \code{1/sqrt(
 \item{redundant}{Should the data include redundant rows (where each given
 correlation is repeated two times).}
 
-\item{include_factors}{When \code{multilevel = FALSE}, \code{TRUE} includes factors
+\item{include_factors}{When \code{random_factors = FALSE}, \code{TRUE} includes factors
 as variables to correlate. Ordered factors become their level ranks, and
 other factors become one 0/1 column per level (for example,
 \code{Species.setosa}). Polychoric and biserial correlations are the
@@ -110,7 +111,7 @@ exceptions (biserial uses a dichotomous factor as one numeric column).
 \code{FALSE} (default) selects numeric columns. The function retains factors for polychoric
 correlations and enables factor inclusion if the input has no numeric
 columns or has at most two columns including a factor. With
-\code{multilevel = TRUE}, factors serve as grouping variables regardless of
+\code{random_factors = TRUE}, factors serve as grouping variables regardless of
 \code{include_factors}.}
 
 \item{partial}{Set to \code{TRUE} to compute partial correlations, or \code{FALSE}
@@ -123,7 +124,9 @@ obtain "full" Bayesian partial correlations. Otherwise, you will obtain
 pseudo-Bayesian partial correlations (i.e., Bayesian correlation based on
 frequentist partialization).}
 
-\item{multilevel}{If \code{TRUE}, adjust the variables using random intercepts
+\item{multilevel}{Deprecated. Use \code{random_factors} instead.}
+
+\item{random_factors}{If \code{TRUE}, adjust the variables using random intercepts
 for factor covariates. If \code{FALSE} (default), factor handling follows
 \code{include_factors}.}
 
@@ -321,13 +324,16 @@ the variable to be adjusted for is a factor and is included as a random
 effect in a mixed model (note that the remaining continuous variables of the
 dataset will still be included as fixed effects, similarly to regular partial
 correlations). The model is a random intercept model, i.e. the multilevel
-correlation is adjusted for \code{(1 | groupfactor)}.That said, there is an
+correlation is adjusted for \code{(1 | groupfactor)}. The argument \code{multilevel} is
+the deprecated name of \code{random_factors}. To get the correlations within and
+between the levels of a grouping factor, use \code{\link[=cor_between_within]{cor_between_within()}}. That
+said, there is an
 important difference between using \code{cor_test()} and \code{correlation()}: If you
-set \code{multilevel=TRUE} in \code{correlation()} but \code{partial} is set to \code{FALSE} (as
+set \code{random_factors=TRUE} in \code{correlation()} but \code{partial} is set to \code{FALSE} (as
 per default), then a back-transformation from partial to non-partial
 correlation will be attempted (through \code{\link[=pcor_to_cor]{pcor_to_cor()}}).
 However, this is not possible when using \code{cor_test()} so that if you set
-\code{multilevel=TRUE} in it, the resulting correlations are partial one. Note
+\code{random_factors=TRUE} in it, the resulting correlations are partial one. Note
 that for Bayesian multilevel correlations, if \code{partial = FALSE}, the back
 transformation will also recompute \emph{p}-values based on the new \emph{r} scores,
 and will drop the Bayes factors (as they are not relevant anymore). To keep
@@ -346,7 +352,7 @@ treated as any other numeric variable: its residuals are continuous, so the
 result is the Pearson correlation of the within-group deviations (the
 proportion of ones in a group is subtracted from each value). For a
 point-biserial correlation of the observed values, use \code{method = "pointbiserial"} without
-\code{multilevel}.
+\code{random_factors}.
 }
 
 \subsection{Notes}{

@@ -40,12 +40,15 @@
 #' @param partial Set to `TRUE` to compute partial correlations, or `FALSE`
 #'   (default). Use [cor_to_spcor()] with a covariance matrix to obtain
 #'   semi-partial correlation estimates.
-#' @param multilevel If `TRUE`, `partial` is set to `TRUE` and `x` and `y` are
-#'   each adjusted for the other columns of `data` in a mixed model, with
-#'   factors as random intercepts and numeric columns as fixed effects. If
+#' @param random_factors If `TRUE`, `partial` is set to `TRUE` and `x` and `y`
+#'   are each adjusted for the other columns of `data` in a mixed model, with
+#'   factors as random intercepts and numeric columns as fixed effects
+#'   (multilevel correlation). See the section on multilevel correlations. If
 #'   `FALSE` (default), `partial` controls adjustment for covariates. With
-#'   `multilevel = FALSE` and `partial = TRUE`, factor covariates enter the
-#'   adjustment as fixed effects.
+#'   `random_factors = FALSE` and `partial = TRUE`, factor covariates enter the
+#'   adjustment as fixed effects. Use [cor_between_within()] to get the
+#'   correlations within and between the levels of a grouping factor.
+#' @param multilevel Deprecated. Use `random_factors` instead.
 #' @param bayesian_prior For the prior argument, several named values are
 #'   recognized: `"medium.narrow"`, `"medium"`, `"wide"`, and `"ultrawide"`.
 #'   These correspond to scale values of `1/sqrt(27)`, `1/3`, `1/sqrt(3)` and
@@ -166,7 +169,7 @@
 #' # Partial
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", partial = TRUE)
 #' if (require("lme4", quietly = TRUE)) {
-#'   cor_test(iris, "Sepal.Length", "Sepal.Width", multilevel = TRUE)
+#'   cor_test(iris, "Sepal.Length", "Sepal.Width", random_factors = TRUE)
 #' }
 #' if (require("rstanarm", quietly = TRUE)) {
 #'   cor_test(iris, "Sepal.Length", "Sepal.Width", partial_bayesian = TRUE)
@@ -187,6 +190,7 @@ cor_test <- function(
   partial = FALSE,
   partial_bayesian = FALSE,
   multilevel = FALSE,
+  random_factors = FALSE,
   ranktransform = FALSE,
   winsorize = FALSE,
   bootstrap = FALSE,
@@ -195,6 +199,9 @@ cor_test <- function(
   verbose = TRUE,
   ...
 ) {
+  # `multilevel` is deprecated in favor of `random_factors`
+  multilevel <- .resolve_random_factors(random_factors, multilevel, !missing(multilevel))
+
   # valid matrix checks
   if (!all(x %in% names(data)) || !all(y %in% names(data))) {
     insight::format_error(
@@ -251,7 +258,7 @@ cor_test <- function(
     }
     if (multilevel) {
       insight::format_error(
-        "Bootstrap confidence intervals are not available for multilevel correlations (`multilevel = TRUE`)."
+        "Bootstrap confidence intervals are not available for multilevel correlations (`random_factors = TRUE`)."
       )
     }
     iterations <- .validate_iterations(iterations)
