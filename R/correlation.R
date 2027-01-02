@@ -49,8 +49,12 @@
 #'   `multilevel = TRUE`, factors serve as grouping variables regardless of
 #'   `include_factors`.
 #' @param multilevel If `TRUE`, adjust the variables using random intercepts
-#'   for factor covariates. If `FALSE` (default), factor handling follows
-#'   `include_factors`.
+#'   for factor covariates. If `"slopes"`, the model also has random slopes of
+#'   the numeric covariates for each factor, `(1 + covariates | factor)`. The
+#'   slopes need covariates, so `"slopes"` only differs from `TRUE` if the data
+#'   has numeric columns besides the two correlated variables. `"slopes"` is not
+#'   available with `partial_bayesian = TRUE`. If `FALSE` (default), factor
+#'   handling follows `include_factors`.
 #' @inheritParams cor_test
 #'
 #' @details
@@ -430,6 +434,8 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  multilevel <- .check_multilevel(multilevel, partial_bayesian)
+
   .check_semi_partial(partial)
   # valid matrix checks
   if (!partial && multilevel) {
