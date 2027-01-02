@@ -18,7 +18,8 @@
 #'   `"polychoric"`, `"tetrachoric"`, `"biweight"`, `"distance"`, `"percentage"`
 #'   (for percentage bend correlation), `"blomqvist"` (for Blomqvist's
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
-#'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
+#'   (for Gaussian Rank correlation), `"pps"` (for the asymmetric predictive
+#'   power score of `x` for `y`, see Details) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
 #'   method: Spearman when an ordered factor with three or more levels is paired
 #'   with a numeric or logical variable, a factor with two levels, or another
@@ -97,10 +98,10 @@
 #'   three attributes: `ci_method` (`"bootstrap"` or `"cluster-bootstrap"`),
 #'   `iterations` (the number of replicates kept after dropping the failed
 #'   ones), and `bootstrap_replicates` (the kept replicate coefficients, from
-#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation and
-#'   Hoeffding's D, `p` are computed). With fewer than three complete
-#'   observations the bootstrap is skipped and neither the `SE` column nor
-#'   these attributes are added.
+#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation,
+#'   Hoeffding's D, and the predictive power score, `p` are computed). With
+#'   fewer than three complete observations the bootstrap is skipped and neither
+#'   the `SE` column nor these attributes are added.
 #'
 #' @examples
 #' library(correlation)
@@ -131,6 +132,9 @@
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gamma")
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gaussian")
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "shepherd")
+#' if (require("ppsr", quietly = TRUE)) {
+#'   cor_test(iris, "Sepal.Length", "Sepal.Width", method = "pps")
+#' }
 #' if (require("BayesFactor", quietly = TRUE)) {
 #'   cor_test(iris, "Sepal.Length", "Sepal.Width", bayesian = TRUE)
 #' }
@@ -295,8 +299,9 @@ cor_test <- function(
   }
 
   # The integer codes of an unordered factor or of text depend on the order of
-  # the levels, so they cannot be correlated
-  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
+  # the levels, so they cannot be correlated. The predictive power score
+  # uses the levels as categories.
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric", "pps")) {
     for (v in vars) {
       if (.is_unordered_categorical(data[[v]])) {
         insight::format_error(sprintf(
@@ -308,7 +313,7 @@ cor_test <- function(
   }
 
   # Make sure factor is no factor
-  if (!method %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric", "pps")) {
     data[vars] <- datawizard::to_numeric(
       data[vars],
       dummy_factors = FALSE
@@ -477,6 +482,10 @@ cor_test <- function(
   } else if (method == "hoeffding") {
     insight::format_error(
       "Bayesian Hoeffding's correlations are not supported yet. Check-out the BBcor package (https://github.com/donaldRwilliams/BBcor)."
+    )
+  } else if (method == "pps") {
+    insight::format_error(
+      "Bayesian predictive power scores are not supported yet. Get in touch if you want to contribute."
     )
   } else if (method == "gamma") {
     insight::format_error(
@@ -818,6 +827,8 @@ cor_test <- function(
     .cor_test_blomqvist(data, x, y, ci = ci, ...)
   } else if (method == "hoeffding") {
     .cor_test_hoeffding(data, x, y, ci = ci, ...)
+  } else if (method == "pps") {
+    .cor_test_pps(data, x, y, ci = ci, ...)
   } else if (method == "somers") {
     .cor_test_somers(data, x, y, ci = ci, ...)
   } else if (method == "gamma") {
