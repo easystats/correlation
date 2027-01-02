@@ -49,7 +49,10 @@
 #'   `multilevel = TRUE`, factors serve as grouping variables regardless of
 #'   `include_factors`.
 #' @param multilevel If `TRUE`, adjust the variables using random intercepts
-#'   for factor covariates. If `FALSE` (default), factor handling follows
+#'   for factor covariates. If `"factors"`, the variables are adjusted for the
+#'   factors only, as random intercepts, and the other numeric columns are
+#'   ignored, so the coefficient of a pair does not depend on the other columns
+#'   of `data`. If `FALSE` (default), factor handling follows
 #'   `include_factors`.
 #' @inheritParams cor_test
 #'
@@ -430,11 +433,15 @@ correlation <- function(
   standardize_names = getOption("easystats.standardize_names", FALSE),
   ...
 ) {
+  multilevel <- .check_multilevel(multilevel)
+
   .check_semi_partial(partial)
   # valid matrix checks
   if (!partial && multilevel) {
     partial <- TRUE
-    convert_back_to_r <- TRUE
+    # with `"factors"`, the coefficient of each pair is already the correlation
+    # adjusted for the grouping factors, so it is not converted back
+    convert_back_to_r <- !isTRUE(attr(multilevel, "factors_only"))
   } else {
     convert_back_to_r <- FALSE
   }
@@ -610,7 +617,9 @@ correlation <- function(
       method = method,
       bayesian = bayesian,
       p_adjust = p_adjust,
-      partial = partial && !convert_back_to_r,
+      partial = partial &&
+        !convert_back_to_r &&
+        !isTRUE(attr(multilevel, "factors_only")),
       multilevel = multilevel,
       partial_bayesian = partial_bayesian,
       bayesian_prior = bayesian_prior,
