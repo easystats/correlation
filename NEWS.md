@@ -2,6 +2,10 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` gain `method = "tau_a"` (Kendall's tau-a) and
+  `method = "tau_c"` (Stuart's tau-c). The coefficients and CIs come from
+  DescTools, which moves to Suggests (#315).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
