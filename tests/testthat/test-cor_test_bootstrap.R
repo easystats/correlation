@@ -601,7 +601,7 @@ test_that("correlation() runs the cluster bootstrap per pair", {
     correlation(iris[1:3], bootstrap = TRUE, iterations = 20)
   )
   expect_identical(attr(plain, "ci_method"), "bootstrap")
-  expect_null(attr(correlation(iris[1:3]), "ci_method"))
+  expect_identical(attr(correlation(iris[1:3]), "ci_method"), "Fisher z")
 })
 
 test_that("the printed footer names the bootstrap", {
