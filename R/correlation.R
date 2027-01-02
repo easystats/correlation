@@ -43,6 +43,12 @@
 #'   other factors become one 0/1 column per level (for example,
 #'   `Species.setosa`). Polychoric and biserial correlations are the
 #'   exceptions (biserial uses a dichotomous factor as one numeric column).
+#'   `"binary"` converts unordered factors with two levels to one 0/1 column
+#'   (the second level is 1), so that Pearson correlations with them are
+#'   point-biserial (or phi) coefficients, and handles the other factors as
+#'   `TRUE` does. Grouping variables and the `cluster` column are not converted.
+#'   With `multilevel = TRUE`, factors are grouping variables and none is
+#'   converted.
 #'   `FALSE` (default) selects numeric columns. The function retains factors for polychoric
 #'   correlations and enables factor inclusion if the input has no numeric
 #'   columns or has at most two columns including a factor. With
@@ -529,6 +535,23 @@ correlation <- function(
     } else {
       colnames(data)[colnames(data) %in% to_rename] <- rename
     }
+  }
+
+  # two-level factors as one 0/1 column (a point-biserial or phi coefficient
+  # under Pearson), the other factors as dummy variables
+  if (identical(include_factors, "binary")) {
+    # with `multilevel`, factors are the grouping variables
+    if (!multilevel) {
+      exclude <- c(
+        cluster,
+        setdiff(colnames(attributes(data)$groups), ".rows")
+      )
+      data <- .binary_factors_to_numeric(data, exclude)
+      if (!is.null(data2)) {
+        data2 <- .binary_factors_to_numeric(data2, exclude)
+      }
+    }
+    include_factors <- TRUE
   }
 
   missing <- insight::validate_argument(
@@ -1051,4 +1074,21 @@ plot.easycorrelation <- function(x, ...) {
   insight::check_if_installed("see", "to plot correlation graphs")
 
   NextMethod()
+}
+
+
+# Replace unordered factors with two levels by a 0/1 column; the second level is
+# 1
+#' @keywords internal
+.binary_factors_to_numeric <- function(data, exclude = NULL) {
+  is_binary <- vapply(
+    data,
+    function(v) is.factor(v) && !is.ordered(v) && nlevels(droplevels(v)) == 2L,
+    logical(1)
+  )
+  cols <- setdiff(names(data)[is_binary], exclude)
+  data[cols] <- lapply(data[cols], function(v) {
+    as.numeric(droplevels(v)) - 1
+  })
+  data
 }
