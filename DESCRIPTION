@@ -65,6 +65,7 @@ Suggests:
     discovr,
     energy,
     ggplot2,
+    ggside,
     ggraph,
     gt,
     Hmisc,

@@ -3,16 +3,16 @@ test_that("cor_sort", {
 
   # Square
   r1 <- cor(mtcars)
-  expect_equal(as.numeric(diag(r1)), rep(1, ncol(mtcars)))
+  expect_identical(as.numeric(diag(r1)), rep(1, ncol(mtcars)))
   # heatmap(r1, Rowv = NA, Colv = NA)  # visualize
 
   r1sort <- cor_sort(r1)
-  expect_equal(as.numeric(diag(r1sort)), rep(1, ncol(mtcars)))
+  expect_identical(as.numeric(diag(r1sort)), rep(1, ncol(mtcars)))
   # heatmap(r1sort, Rowv = NA, Colv = NA)  # visualize
 
   # Non-square
   r2 <- cor(mtcars[names(mtcars)[1:5]], mtcars[names(mtcars)[6:11]])
-  expect_equal(rownames(r2), names(mtcars)[1:5])
+  expect_identical(rownames(r2), names(mtcars)[1:5])
   expect_identical(colnames(r2), c("wt", "qsec", "vs", "am", "gear", "carb"))
   expect_identical(rownames(r2), c("mpg", "cyl", "disp", "hp", "drat"))
   # heatmap(r2, Rowv = NA, Colv = NA)  # visualize
@@ -42,9 +42,41 @@ test_that("cor_sort", {
 
   # summary(correlation()) --------------------------------------------------
   # Square
-  rez1sum <- summary(rez1) # TODO: doesn't work with non-redundant
-  # TODO: fix
-  expect_error(cor_sort(rez1sum), regexp = "redundant matrices")
+  # Non-redundant: same order as the redundant matrix, same value for each pair
+  rez1sum <- summary(rez1)
+  rez1sumsort <- cor_sort(rez1sum)
+  rez1full <- cor_sort(summary(rez1, redundant = TRUE))
+  expect_s3_class(rez1sumsort, "easycormatrix")
+  expect_identical(
+    c(rez1sumsort$Parameter, names(rez1sumsort)[2]),
+    rez1full$Parameter
+  )
+  expect_false(all(rez1sumsort$Parameter == rez1sum$Parameter))
+  pairs <- function(tab) {
+    m <- as.matrix(tab[-1])
+    row.names(m) <- tab$Parameter
+    out <- which(!is.na(m), arr.ind = TRUE)
+    stats::setNames(
+      m[out],
+      vapply(
+        seq_len(nrow(out)),
+        function(i) {
+          pair <- c(row.names(m)[out[i, 1]], colnames(m)[out[i, 2]])
+          paste(sort(pair), collapse = "-")
+        },
+        character(1)
+      )
+    )
+  }
+  expect_identical(
+    pairs(rez1sumsort)[sort(names(pairs(rez1sumsort)))],
+    pairs(rez1sum)[sort(names(pairs(rez1sum)))]
+  )
+  # p-values are reordered with the coefficients
+  expect_identical(
+    pairs(attributes(rez1sumsort)$p)[sort(names(pairs(rez1sumsort)))],
+    pairs(attributes(rez1sum)$p)[sort(names(pairs(rez1sum)))]
+  )
 
   rez1sum <- summary(rez1, redundant = TRUE)
   rez1sumsort <- cor_sort(rez1sum)
@@ -77,7 +109,7 @@ make_disjoint_data <- function(n = 100) {
 
 test_that("cor_sort works with undefined correlations", {
   # the helper splits the sample evenly, whether or not n is even
-  expect_identical(nrow(make_disjoint_data(101)), 101L)
+  expect_length(make_disjoint_data(101)[[1]], 101L)
 
   d <- make_disjoint_data()
   rez <- correlation(d, redundant = TRUE)
@@ -158,7 +190,7 @@ test_that("cor_sort infers undefined correlations from the other variables", {
   # The inferred value is close to the truth, unlike 0
   inferred <- correlation:::.complete_cormatrix(m, na_action = "infer")
   expect_equal(inferred["b", "c"], truth, tolerance = 0.1)
-  expect_true(abs(inferred["b", "c"] - truth) < abs(0 - truth))
+  expect_lt(abs(inferred["b", "c"] - truth), abs(truth))
 
   # ... and it is symmetric, and leaves defined correlations untouched
   expect_identical(inferred["b", "c"], inferred["c", "b"])
@@ -277,10 +309,11 @@ test_that("cor_sort redundancy check reads the attribute, not the NAs", {
   # Redundant but with NAs: supported
   expect_no_error(cor_sort(summary(rez, redundant = TRUE)))
 
-  # Genuinely non-redundant: still refused
+  # Non-redundant with undefined pairs: sorted as well
+  expect_no_error(cor_sort(summary(rez)))
   expect_error(
-    cor_sort(summary(rez)),
-    regexp = "Non-redundant"
+    cor_sort(summary(rez), na_action = "error"),
+    regexp = "undefined"
   )
 
   # Fallback when the attribute is absent: masked triangle is detected, while

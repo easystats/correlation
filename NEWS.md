@@ -31,6 +31,30 @@
   `visualisation_recipe()` for correlation matrices now document their return
   value (#252).
 
+- The plot of `visualisation_recipe()` for `cor_test()` shows the density of
+  each variable at the top and right of the scatter plot when the ggside
+  package is installed. ggside needs an explicit `orientation` for layers
+  with one mapped aesthetic (jtlandis/ggside#31) (#298).
+
+- `cor_sort()` now sorts non-redundant correlation matrices, such as
+  `summary(correlation(data))`. The missing triangle is completed, the
+  variables are sorted, and the result keeps the non-redundant layout, with
+  its p-values and confidence intervals (#298).
+
+- New `z_fisher_se()` returns the standard error of Fisher's z' for Pearson,
+  Spearman (`sqrt(1.06 / (n - 3))`) and Kendall (`sqrt(0.437 / (n - 4))`)
+  correlations (Fieller et al., 1957; Zar, 2014). `cor_to_ci()` uses it. A
+  simulation (bivariate normal, rho = 0.5, 2000 replications, seed 298) gave
+  95% interval coverage of 0.948 (Spearman) and 0.935 (Kendall) at n = 20,
+  and 0.951 for both at n = 50, with this standard error. The Pearson formula
+  `1 / sqrt(n - 3)` gave 0.940 and 0.993 at n = 20, and 0.943 and 0.996 at
+  n = 50. The default of `cor_test()` already used the Fieller standard error
+  and stays unchanged (#298).
+
+- `cor_to_ci()` with `method = "kendall"` and `correction = "bw"` used the
+  Pearson formula. It now uses `sqrt(0.437 / (n - 4))`, as Bonett and Wright
+  (2000) propose for Kendall (#298).
+
 - `cor_to_pcor()` for `correlation()` output and its `summary()` now uses
   n - 2 - k degrees of freedom for the t-test and n - k for the Fisher z
   confidence interval, where k is the number of controlled variables. For
