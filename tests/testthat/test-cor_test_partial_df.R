@@ -167,3 +167,34 @@ test_that("zero-order rows keep n - 2 df (#181)", {
   out <- cor_test(mtcars, "mpg", "disp")
   expect_identical(out$df_error, 30L)
 })
+
+test_that("partial correlations are the correlations of lm() residuals", {
+  data(mtcars)
+  d <- mtcars[c("mpg", "wt", "hp", "qsec")]
+  # missing values, a collinear and a constant column
+  d$hp[3] <- NA
+  d$wt[7] <- NA
+  d$hp2 <- 2 * d$hp
+  d$constant <- 1
+  res_mpg <- residuals(lm(mpg ~ hp + qsec, data = d, na.action = na.exclude))
+  res_wt <- residuals(lm(wt ~ hp + qsec, data = d, na.action = na.exclude))
+  r <- cor(res_mpg, res_wt, use = "complete.obs")
+  # two covariates
+  df_error <- 30 - 2 - 2
+
+  out <- cor_test(d, "mpg", "wt", partial = TRUE)
+  expect_equal(out$r, r, tolerance = 1e-8)
+  expect_identical(out$df_error, df_error)
+  expect_equal(out$t, r * sqrt(df_error / (1 - r^2)), tolerance = 1e-8)
+
+  # columns with a class or an attribute
+  d$hp <- structure(
+    d$hp,
+    class = c("labelled", "numeric"),
+    label = "Horsepower"
+  )
+  d$qsec <- ts(d$qsec)
+  out2 <- cor_test(d, "mpg", "wt", partial = TRUE)
+  expect_equal(out2$r, r, tolerance = 1e-8)
+  expect_identical(out2$df_error, df_error)
+})
