@@ -449,7 +449,7 @@ correlation <- function(
   }
 
   # CI
-  if (ci == "default") {
+  if (identical(ci, "default")) {
     ci <- 0.95
   }
 
