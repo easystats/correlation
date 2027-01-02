@@ -18,7 +18,8 @@
 #'   `"polychoric"`, `"tetrachoric"`, `"biweight"`, `"distance"`, `"percentage"`
 #'   (for percentage bend correlation), `"blomqvist"` (for Blomqvist's
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
-#'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
+#'   (for Gaussian Rank correlation), `"eta"` (for the correlation ratio of a
+#'   numeric variable and a categorical variable) or `"shepherd"` (for Shepherd's Pi
 #'   correlation). Setting `"auto"` will attempt at selecting the most relevant
 #'   method: Spearman when an ordered factor with three or more levels is paired
 #'   with a numeric or logical variable, a factor with two levels, or another
@@ -97,8 +98,8 @@
 #'   three attributes: `ci_method` (`"bootstrap"` or `"cluster-bootstrap"`),
 #'   `iterations` (the number of replicates kept after dropping the failed
 #'   ones), and `bootstrap_replicates` (the kept replicate coefficients, from
-#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation and
-#'   Hoeffding's D, `p` are computed). With fewer than three complete
+#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation,
+#'   Hoeffding's D, and eta, `p` are computed). With fewer than three complete
 #'   observations the bootstrap is skipped and neither the `SE` column nor
 #'   these attributes are added.
 #'
@@ -209,6 +210,12 @@ cor_test <- function(
   if (!partial && (partial_bayesian || multilevel)) {
     partial <- TRUE
   }
+  # residualizing only the numeric variable does not give a partial eta
+  if (tolower(method) == "eta" && !isFALSE(partial)) {
+    insight::format_error(
+      "`method = \"eta\"` does not support partial or multilevel correlations. For partial effect sizes, fit a model with all predictors and use `effectsize::eta_squared()` with `partial = TRUE`."
+    )
+  }
 
   # one column when x == y
   vars <- unique(c(x, y))
@@ -295,8 +302,9 @@ cor_test <- function(
   }
 
   # The integer codes of an unordered factor or of text depend on the order of
-  # the levels, so they cannot be correlated
-  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
+  # the levels, so they cannot be correlated. The correlation ratio
+  # uses the levels as categories.
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric", "eta")) {
     for (v in vars) {
       if (.is_unordered_categorical(data[[v]])) {
         insight::format_error(sprintf(
@@ -308,7 +316,7 @@ cor_test <- function(
   }
 
   # Make sure factor is no factor
-  if (!method %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric", "eta")) {
     data[vars] <- datawizard::to_numeric(
       data[vars],
       dummy_factors = FALSE
@@ -398,6 +406,10 @@ cor_test <- function(
   if (method == "auto" && bayesian) {
     method <- "pearson"
   }
+  # the placeholder data of an invalid pair has no categorical variable
+  if (invalid && method == "eta") {
+    method <- "pearson"
+  }
 
   # Frequentist
   if (!bayesian) {
@@ -481,6 +493,10 @@ cor_test <- function(
   } else if (method == "gamma") {
     insight::format_error(
       "Bayesian gamma correlations are not supported yet. Get in touch if you want to contribute."
+    )
+  } else if (method == "eta") {
+    insight::format_error(
+      "Bayesian correlation ratios are not supported yet. Get in touch if you want to contribute."
     )
   } else if (method %in% c("shepherd", "sheperd", "shepherdspi", "pi")) {
     out <- .cor_test_shepherd(data, x, y, ci = ci, bayesian = TRUE, ...)
@@ -820,6 +836,8 @@ cor_test <- function(
     .cor_test_hoeffding(data, x, y, ci = ci, ...)
   } else if (method == "somers") {
     .cor_test_somers(data, x, y, ci = ci, ...)
+  } else if (method == "eta") {
+    .cor_test_eta(data, x, y, ci = ci, ...)
   } else if (method == "gamma") {
     .cor_test_gamma(data, x, y, ci = ci, ...)
   } else if (method == "gaussian") {

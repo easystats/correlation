@@ -61,7 +61,8 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 \code{"polychoric"}, \code{"tetrachoric"}, \code{"biweight"}, \code{"distance"}, \code{"percentage"}
 (for percentage bend correlation), \code{"blomqvist"} (for Blomqvist's
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
-(for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
+(for Gaussian Rank correlation), \code{"eta"} (for the correlation ratio of a
+numeric variable and a categorical variable) or \code{"shepherd"} (for Shepherd's Pi
 correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric or logical variable, a factor with two levels, or another
@@ -278,6 +279,20 @@ reduce the effect of possibly spurious outliers.
 estimator is a simple and well-performing alternative for robust rank
 correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 the ranks.
+\item \strong{Correlation ratio (eta)}: \code{method = "eta"} measures the association
+between a categorical variable (factor, character or logical) and a numeric
+variable, including nonlinear association. It is the square root of the
+proportion of the variance of the numeric variable that the groups explain
+(eta squared of a one-way ANOVA), which is the multiple R of the model.
+The CI is the square root of the two-sided noncentral-F CI of eta squared
+(\code{\link[effectsize:F_to_eta2]{effectsize::F_to_eta2()}}), and the test statistic and p-value are those
+of the ANOVA F test. Eta is asymmetric: it describes the numeric variable
+given the groups, and each pair needs one categorical and one numeric
+variable. In \code{correlation()}, factors are kept as groups, and only pairs
+of one categorical and one numeric column are tested. In a redundant matrix,
+the diagonal is 1 and has no test. Partial and multilevel correlations are
+not available. With \code{bootstrap = TRUE}, the p-value is \code{NA}, because eta is
+never negative. It needs the effectsize package.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
@@ -388,7 +403,8 @@ set to \code{NA}.
 Distance correlation and Hoeffding's D are degenerate under independence,
 so the bootstrap cannot test whether they are 0: their \code{p} is \code{NA} under
 bootstrap (use the analytic test instead), and their interval and standard
-error are reliable only when an association is present.
+error are reliable only when an association is present. Eta is never negative,
+so its bootstrap \code{p} is \code{NA} too.
 
 Replicates on which the coefficient cannot be computed (for instance, a
 resample in which a variable is constant or loses a category) are dropped

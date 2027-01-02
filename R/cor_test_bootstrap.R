@@ -114,7 +114,7 @@
   # percentile interval, SE, and the percentile achieved significance level
   alpha <- (1 - ci) / 2
   ci_vals <- stats::quantile(kept, c(alpha, 1 - alpha), type = 7, names = FALSE)
-  if (method %in% c("distance", "hoeffding")) {
+  if (method %in% c("distance", "hoeffding", "eta")) {
     p <- NA_real_
   } else {
     p <- min(
@@ -128,7 +128,7 @@
   out$CI_high <- ci_vals[2]
   out$SE <- stats::sd(kept)
   out$p <- p
-  for (stat in intersect(c("t", "S", "z", "df_error"), names(out))) {
+  for (stat in intersect(c("t", "S", "z", "F", "df", "df_error"), names(out))) {
     out[[stat]] <- NA
   }
 

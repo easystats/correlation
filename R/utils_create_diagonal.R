@@ -97,6 +97,13 @@
     diagonal$Prior_Scale <- unique(params$Prior_Scale)[1]
   }
 
+  # eta of a variable with itself is not defined, so there is no test
+  if (any(grepl("Eta correlation", params$Method, fixed = TRUE))) {
+    for (var in intersect(c("F", "df", "df_error", "p"), names(params))) {
+      diagonal[[var]] <- NA
+    }
+  }
+
   for (var in names(params)[!names(params) %in% names(diagonal)]) {
     if (length(unique(params[[var]])) > 1L) {
       insight::format_error(
