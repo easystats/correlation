@@ -2,6 +2,10 @@
 
 ## New features
 
+- `cor_text()` gains `show_n`. With `show_n = TRUE`, the text ends with the number
+  of observations. The argument also works in `plot()` and
+  `visualisation_recipe()` of `cor_test()` results (#275).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
