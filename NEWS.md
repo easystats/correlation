@@ -20,6 +20,10 @@
 
 ## Changes
 
+- `correlation()`, `summary()` and `as.matrix()` are faster for many variables.
+  For 150 variables, `as.matrix()` of a `correlation()` result took more than 30
+  seconds and now takes less than 0.1 seconds.
+
 - `cor_test()` now stops when `x` or `y` is an unordered factor or a text
   column with three or more values (text that holds only numbers is exempt).
   Their integer codes, and so the coefficient, depended on the order of the

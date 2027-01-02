@@ -245,15 +245,20 @@ standardize_names.easycorrelation <- function(data, ...) {
 
 #' @keywords internal
 .fill_matrix <- function(frame, object, column = "r", redundant = TRUE) {
-  for (row in row.names(frame)) {
-    for (col in colnames(frame)) {
-      frame[row, col] <- object[
-        (object$Parameter1 == row & object$Parameter2 == col) |
-          (object$Parameter2 == row & object$Parameter1 == col),
-        column
-      ][1]
-    }
-  }
+  # Find the row of `object` for each cell. Each pair belongs to two cells, and
+  # the last value that is assigned to a cell is kept. This is the first row with
+  # the direction of the cell, or else the first row with the other direction.
+  pairs <- rev(seq_len(nrow(object)))
+  x <- object$Parameter1[pairs]
+  y <- object$Parameter2[pairs]
+  cells <- cbind(
+    match(c(y, x), row.names(frame)),
+    match(c(x, y), colnames(frame))
+  )
+  found <- stats::complete.cases(cells)
+  rows <- matrix(NA_integer_, nrow(frame), ncol(frame))
+  rows[cells[found, , drop = FALSE]] <- c(pairs, pairs)[found]
+  frame[] <- object[[column]][rows]
 
   # Add Parameter column
   frame <- as.data.frame(frame)
