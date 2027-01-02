@@ -2,6 +2,11 @@
 
 ## New features
 
+- `cor_test()` and `correlation()` gain `method = "icc"` for the intraclass
+  correlation of two variables, such as two raters or the two members of a
+  dyad. The `icc_type` argument selects the coefficient (`"ICC1"`, `"ICC2"`,
+  `"ICC3"`, or their averaged versions) (#201).
+
 - `cor_test()` and `correlation()` gain `bootstrap`, `iterations`, and
   `cluster` arguments. With `bootstrap = TRUE`, the confidence interval,
   standard error (new `SE` column), and p-value of every non-Bayesian
