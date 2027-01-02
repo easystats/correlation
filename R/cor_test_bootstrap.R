@@ -114,7 +114,7 @@
   # percentile interval, SE, and the percentile achieved significance level
   alpha <- (1 - ci) / 2
   ci_vals <- stats::quantile(kept, c(alpha, 1 - alpha), type = 7, names = FALSE)
-  if (method %in% c("distance", "hoeffding")) {
+  if (method %in% c("distance", "hoeffding", "phik")) {
     p <- NA_real_
   } else {
     p <- min(

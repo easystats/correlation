@@ -18,8 +18,9 @@
 #'   `"polychoric"`, `"tetrachoric"`, `"biweight"`, `"distance"`, `"percentage"`
 #'   (for percentage bend correlation), `"blomqvist"` (for Blomqvist's
 #'   coefficient), `"hoeffding"` (for Hoeffding's D), `"gamma"`, `"gaussian"`
-#'   (for Gaussian Rank correlation) or `"shepherd"` (for Shepherd's Pi
-#'   correlation). Setting `"auto"` will attempt at selecting the most relevant
+#'   (for Gaussian Rank correlation), `"phik"` (for the Phik coefficient
+#'   between categorical, ordinal, and interval variables, see Details) or
+#'   `"shepherd"` (for Shepherd's Pi correlation). Setting `"auto"` will attempt at selecting the most relevant
 #'   method: Spearman when an ordered factor with three or more levels is paired
 #'   with a numeric or logical variable, a factor with two levels, or another
 #'   ordered factor, point-biserial if one variable is dichotomous and the other
@@ -85,7 +86,9 @@
 #'   of the variables partialled out. See the 'Bootstrap' section.
 #' @param verbose Toggle warnings.
 #' @param ... Additional arguments (e.g., `alternative`) to be passed to
-#'   other methods. See `stats::cor.test` for further details.
+#'   other methods. See `stats::cor.test` for further details. With
+#'   `method = "phik"`, `bins` (default `10`) sets the number of intervals into
+#'   which numeric variables with more distinct values are cut.
 #'
 #'
 #' @inherit correlation details
@@ -97,8 +100,8 @@
 #'   three attributes: `ci_method` (`"bootstrap"` or `"cluster-bootstrap"`),
 #'   `iterations` (the number of replicates kept after dropping the failed
 #'   ones), and `bootstrap_replicates` (the kept replicate coefficients, from
-#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation and
-#'   Hoeffding's D, `p` are computed). With fewer than three complete
+#'   which `CI_low`, `CI_high`, `SE`, and, except for distance correlation,
+#'   Hoeffding's D, and Phik, `p` are computed). With fewer than three complete
 #'   observations the bootstrap is skipped and neither the `SE` column nor
 #'   these attributes are added.
 #'
@@ -131,6 +134,9 @@
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gamma")
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gaussian")
 #' cor_test(iris, "Sepal.Length", "Sepal.Width", method = "shepherd")
+#' if (require("pbivnorm", quietly = TRUE)) {
+#'   cor_test(iris, "Species", "Sepal.Length", method = "phik")
+#' }
 #' if (require("BayesFactor", quietly = TRUE)) {
 #'   cor_test(iris, "Sepal.Length", "Sepal.Width", bayesian = TRUE)
 #' }
@@ -295,8 +301,9 @@ cor_test <- function(
   }
 
   # The integer codes of an unordered factor or of text depend on the order of
-  # the levels, so they cannot be correlated
-  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric")) {
+  # the levels, so they cannot be correlated. The Phik coefficient
+  # uses the levels as categories.
+  if (!tolower(method) %in% c("tetra", "tetrachoric", "poly", "polychoric", "phik")) {
     for (v in vars) {
       if (.is_unordered_categorical(data[[v]])) {
         insight::format_error(sprintf(
@@ -477,6 +484,10 @@ cor_test <- function(
   } else if (method == "hoeffding") {
     insight::format_error(
       "Bayesian Hoeffding's correlations are not supported yet. Check-out the BBcor package (https://github.com/donaldRwilliams/BBcor)."
+    )
+  } else if (method == "phik") {
+    insight::format_error(
+      "Bayesian Phik correlations are not supported yet. Get in touch if you want to contribute."
     )
   } else if (method == "gamma") {
     insight::format_error(
@@ -818,6 +829,8 @@ cor_test <- function(
     .cor_test_blomqvist(data, x, y, ci = ci, ...)
   } else if (method == "hoeffding") {
     .cor_test_hoeffding(data, x, y, ci = ci, ...)
+  } else if (method == "phik") {
+    .cor_test_phik(data, x, y, ci = ci, ...)
   } else if (method == "somers") {
     .cor_test_somers(data, x, y, ci = ci, ...)
   } else if (method == "gamma") {

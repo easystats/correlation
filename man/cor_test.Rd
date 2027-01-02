@@ -43,8 +43,9 @@ to be used for the test. One of \code{"pearson"} (default), \code{"kendall"},
 \code{"polychoric"}, \code{"tetrachoric"}, \code{"biweight"}, \code{"distance"}, \code{"percentage"}
 (for percentage bend correlation), \code{"blomqvist"} (for Blomqvist's
 coefficient), \code{"hoeffding"} (for Hoeffding's D), \code{"gamma"}, \code{"gaussian"}
-(for Gaussian Rank correlation) or \code{"shepherd"} (for Shepherd's Pi
-correlation). Setting \code{"auto"} will attempt at selecting the most relevant
+(for Gaussian Rank correlation), \code{"phik"} (for the Phik coefficient
+between categorical, ordinal, and interval variables, see Details) or
+\code{"shepherd"} (for Shepherd's Pi correlation). Setting \code{"auto"} will attempt at selecting the most relevant
 method: Spearman when an ordered factor with three or more levels is paired
 with a numeric or logical variable, a factor with two levels, or another
 ordered factor, point-biserial if one variable is dichotomous and the other
@@ -127,7 +128,9 @@ of the variables partialled out. See the 'Bootstrap' section.}
 \item{verbose}{Toggle warnings.}
 
 \item{...}{Additional arguments (e.g., \code{alternative}) to be passed to
-other methods. See \code{stats::cor.test} for further details.}
+other methods. See \code{stats::cor.test} for further details. With
+\code{method = "phik"}, \code{bins} (default \code{10}) sets the number of intervals into
+which numeric variables with more distinct values are cut.}
 }
 \value{
 A data frame of class \code{easycor_test} with the coefficient, its
@@ -136,8 +139,8 @@ confidence interval, the test statistic, and the p-value. Under bootstrap
 three attributes: \code{ci_method} (\code{"bootstrap"} or \code{"cluster-bootstrap"}),
 \code{iterations} (the number of replicates kept after dropping the failed
 ones), and \code{bootstrap_replicates} (the kept replicate coefficients, from
-which \code{CI_low}, \code{CI_high}, \code{SE}, and, except for distance correlation and
-Hoeffding's D, \code{p} are computed). With fewer than three complete
+which \code{CI_low}, \code{CI_high}, \code{SE}, and, except for distance correlation,
+Hoeffding's D, and Phik, \code{p} are computed). With fewer than three complete
 observations the bootstrap is skipped and neither the \code{SE} column nor
 these attributes are added.
 }
@@ -232,6 +235,19 @@ reduce the effect of possibly spurious outliers.
 estimator is a simple and well-performing alternative for robust rank
 correlations (Boudt et al., 2012). It is based on the Gaussian quantiles of
 the ranks.
+\item \strong{Phik correlation}: Coefficient of association between categorical,
+ordinal, and interval variables (Baak et al., 2020). Numeric variables with
+more than \code{bins} distinct values are cut into \code{bins} intervals of equal
+width. Phik is the correlation of a bivariate normal distribution, binned
+uniformly on \verb{[-5, 5]} with the dimensions of the observed table, that
+reproduces the Pearson chi-square statistic of the table. The chi-square
+value expected under independence, (rows - 1) * (columns - 1), is
+subtracted: Phik is 0 if the statistic is not larger than that. Phik ranges
+from 0 to 1 and captures non-linear associations. For bivariate normal data,
+it is an approximation of the absolute Pearson correlation. The p-value is
+the one of the chi-square test of independence on the table. With
+\code{bootstrap = TRUE}, the p-value is \code{NA}, because Phik is never negative. No
+analytic confidence interval is computed.
 \item \strong{Polychoric correlation}: Correlation between two theorized
 normally distributed continuous latent variables, from two observed ordinal
 variables.
@@ -342,7 +358,8 @@ set to \code{NA}.
 Distance correlation and Hoeffding's D are degenerate under independence,
 so the bootstrap cannot test whether they are 0: their \code{p} is \code{NA} under
 bootstrap (use the analytic test instead), and their interval and standard
-error are reliable only when an association is present.
+error are reliable only when an association is present. Phik is never negative,
+so its bootstrap \code{p} is \code{NA} too.
 
 Replicates on which the coefficient cannot be computed (for instance, a
 resample in which a variable is constant or loses a category) are dropped
@@ -407,6 +424,9 @@ if (require("Hmisc", quietly = TRUE)) {
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gamma")
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "gaussian")
 cor_test(iris, "Sepal.Length", "Sepal.Width", method = "shepherd")
+if (require("pbivnorm", quietly = TRUE)) {
+  cor_test(iris, "Species", "Sepal.Length", method = "phik")
+}
 if (require("BayesFactor", quietly = TRUE)) {
   cor_test(iris, "Sepal.Length", "Sepal.Width", bayesian = TRUE)
 }
@@ -459,6 +479,10 @@ application. Cambridge University Press.
 Chapman & Hall.
 \item Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data. Journal
 of the Royal Statistical Society: Series B, 69(3), 369-390.
+\item Baak, M., Koopman, R., Snoek, H., & Klous, S. (2020). A new correlation
+coefficient between categorical, ordinal and interval variables with
+Pearson characteristics. Computational Statistics & Data Analysis, 152,
+107043.
 \item Boudt, K., Cornelissen, J., & Croux, C. (2012). The Gaussian rank
 correlation estimator: robustness properties. Statistics and Computing,
 22(2), 471-483.
