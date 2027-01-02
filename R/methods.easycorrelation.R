@@ -247,11 +247,13 @@ standardize_names.easycorrelation <- function(data, ...) {
 .fill_matrix <- function(frame, object, column = "r", redundant = TRUE) {
   for (row in row.names(frame)) {
     for (col in colnames(frame)) {
-      frame[row, col] <- object[
-        (object$Parameter1 == row & object$Parameter2 == col) |
-          (object$Parameter2 == row & object$Parameter1 == col),
-        column
-      ][1]
+      # the row with the direction of the cell comes first, because some
+      # coefficients are not symmetric
+      i <- c(
+        which(object$Parameter1 == row & object$Parameter2 == col),
+        which(object$Parameter2 == row & object$Parameter1 == col)
+      )[1]
+      frame[row, col] <- object[i, column][1]
     }
   }
 
