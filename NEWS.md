@@ -60,6 +60,10 @@
 
 ## Bug Fixes
 
+- `cor_to_pcor()` and `pcor_to_cor()` keep the attributes of `correlation()`
+  objects. `print()` shows the CI level and the p-value adjustment, and
+  `pcor_to_cor(cor_to_pcor(x))` no longer fails.
+
 - `visualisation_recipe()` and `plot()` now respect `show_text = FALSE` for
   correlation matrices and `show_text = "text"` or `"label"` for `cor_test()`
   results. Both were ignored. The help documents the arguments passed through

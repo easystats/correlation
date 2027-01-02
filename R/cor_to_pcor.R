@@ -167,9 +167,17 @@ pcor_to_cor.easycorrelation <- function(
 
   # Format
   newdata <- cbind(cor[1:2], newdata)
+  info <- attributes(cor)
+  info$partial <- n_cov > 0L
+  info$bayesian <- FALSE
   cor <- cor[, seq_len(ncol(newdata))]
   cor[,] <- newdata
   names(cor) <- names(newdata)
+
+  # Subsetting drops the attributes, such as the CI level, which `print()` and
+  # `pcor_to_cor()` need
+  info <- info[setdiff(names(info), c("names", "row.names", "class"))]
+  attributes(cor)[names(info)] <- info
 
   # P-values adjustments
   cor$p <- stats::p.adjust(cor$p, method = p_adjust, n = nrow(cor))

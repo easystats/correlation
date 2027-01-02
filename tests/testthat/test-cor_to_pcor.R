@@ -99,3 +99,21 @@ test_that("cor_to_pcor methods use n - 2 - k degrees of freedom", {
   )
   expect_true(all(as.matrix(attributes(mat)$df_error[-1]) == n - 2 - k))
 })
+
+
+test_that("cor_to_pcor() keeps the attributes of correlation() objects", {
+  x <- correlation(iris[1:4], ci = 0.9, p_adjust = "bonferroni")
+  out <- cor_to_pcor(x)
+  expect_identical(attr(out, "ci"), 0.9)
+  expect_identical(attr(out, "p_adjust"), "bonferroni")
+  expect_true(attr(out, "partial"))
+  expect_output(print(out), "90% CI", fixed = TRUE)
+  expect_output(print(out), "Bonferroni", fixed = TRUE)
+
+  # the inverse conversion returns the original values
+  x <- correlation(iris[1:4], ci = 0.9, p_adjust = "none")
+  back <- pcor_to_cor(cor_to_pcor(x))
+  columns <- c("r", "CI_low", "CI_high", "t", "df_error", "p")
+  expect_equal(as.data.frame(back)[columns], as.data.frame(x)[columns], ignore_attr = TRUE)
+  expect_false(attr(back, "partial"))
+})
