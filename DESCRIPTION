@@ -62,6 +62,7 @@ Imports:
     stats
 Suggests:
     BayesFactor,
+    cocor,
     discovr,
     energy,
     ggplot2,
