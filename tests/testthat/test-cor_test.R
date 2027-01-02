@@ -163,28 +163,29 @@ test_that("cor_test bayesian", {
   expect_identical(out_50$CI, 0.5)
   expect_lt(out_50$CI_high - out_50$CI_low, out_95$CI_high - out_95$CI_low)
 
-  # unsupported
+  # unsupported; the Bayesian bootstrap of biserial, polychoric and tetrachoric
+  # correlations rejects these continuous variables with its own message
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "biserial",
     bayesian = TRUE
-  ), regexp = "Biserial Bayesian")
+  ), regexp = "can only be applied")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "polychoric",
     bayesian = TRUE
-  ), regexp = "Polychoric Bayesian")
+  ), regexp = "more than")
   expect_error(cor_test(
     mtcars,
     "wt",
     "mpg",
     method = "tetrachoric",
     bayesian = TRUE
-  ), regexp = "Tetrachoric Bayesian")
+  ), regexp = "can only be ran on dichotomous")
   expect_error(cor_test(
     mtcars,
     "wt",
