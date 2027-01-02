@@ -23,6 +23,8 @@
 
 #' @keywords internal
 .add_redundant <- function(params, data = NULL) {
+  .check_semi_redundant(attributes(params)$partial)
+
   # save in case of failure
   original_params <- params
 
@@ -73,4 +75,21 @@
   }
 
   paste0(rows, "_", cols)
+}
+
+
+# A semi-partial correlation is not symmetric and `correlation()` computes one
+# direction per pair, so a redundant (mirrored) result would be wrong
+#' @keywords internal
+.check_semi_redundant <- function(partial) {
+  if (identical(partial, "semi")) {
+    insight::format_error(
+      paste(
+        "Semi-partial correlations are not symmetric, so they cannot be",
+        "mirrored into a full matrix or into redundant rows. Use",
+        "`cor_to_spcor()` with a covariance matrix, for example",
+        "`cor_to_spcor(cov = cov(data))`."
+      )
+    )
+  }
 }
